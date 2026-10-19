@@ -26,6 +26,7 @@ import {
   CalendarRange,
   Pencil,
   ExternalLink,
+  Zap,
 } from 'lucide-react';
 import { PaymentLedgerService, sortPaymentsLatestFirst, type WorkerKhataSummary } from '@/services/payment-ledger.service';
 import { PaymentOcrService } from '@/services/payment-ocr.service';
@@ -33,6 +34,7 @@ import { WorkersService } from '@/services/workers.service';
 import { SitesService } from '@/services/sites.service';
 import RecycleBinModal from '@/components/RecycleBinModal';
 import WorkerProfileDossierModal from '@/components/WorkerProfileDossierModal';
+import RazorpayXPayoutModal from '@/components/RazorpayXPayoutModal';
 import { compressImageClient } from '@/lib/image-compress';
 import { getTodayDateString, compareWorkerCodes } from '@/lib/formatters';
 import type { PaymentLedgerEntry, PaymentCategory, PaymentMethod, ExtractedPaymentData } from '@/types/payment';
@@ -57,6 +59,8 @@ export default function PaymentsPage() {
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
   const [selectedDossierWorker, setSelectedDossierWorker] = useState<Worker | null>(null);
+  const [showRazorpayXModal, setShowRazorpayXModal] = useState<boolean>(false);
+  const [razorpayXWorker, setRazorpayXWorker] = useState<Worker | null>(null);
   const dailyRate = 0;
 
   // Period / Date Range Filter for Month-End & Week-End Consolidated Sheet
@@ -837,6 +841,18 @@ export default function PaymentsPage() {
           </button>
 
           <button
+            onClick={() => {
+              setRazorpayXWorker(null);
+              setShowRazorpayXModal(true);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-700 via-indigo-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white text-xs font-black shadow-md shadow-indigo-600/25 transition-all"
+            title="Instant RazorpayX Batch Payouts for Workers & Supervisors"
+          >
+            <Zap className="w-4 h-4 fill-current text-amber-300" />
+            <span>RazorpayX Payout Hub</span>
+          </button>
+
+          <button
             onClick={() => handleOpenPaymentModal()}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all"
           >
@@ -986,6 +1002,17 @@ export default function PaymentsPage() {
             <Sparkles className="w-4 h-4 text-emerald-600" />
             <span>AI Payment Scanner</span>
           </button>
+
+          <button
+            onClick={() => {
+              setRazorpayXWorker(null);
+              setShowRazorpayXModal(true);
+            }}
+            className="pb-3 px-1 text-xs font-bold border-b-2 border-transparent text-indigo-600 hover:text-indigo-800 flex items-center gap-2 transition-all shrink-0 hover:border-indigo-400"
+          >
+            <Zap className="w-4 h-4 text-indigo-600 fill-current" />
+            <span>RazorpayX Instant Payouts ⚡</span>
+          </button>
         </nav>
       </div>
 
@@ -1105,6 +1132,18 @@ export default function PaymentsPage() {
                               >
                                 <Plus className="w-3 h-3" />
                                 <span>Give Advance</span>
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setRazorpayXWorker(matchedWorker || null);
+                                  setShowRazorpayXModal(true);
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] border border-indigo-200 transition-colors shadow-2xs"
+                                title="Instant RazorpayX Payout for this worker"
+                              >
+                                <Zap className="w-3 h-3 text-indigo-600 fill-current" />
+                                <span>Pay via RazorpayX</span>
                               </button>
                             </div>
                           </td>
@@ -2596,6 +2635,19 @@ export default function PaymentsPage() {
           onWorkerUpdated={loadData}
         />
       )}
+
+      {/* RazorpayX Payout Hub Modal */}
+      <RazorpayXPayoutModal
+        isOpen={showRazorpayXModal}
+        onClose={() => {
+          setShowRazorpayXModal(false);
+          setRazorpayXWorker(null);
+        }}
+        workers={workers}
+        summaries={summaries}
+        preselectedWorker={razorpayXWorker}
+        onPayoutCompleted={loadData}
+      />
     </div>
   );
 }

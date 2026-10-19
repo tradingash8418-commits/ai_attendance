@@ -66,7 +66,7 @@ export default function WorkerProfileDossierModal({
   const [showAddPaymentModal, setShowAddPaymentModal] = useState<boolean>(false);
   const [payAmount, setPayAmount] = useState<string>('');
   const [payCategory, setPayCategory] = useState<'advance' | 'wage' | 'kharcha'>('advance');
-  const [payMethod, setPayMethod] = useState<'gpay' | 'phonepe' | 'paytm' | 'cash' | 'bank_transfer'>('gpay');
+  const [payMethod, setPayMethod] = useState<'gpay' | 'phonepe' | 'paytm' | 'cash' | 'bank_transfer' | 'razorpayx'>('gpay');
   const [payNotes, setPayNotes] = useState<string>('');
   const [paySubmitting, setPaySubmitting] = useState<boolean>(false);
 
@@ -1784,6 +1784,7 @@ export default function WorkerProfileDossierModal({
                     <option value="paytm">Paytm</option>
                     <option value="cash">Cash (Nagad)</option>
                     <option value="bank_transfer">Bank Transfer</option>
+                    <option value="razorpayx">⚡ RazorpayX Instant Payout</option>
                   </select>
                 </div>
               </div>

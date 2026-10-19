@@ -27,7 +27,7 @@ export default function Home() {
             <HardHat className="w-12 h-12" />
           </div>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900">
-            Contractor <span className="text-blue-600">AI</span>
+            Averox <span className="text-blue-600">AI</span>
           </h1>
           <p className="text-xl sm:text-2xl font-bold text-slate-600 tracking-wide">
             Construction Workforce OS & WhatsApp Attendance Engine
@@ -36,7 +36,7 @@ export default function Home() {
 
         {/* Project Subtext */}
         <p className="max-w-2xl mx-auto text-sm sm:text-base text-slate-500 leading-relaxed font-medium">
-          Autonomous multi-site attendance platform powered by OpenCV YuNet Face Detection, SFace Deep Neural Networks, and continuous time-slab Hajri calculation.
+          Autonomous multi-site attendance platform powered by multi-site checkin checkout Qr scan mechanism and continuous time-slab Hajri calculation.
         </p>
 
         {/* Direct Link to Mobile Owner Dashboard */}

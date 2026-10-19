@@ -1,7 +1,7 @@
 import type { Timestamp } from 'firebase/firestore';
 
 export type PaymentCategory = 'advance' | 'wage' | 'kharcha' | 'bonus' | 'deduction' | 'vendor' | 'material' | 'equipment' | 'other';
-export type PaymentMethod = 'gpay' | 'phonepe' | 'paytm' | 'upi' | 'cash' | 'bank_transfer';
+export type PaymentMethod = 'gpay' | 'phonepe' | 'paytm' | 'upi' | 'cash' | 'bank_transfer' | 'razorpayx';
 
 export interface PaymentLedgerEntry {
   id: string;
