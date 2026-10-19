@@ -191,11 +191,11 @@ export class RazorpayXServer {
     const authHeader = `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`;
 
     try {
-      // 1. Create or Identify Contact
+      // 1. Create or Identify Contact (RazorpayX strictly requires type: 'employee' | 'vendor' | 'customer' | 'self')
       const contactPayload: Record<string, unknown> = {
         name: item.recipientName,
-        type: item.recipientType.includes('worker') ? 'worker' : 'vendor',
-        reference_id: item.recipientId || `contact_${Date.now()}`,
+        type: item.recipientType.includes('vendor') ? 'vendor' : 'employee',
+        reference_id: (item.recipientId ? `ref_${item.recipientId}` : `ref_${Date.now()}`).slice(0, 40),
         notes: {
           recipientType: item.recipientType,
           workerCode: item.workerCode || '',
@@ -265,8 +265,8 @@ export class RazorpayXServer {
         mode,
         purpose: 'payout',
         queue_if_low_balance: true,
-        reference_id: idempotencyKey,
-        narration: `Payment for ${item.recipientName.slice(0, 15)}`,
+        reference_id: idempotencyKey.slice(0, 40),
+        narration: `Pay ${item.recipientName.replace(/[^a-zA-Z0-9 ]/g, '').slice(0, 20)}`.trim(),
       };
 
       const payoutRes = await fetch('https://api.razorpay.com/v1/payouts', {
