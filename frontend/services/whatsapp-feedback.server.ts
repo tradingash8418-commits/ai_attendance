@@ -115,7 +115,14 @@ export class WhatsAppFeedbackServer {
             ? this.formatTimeStringIST(attRecord.checkOutTime)
             : null;
 
-          const workedStr = hasCheckedOut ? (attRecord?.workedHours || '0h 00m') : null;
+          let workedStr = hasCheckedOut ? (attRecord?.workedHours || '0h 00m') : null;
+          if (hasCheckedOut && (!workedStr || workedStr === 'In Progress' || workedStr === '0h 00m') && checkOutMs && checkInMs && checkOutMs > checkInMs) {
+            const durationMs = checkOutMs - checkInMs;
+            const workedMinutes = Math.floor(durationMs / (1000 * 60));
+            const hours = Math.floor(workedMinutes / 60);
+            const mins = workedMinutes % 60;
+            workedStr = `${hours}h ${mins.toString().padStart(2, '0')}m`;
+          }
           const hajriVal = attRecord?.hajri !== undefined && attRecord?.hajri !== null
             ? attRecord.hajri
             : (hasCheckedOut ? 1.0 : 0);
@@ -148,7 +155,7 @@ export class WhatsAppFeedbackServer {
             const remainingBalance = totalEarnedSalary - totalPaidOrAdvance;
 
             messageLines.push(`   Check-out: ${checkOutFormatted} (📍 Site: ${checkOutSiteName})`);
-            messageLines.push(`   Worked: ${workedStr}`);
+            messageLines.push(`   Today's Working Hours: ${workedStr}`);
             messageLines.push(`   Hajri Today: ${hajriVal} (${hajriLabel})`);
             messageLines.push(`   Rate: ₹${dailyRate}/Hajri`);
             messageLines.push(`   Today's Earnings: ₹${todaySalary.toLocaleString('en-IN')}`);
