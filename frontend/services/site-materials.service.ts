@@ -1,5 +1,6 @@
 import {
   addDoc,
+  updateDoc,
   deleteDoc,
   orderBy,
   where,
@@ -88,6 +89,7 @@ export class SiteMaterialsService {
       paymentStatus?: 'paid' | 'credit' | 'partial';
       notes?: string;
       receiptPhotoUrl?: string;
+      paymentLedgerId?: string;
       syncToLedger?: boolean;
     },
     orgId?: string
@@ -114,6 +116,7 @@ export class SiteMaterialsService {
       paymentStatus: data.paymentStatus || 'paid',
       notes: data.notes?.trim() || '',
       receiptPhotoUrl: data.receiptPhotoUrl || '',
+      paymentLedgerId: data.paymentLedgerId || '',
       createdAt: now,
       updatedAt: now,
     });
@@ -139,6 +142,23 @@ export class SiteMaterialsService {
     }
 
     return docRef.id;
+  }
+
+  /**
+   * Updates an existing material inward entry (e.g. changing assigned site or details).
+   */
+  public static async updateMaterialInward(
+    id: string,
+    updates: Partial<SiteMaterialInward>,
+    orgId?: string
+  ): Promise<void> {
+    const res = await OrgContextService.getDocWithFallback(COLLECTION_NAME, id, orgId);
+    if (res.ref) {
+      await updateDoc(res.ref, {
+        ...updates,
+        updatedAt: serverTimestamp(),
+      });
+    }
   }
 
   /**

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import {
   IndianRupee,
@@ -28,12 +28,14 @@ import {
   ExternalLink,
   Zap,
   TrendingUp,
+  Package,
 } from 'lucide-react';
 import SiteBudgetAnalysis from '@/components/SiteBudgetAnalysis';
 import { PaymentLedgerService, sortPaymentsLatestFirst, type WorkerKhataSummary } from '@/services/payment-ledger.service';
 import { PaymentOcrService } from '@/services/payment-ocr.service';
 import { WorkersService } from '@/services/workers.service';
 import { SitesService } from '@/services/sites.service';
+import { SiteMaterialsService } from '@/services/site-materials.service';
 import RecycleBinModal from '@/components/RecycleBinModal';
 import WorkerProfileDossierModal from '@/components/WorkerProfileDossierModal';
 import RazorpayXPayoutModal from '@/components/RazorpayXPayoutModal';
@@ -42,6 +44,7 @@ import { getTodayDateString, compareWorkerCodes } from '@/lib/formatters';
 import type { PaymentLedgerEntry, PaymentCategory, PaymentMethod, ExtractedPaymentData } from '@/types/payment';
 import type { Worker } from '@/types/worker';
 import type { Site } from '@/types/site';
+import type { SiteMaterialInward } from '@/types/material';
 
 
 interface VendorSummary {
@@ -60,6 +63,7 @@ export default function PaymentsPage() {
   const [payments, setPayments] = useState<PaymentLedgerEntry[]>([]);
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
+  const [materialInwards, setMaterialInwards] = useState<SiteMaterialInward[]>([]);
   const [selectedDossierWorker, setSelectedDossierWorker] = useState<Worker | null>(null);
   const [showRazorpayXModal, setShowRazorpayXModal] = useState<boolean>(false);
   const [razorpayXWorker, setRazorpayXWorker] = useState<Worker | null>(null);
@@ -130,6 +134,15 @@ export default function PaymentsPage() {
   const [editNotes, setEditNotes] = useState<string>('');
   const [editUpiId, setEditUpiId] = useState<string>('');
   const [editSubmitting, setEditSubmitting] = useState<boolean>(false);
+
+  // Site Material Inward Modal State
+  const [siteInwardVendor, setSiteInwardVendor] = useState<VendorSummary | null>(null);
+  const [siteInwardPayment, setSiteInwardPayment] = useState<PaymentLedgerEntry | null>(null);
+  const [siteInwardSelectedSiteId, setSiteInwardSelectedSiteId] = useState<string>('');
+  const [siteInwardItemName, setSiteInwardItemName] = useState<string>('');
+  const [siteInwardCategory, setSiteInwardCategory] = useState<string>('General Hardware');
+  const [siteInwardApplyToAllBills, setSiteInwardApplyToAllBills] = useState<boolean>(true);
+  const [siteInwardSubmitting, setSiteInwardSubmitting] = useState<boolean>(false);
 
   const handleOpenEditPaymentModal = (p: PaymentLedgerEntry) => {
     setEditingPayment(p);
@@ -239,11 +252,12 @@ export default function PaymentsPage() {
     setLoading(true);
     try {
       const dateRange = getDateRangeForPeriod(periodFilter, customStartDate, customEndDate);
-      const [khataRes, paymentList, workerList, siteList] = await Promise.all([
+      const [khataRes, paymentList, workerList, siteList, materialInwardList] = await Promise.all([
         PaymentLedgerService.getAllWorkersKhataSummary(dailyRate, dateRange),
         PaymentLedgerService.getPayments(),
         WorkersService.getWorkers(),
         SitesService.getSites(),
+        SiteMaterialsService.getMaterialInwards(),
       ]);
 
       setSummaries(khataRes.summaries);
@@ -252,6 +266,7 @@ export default function PaymentsPage() {
       setPayments(paymentList);
       setWorkers(workerList);
       setSites(siteList);
+      setMaterialInwards(materialInwardList);
     } catch (err) {
       console.error('Failed to load Khata & payments data:', err);
     } finally {
@@ -529,6 +544,180 @@ export default function PaymentsPage() {
     }
   };
 
+  // Open Site Material Inward Modal
+  const handleOpenSiteInwardModal = (v: VendorSummary, p?: PaymentLedgerEntry) => {
+    const targetPayment = p || v.payments[0];
+    setSiteInwardVendor(v);
+    setSiteInwardPayment(targetPayment || null);
+
+    // Look for existing inward link
+    const existingInward = targetPayment
+      ? materialInwards.find(
+          (m) =>
+            m.paymentLedgerId === targetPayment.id ||
+            (targetPayment.materialInwardId && m.id === targetPayment.materialInwardId)
+        )
+      : null;
+
+    const initialSiteId = existingInward?.siteId || targetPayment?.siteId || sites[0]?.id || '';
+    setSiteInwardSelectedSiteId(initialSiteId);
+
+    const initialItemName =
+      existingInward?.materialName ||
+      targetPayment?.notes?.replace(/^Material Inward:\s*/i, '') ||
+      v.vendorName ||
+      'Material Delivery';
+    setSiteInwardItemName(initialItemName);
+    setSiteInwardCategory(existingInward?.category || 'General Hardware');
+    setSiteInwardApplyToAllBills(v.payments.length > 1);
+  };
+
+  // Current Site Name for Modal
+  const siteInwardCurrentSiteName = useMemo(() => {
+    if (!siteInwardVendor) return null;
+    const targetPayment = siteInwardPayment || siteInwardVendor.payments[0];
+    if (!targetPayment) return null;
+    const inw = materialInwards.find(
+      (m) =>
+        m.paymentLedgerId === targetPayment.id ||
+        (targetPayment.materialInwardId && m.id === targetPayment.materialInwardId)
+    );
+    if (inw?.siteName) return inw.siteName;
+    if (targetPayment.siteName) return targetPayment.siteName;
+    if (targetPayment.siteId) {
+      const s = sites.find((x) => x.id === targetPayment.siteId);
+      if (s) return s.name;
+    }
+    return null;
+  }, [siteInwardVendor, siteInwardPayment, materialInwards, sites]);
+
+  // Confirm Inward to Site / Change Site
+  const handleConfirmSiteInward = async () => {
+    if (!siteInwardVendor || !siteInwardSelectedSiteId) {
+      alert('Please select a construction site from the dropdown.');
+      return;
+    }
+
+    const selectedSite = sites.find((s) => s.id === siteInwardSelectedSiteId);
+    if (!selectedSite) {
+      alert('Selected site could not be found.');
+      return;
+    }
+
+    const targetPayments = siteInwardApplyToAllBills
+      ? siteInwardVendor.payments
+      : siteInwardPayment
+        ? [siteInwardPayment]
+        : siteInwardVendor.payments.slice(0, 1);
+
+    setSiteInwardSubmitting(true);
+    try {
+      for (const p of targetPayments) {
+        const existingInward = materialInwards.find(
+          (m) =>
+            m.paymentLedgerId === p.id ||
+            (p.materialInwardId && m.id === p.materialInwardId)
+        );
+
+        if (existingInward) {
+          await SiteMaterialsService.updateMaterialInward(existingInward.id, {
+            siteId: selectedSite.id,
+            siteName: selectedSite.name,
+            materialName: siteInwardItemName.trim() || existingInward.materialName,
+            category: siteInwardCategory.trim() || existingInward.category,
+            vendorName: siteInwardVendor.vendorName.trim(),
+            amount: p.amount,
+            date: p.paymentDate || existingInward.date,
+          });
+
+          await PaymentLedgerService.updatePayment(p.id, {
+            siteId: selectedSite.id,
+            siteName: selectedSite.name,
+            isMaterialInward: true,
+            materialInwardId: existingInward.id,
+          });
+        } else {
+          const newInwardId = await SiteMaterialsService.recordMaterialInward({
+            siteId: selectedSite.id,
+            siteName: selectedSite.name,
+            date: p.paymentDate || getTodayDateString(),
+            materialName: siteInwardItemName.trim() || p.notes || siteInwardVendor.vendorName || 'Material Delivery',
+            category: siteInwardCategory.trim() || 'General Hardware',
+            quantity: '1 Lot',
+            amount: p.amount,
+            vendorName: siteInwardVendor.vendorName.trim() || p.paidTo || 'Supplier',
+            paymentStatus: 'paid',
+            notes: `Auto-linked from Vendor Ledger (Payment ID: ${p.id})${p.notes ? ` - ${p.notes}` : ''}`,
+            receiptPhotoUrl: p.receiptPhotoUrl || '',
+            paymentLedgerId: p.id,
+            syncToLedger: false,
+          });
+
+          await PaymentLedgerService.updatePayment(p.id, {
+            siteId: selectedSite.id,
+            siteName: selectedSite.name,
+            isMaterialInward: true,
+            materialInwardId: newInwardId,
+          });
+        }
+      }
+
+      setSiteInwardVendor(null);
+      setSiteInwardPayment(null);
+      await loadData();
+    } catch (err: any) {
+      console.error('Error linking material inward to site:', err);
+      alert(`Failed to save material inward: ${err?.message || 'Server error'}`);
+    } finally {
+      setSiteInwardSubmitting(false);
+    }
+  };
+
+  // Unlink from Site
+  const handleUnlinkSiteInward = async () => {
+    if (!siteInwardVendor) return;
+    if (!confirm(`Are you sure you want to remove site material inward allocation for ${siteInwardVendor.vendorName}?`)) {
+      return;
+    }
+
+    const targetPayments = siteInwardApplyToAllBills
+      ? siteInwardVendor.payments
+      : siteInwardPayment
+        ? [siteInwardPayment]
+        : siteInwardVendor.payments.slice(0, 1);
+
+    setSiteInwardSubmitting(true);
+    try {
+      for (const p of targetPayments) {
+        const existingInward = materialInwards.find(
+          (m) =>
+            m.paymentLedgerId === p.id ||
+            (p.materialInwardId && m.id === p.materialInwardId)
+        );
+
+        if (existingInward) {
+          await SiteMaterialsService.deleteMaterialInward(existingInward.id);
+        }
+
+        await PaymentLedgerService.updatePayment(p.id, {
+          siteId: '',
+          siteName: '',
+          isMaterialInward: false,
+          materialInwardId: '',
+        });
+      }
+
+      setSiteInwardVendor(null);
+      setSiteInwardPayment(null);
+      await loadData();
+    } catch (err: any) {
+      console.error('Error unlinking site material inward:', err);
+      alert(`Failed to unlink: ${err?.message || 'Server error'}`);
+    } finally {
+      setSiteInwardSubmitting(false);
+    }
+  };
+
   const handleScreenshotUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -793,6 +982,12 @@ export default function PaymentsPage() {
           <span className="font-mono text-slate-400">
             {p.upiId || p.workerPhone || p.paymentMethod?.toUpperCase() || 'Direct'}
           </span>
+          {(p.siteName || p.isMaterialInward) && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 mt-0.5">
+              <Package className="w-2.5 h-2.5 text-emerald-600" />
+              <span>Inward: {p.siteName || 'Linked to Site'}</span>
+            </span>
+          )}
         </div>
       </div>
     );
@@ -1658,6 +1853,19 @@ export default function PaymentsPage() {
                     vendorList.map((v) => {
                       const latestPayment = v.payments[0];
                       const vendorSlug = encodeURIComponent(`${v.vendorName.toLowerCase().replace(/\s+/g, '-')}-${v.category}`);
+                      const assignedSiteNames = Array.from(
+                        new Set(
+                          v.payments
+                            .map((p) => {
+                              const inw = materialInwards.find(
+                                (m) => m.paymentLedgerId === p.id || (p.materialInwardId && m.id === p.materialInwardId)
+                              );
+                              return inw?.siteName || p.siteName;
+                            })
+                            .filter(Boolean)
+                        )
+                      ) as string[];
+
                       return (
                         <tr key={`${v.vendorName}-${v.category}`} className="hover:bg-slate-50/80 transition-colors">
                           <td className="py-3.5 px-4">
@@ -1671,6 +1879,24 @@ export default function PaymentsPage() {
                             <span className="text-[10px] text-slate-400 block ml-6">
                               {latestPayment?.upiId || latestPayment?.paymentMethod?.toUpperCase() || 'Direct Payment'}
                             </span>
+                            {/* Inward Site Tag Badge */}
+                            {assignedSiteNames.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1 mt-1.5 ml-6">
+                                {assignedSiteNames.map((sName) => (
+                                  <button
+                                    key={sName}
+                                    type="button"
+                                    onClick={() => handleOpenSiteInwardModal(v, latestPayment)}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors shadow-2xs cursor-pointer"
+                                    title="Click to edit or change site allocation"
+                                  >
+                                    <Package className="w-3 h-3 text-emerald-600" />
+                                    <span>Inward: {sName}</span>
+                                    <Pencil className="w-2.5 h-2.5 text-emerald-600 ml-0.5 opacity-60" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="px-2.5 py-0.5 rounded-md font-bold text-[10px] uppercase bg-amber-50 text-amber-800 border border-amber-200">
@@ -1716,6 +1942,33 @@ export default function PaymentsPage() {
                                 >
                                   <ArrowLeftRight className="w-3 h-3 text-blue-600" />
                                   <span>Move to Worker</span>
+                                </button>
+                              )}
+                              {latestPayment && (
+                                <button
+                                  onClick={() => handleOpenSiteInwardModal(v, latestPayment)}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors shadow-2xs ${
+                                    assignedSiteNames.length > 0
+                                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
+                                      : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                                  }`}
+                                  title={
+                                    assignedSiteNames.length > 0
+                                      ? 'Change Assigned Site or Unlink Material Inward'
+                                      : 'Assign to Site Material Inward Register'
+                                  }
+                                >
+                                  {assignedSiteNames.length > 0 ? (
+                                    <>
+                                      <Pencil className="w-3 h-3 text-emerald-600" />
+                                      <span>Change Site</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Package className="w-3 h-3 text-emerald-600" />
+                                      <span>Inward to Site</span>
+                                    </>
+                                  )}
                                 </button>
                               )}
                               <button
@@ -1852,6 +2105,25 @@ export default function PaymentsPage() {
                           </td>
                           <td className="py-3 px-4 text-center">
                             <div className="flex items-center justify-center gap-1.5">
+                              {p.category !== 'advance' && p.category !== 'wage' && (
+                                <button
+                                  onClick={() => {
+                                    const dummyVendor: VendorSummary = {
+                                      vendorName: p.paidTo || 'Vendor / Expense',
+                                      totalPaid: p.amount,
+                                      billsCount: 1,
+                                      latestDate: p.paymentDate,
+                                      category: p.category,
+                                      payments: [p],
+                                    };
+                                    handleOpenSiteInwardModal(dummyVendor, p);
+                                  }}
+                                  className="p-1.5 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded-lg transition-colors"
+                                  title={p.siteName || p.isMaterialInward ? "Change Assigned Site Inward" : "Assign to Site Material Inward"}
+                                >
+                                  <Package className="w-4 h-4" />
+                                </button>
+                              )}
                               <button
                                 onClick={() => handleOpenMigration(p)}
                                 className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
@@ -2639,7 +2911,183 @@ export default function PaymentsPage() {
         </div>
       )}
 
-      {/* Recycle Bin Modal */}
+      {/* 11. Assign / Change Site Material Inward Modal */}
+      {siteInwardVendor && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="relative max-w-md w-full bg-white rounded-2xl shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <Package className="w-5 h-5 text-emerald-600" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    {siteInwardCurrentSiteName ? 'Change Site Material Inward' : 'Inward Material to Site'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {siteInwardVendor.vendorName} • {siteInwardVendor.billsCount} bill(s)
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  setSiteInwardVendor(null);
+                  setSiteInwardPayment(null);
+                }}
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Bill Summary Box */}
+            <div className="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between font-bold">
+                <span className="text-slate-600">Vendor / Supplier:</span>
+                <span className="text-slate-900 uppercase">{siteInwardVendor.vendorName}</span>
+              </div>
+              <div className="flex items-center justify-between font-bold">
+                <span className="text-slate-600">Payment Amount:</span>
+                <span className="text-rose-600 font-black text-sm">
+                  ₹{siteInwardApplyToAllBills
+                    ? siteInwardVendor.totalPaid.toLocaleString('en-IN')
+                    : (siteInwardPayment?.amount || siteInwardVendor.totalPaid).toLocaleString('en-IN')}
+                </span>
+              </div>
+              {siteInwardCurrentSiteName && (
+                <div className="flex items-center justify-between font-bold pt-1 border-t border-slate-200">
+                  <span className="text-slate-600">Currently Linked:</span>
+                  <span className="text-emerald-700 font-black flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    {siteInwardCurrentSiteName}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* If vendor has multiple bills */}
+            {siteInwardVendor.billsCount > 1 && (
+              <label className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={siteInwardApplyToAllBills}
+                  onChange={(e) => setSiteInwardApplyToAllBills(e.target.checked)}
+                  className="rounded text-emerald-600 mt-0.5"
+                />
+                <div>
+                  <span className="font-bold text-amber-900 block">
+                    Apply to all {siteInwardVendor.billsCount} bills (Total ₹{siteInwardVendor.totalPaid.toLocaleString('en-IN')})
+                  </span>
+                  <span className="text-[11px] text-amber-700 block">
+                    Uncheck to allocate only the latest bill (₹{(siteInwardPayment?.amount || 0).toLocaleString('en-IN')})
+                  </span>
+                </div>
+              </label>
+            )}
+
+            {/* Site Dropdown */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
+                <span>Select Construction Site *</span>
+                <span className="text-[10px] text-slate-400 font-normal">Choose target site</span>
+              </label>
+              <select
+                value={siteInwardSelectedSiteId}
+                onChange={(e) => setSiteInwardSelectedSiteId(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 font-bold text-xs focus:outline-none focus:border-emerald-500 shadow-2xs"
+              >
+                <option value="">-- Choose Construction Site --</option>
+                {sites.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    📍 {s.name} {s.code ? `[${s.code}]` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Material Name / Item Description */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 block">Material Item / Description</label>
+              <input
+                type="text"
+                value={siteInwardItemName}
+                onChange={(e) => setSiteInwardItemName(e.target.value)}
+                placeholder="e.g. Cement, Sand, Aggregates, Tiles, Steel..."
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold text-xs focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            {/* Material Category */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 block">Material Category</label>
+              <select
+                value={siteInwardCategory}
+                onChange={(e) => setSiteInwardCategory(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold text-xs focus:outline-none focus:border-emerald-500"
+              >
+                <option value="General Hardware">General Hardware &amp; Supplies</option>
+                <option value="Cement & Aggregates">Cement &amp; Aggregates</option>
+                <option value="Steel & Iron">Steel &amp; Iron</option>
+                <option value="Tiles & Flooring">Tiles &amp; Flooring</option>
+                <option value="Electrical & Plumbing">Electrical &amp; Plumbing</option>
+                <option value="Paint & Chemical">Paint &amp; Chemical</option>
+                <option value="Wood & Carpentry">Wood &amp; Carpentry</option>
+                <option value="Other">Other Material</option>
+              </select>
+            </div>
+
+            {/* Modal Action Buttons */}
+            <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+              {siteInwardCurrentSiteName ? (
+                <button
+                  type="button"
+                  onClick={handleUnlinkSiteInward}
+                  disabled={siteInwardSubmitting}
+                  className="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 border border-rose-200 font-bold text-xs transition-colors"
+                  title="Remove this site link from inward material register"
+                >
+                  Unlink from Site
+                </button>
+              ) : (
+                <div />
+              )}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSiteInwardVendor(null);
+                    setSiteInwardPayment(null);
+                  }}
+                  disabled={siteInwardSubmitting}
+                  className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmSiteInward}
+                  disabled={siteInwardSubmitting || !siteInwardSelectedSiteId}
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center gap-1.5"
+                >
+                  {siteInwardSubmitting ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Package className="w-3.5 h-3.5" />
+                      <span>{siteInwardCurrentSiteName ? 'Update Site' : 'Confirm & Inward to Site'}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <RecycleBinModal
         isOpen={showRecycleBin}
         onClose={() => setShowRecycleBin(false)}

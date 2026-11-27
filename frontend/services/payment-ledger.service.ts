@@ -320,6 +320,10 @@ export class PaymentLedgerService {
       paymentTime?: string;
       notes?: string;
       upiId?: string;
+      siteId?: string;
+      siteName?: string;
+      isMaterialInward?: boolean;
+      materialInwardId?: string;
       isEditedByContractor?: boolean;
     },
     orgId?: string

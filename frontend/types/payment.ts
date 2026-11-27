@@ -12,6 +12,8 @@ export interface PaymentLedgerEntry {
   workerPhone?: string;
   siteId?: string;
   siteName?: string;
+  isMaterialInward?: boolean; // Flag if linked to a site's material inward register
+  materialInwardId?: string; // Firestore document ID in siteMaterialInward
   amount: number;
   category: PaymentCategory;
   paymentMethod: PaymentMethod;

@@ -19,6 +19,7 @@ export interface SiteMaterialInward {
   paymentStatus: 'paid' | 'credit' | 'partial'; // Payment clearance state
   notes?: string;
   receiptPhotoUrl?: string; // Delivery challan / bill photo
+  paymentLedgerId?: string; // Linked payment ledger entry ID
   createdAt?: Timestamp | any;
   updatedAt?: Timestamp | any;
 }
