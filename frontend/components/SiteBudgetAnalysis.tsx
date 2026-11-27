@@ -571,11 +571,10 @@ export default function SiteBudgetAnalysis() {
 
           <button
             onClick={() => setActiveSubTab('budget')}
-            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${
-              activeSubTab === 'budget'
+            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${activeSubTab === 'budget'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
+              }`}
           >
             <TrendingUp className="w-4 h-4 text-blue-600" />
             <span>Site Budget &amp; P&amp;L</span>
@@ -583,11 +582,10 @@ export default function SiteBudgetAnalysis() {
 
           <button
             onClick={() => setActiveSubTab('material_imports')}
-            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${
-              activeSubTab === 'material_imports'
+            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${activeSubTab === 'material_imports'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
+              }`}
           >
             <Package className="w-4 h-4 text-amber-600" />
             <span>Material Imports ({materialInwards.length})</span>
@@ -867,13 +865,12 @@ export default function SiteBudgetAnalysis() {
                       <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                         CURRENT CASH NET POSITION
                       </span>
-                      <div className={`text-2xl font-black mt-1 ${
-                        m.status === 'healthy_surplus'
+                      <div className={`text-2xl font-black mt-1 ${m.status === 'healthy_surplus'
                           ? 'text-blue-600'
                           : m.status === 'self_funded' || m.status === 'burn_alert'
                             ? 'text-amber-600'
                             : 'text-slate-600'
-                      }`}>
+                        }`}>
                         {m.netPosition < 0 ? `-₹${Math.abs(m.netPosition).toLocaleString('en-IN')}` : `₹${m.netPosition.toLocaleString('en-IN')}`}
                       </div>
                       <div className="flex items-center gap-1 mt-0.5">
@@ -1696,44 +1693,40 @@ export default function SiteBudgetAnalysis() {
                   <button
                     type="button"
                     onClick={() => setExpenseCategory('material')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold text-left transition-all ${
-                      expenseCategory === 'material'
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold text-left transition-all ${expenseCategory === 'material'
                         ? 'border-blue-600 bg-blue-50 text-blue-700'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     📦 Material Purchases
                   </button>
                   <button
                     type="button"
                     onClick={() => setExpenseCategory('wage')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold text-left transition-all ${
-                      expenseCategory === 'wage'
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold text-left transition-all ${expenseCategory === 'wage'
                         ? 'border-blue-600 bg-blue-50 text-blue-700'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     👷 Labour / Wages
                   </button>
                   <button
                     type="button"
                     onClick={() => setExpenseCategory('contractor')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold text-left transition-all ${
-                      expenseCategory === 'contractor'
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold text-left transition-all ${expenseCategory === 'contractor'
                         ? 'border-blue-600 bg-blue-50 text-blue-700'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     🔨 Thikedars / Polish
                   </button>
                   <button
                     type="button"
                     onClick={() => setExpenseCategory('petty')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold text-left transition-all ${
-                      expenseCategory === 'petty'
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold text-left transition-all ${expenseCategory === 'petty'
                         ? 'border-blue-600 bg-blue-50 text-blue-700'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     🚛 Site Petty &amp; Debris
                   </button>
