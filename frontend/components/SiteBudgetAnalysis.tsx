@@ -8,9 +8,7 @@ import {
   ArrowUpRight,
   TrendingUp,
   Receipt,
-  Store,
   Users,
-  HardHat,
   CheckCircle2,
   AlertTriangle,
   Pencil,
@@ -69,7 +67,8 @@ const formatLakhsCr = (amount: number): string => {
 };
 
 export default function SiteBudgetAnalysis() {
-  const [activeSubTab, setActiveSubTab] = useState<'budget' | 'material_imports'>('budget');
+  const [activeSubTab, setActiveSubTab] = useState<'budget' | 'material_imports' | 'forecast'>('budget');
+  const [forecastHorizon, setForecastHorizon] = useState<'7_days' | '15_days' | '30_days'>('30_days');
   const [loading, setLoading] = useState<boolean>(true);
   const [sites, setSites] = useState<Site[]>([]);
   const [payments, setPayments] = useState<PaymentLedgerEntry[]>([]);
@@ -350,6 +349,76 @@ export default function SiteBudgetAnalysis() {
     };
   }, [materialInwards]);
 
+  // Cash Flow Forecast calculations based on active workforce and historical site burn
+  const forecastData = useMemo(() => {
+    const horizonDays = forecastHorizon === '7_days' ? 7 : forecastHorizon === '15_days' ? 15 : 30;
+
+    const siteForecasts = siteMetrics.map((m) => {
+      // 1. Daily labour burn rate from real attendance
+      const siteAttendance = attendanceRecords.filter((a) => a.siteId === m.site.id);
+      const distinctAttendanceDates = new Set(siteAttendance.map((a) => a.date)).size;
+      const avgDailyLabour = distinctAttendanceDates > 0
+        ? Math.round(m.labourSpent / distinctAttendanceDates)
+        : m.shiftCount > 0
+          ? Math.round(m.labourSpent / Math.max(1, m.shiftCount))
+          : 0;
+
+      // 2. Daily material burn rate from real material inwards
+      const siteInwards = materialInwards.filter((inw) => inw.siteId === m.site.id);
+      const distinctMaterialDates = new Set(siteInwards.map((inw) => inw.date)).size;
+      const avgDailyMaterial = distinctMaterialDates > 0
+        ? Math.round(m.materialInwardTotal / distinctMaterialDates)
+        : 0;
+
+      const dailyBurn = avgDailyLabour + avgDailyMaterial;
+      const projectedLabour = avgDailyLabour * horizonDays;
+      const projectedMaterial = avgDailyMaterial * horizonDays;
+      const projectedTotalOutflow = dailyBurn * horizonDays;
+
+      const pendingContractReceivable = Math.max(0, m.contractBooking - m.clientCashReceived);
+
+      // Estimated completion cost and margin
+      const totalEstimatedCostAtCompletion = m.totalSpent + projectedTotalOutflow;
+      const estimatedFinalMargin = m.contractBooking > 0 ? m.contractBooking - totalEstimatedCostAtCompletion : 0;
+      const marginPercent = m.contractBooking > 0 ? Math.round((estimatedFinalMargin / m.contractBooking) * 100) : 0;
+
+      return {
+        ...m,
+        avgDailyLabour,
+        avgDailyMaterial,
+        dailyBurn,
+        projectedLabour,
+        projectedMaterial,
+        projectedTotalOutflow,
+        pendingContractReceivable,
+        totalEstimatedCostAtCompletion,
+        estimatedFinalMargin,
+        marginPercent,
+      };
+    });
+
+    const totalDailyBurn = siteForecasts.reduce((sum, s) => sum + s.dailyBurn, 0);
+    const totalProjectedLabour = siteForecasts.reduce((sum, s) => sum + s.projectedLabour, 0);
+    const totalProjectedMaterial = siteForecasts.reduce((sum, s) => sum + s.projectedMaterial, 0);
+    const totalProjectedOutflow = siteForecasts.reduce((sum, s) => sum + s.projectedTotalOutflow, 0);
+    const totalPendingReceivables = siteForecasts.reduce((sum, s) => sum + s.pendingContractReceivable, 0);
+
+    const runwayDays = totalDailyBurn > 0 && overallTotals.netFreeCash > 0
+      ? Math.round(overallTotals.netFreeCash / totalDailyBurn)
+      : 0;
+
+    return {
+      horizonDays,
+      siteForecasts,
+      totalDailyBurn,
+      totalProjectedLabour,
+      totalProjectedMaterial,
+      totalProjectedOutflow,
+      totalPendingReceivables,
+      runwayDays,
+    };
+  }, [siteMetrics, attendanceRecords, materialInwards, forecastHorizon, overallTotals.netFreeCash]);
+
   // Quick Open Inward Modal for specific site
   const handleOpenMaterialModal = (targetSite?: Site) => {
     if (targetSite) {
@@ -558,23 +627,16 @@ export default function SiteBudgetAnalysis() {
 
   return (
     <div className="space-y-6">
-      {/* 1. Top Navigation Sub-Tab Bar */}
+      {/* 1. Top Navigation Sub-Tab Bar - Cleaned: Site Budget, Material Imports, Cash Flow Forecast */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm px-4 pt-3 pb-0">
         <div className="flex items-center space-x-6 overflow-x-auto border-b border-slate-200" aria-label="Khata Tabs">
-          <Link
-            href="/payments?tab=ledger"
-            className="pb-3 px-1 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-all shrink-0"
-          >
-            <Receipt className="w-4 h-4 text-slate-400" />
-            <span>Cash Flow Ledger ({payments.length})</span>
-          </Link>
-
           <button
             onClick={() => setActiveSubTab('budget')}
-            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${activeSubTab === 'budget'
+            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${
+              activeSubTab === 'budget'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
+            }`}
           >
             <TrendingUp className="w-4 h-4 text-blue-600" />
             <span>Site Budget &amp; P&amp;L</span>
@@ -582,46 +644,27 @@ export default function SiteBudgetAnalysis() {
 
           <button
             onClick={() => setActiveSubTab('material_imports')}
-            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${activeSubTab === 'material_imports'
+            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${
+              activeSubTab === 'material_imports'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
+            }`}
           >
             <Package className="w-4 h-4 text-amber-600" />
             <span>Material Imports ({materialInwards.length})</span>
           </button>
 
-          <Link
-            href="/payments?tab=vendors"
-            className="pb-3 px-1 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-all shrink-0"
+          <button
+            onClick={() => setActiveSubTab('forecast')}
+            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${
+              activeSubTab === 'forecast'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
           >
-            <Store className="w-4 h-4 text-amber-500" />
-            <span>Material &amp; Vendor Khata</span>
-          </Link>
-
-          <Link
-            href="/tasks"
-            className="pb-3 px-1 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-all shrink-0"
-          >
-            <HardHat className="w-4 h-4 text-slate-500" />
-            <span>Subcontractors &amp; Debris</span>
-          </Link>
-
-          <Link
-            href="/payments?tab=attendance"
-            className="pb-3 px-1 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-all shrink-0"
-          >
-            <Users className="w-4 h-4 text-indigo-500" />
-            <span>Labour Wages &amp; Cash</span>
-          </Link>
-
-          <Link
-            href="/payments?tab=consolidated"
-            className="pb-3 px-1 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-all shrink-0"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
             <span>Cash Flow Forecast</span>
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -1306,6 +1349,279 @@ export default function SiteBudgetAnalysis() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* VIEW C: CASH FLOW FORECAST TAB */}
+      {/* ========================================================================= */}
+      {activeSubTab === 'forecast' && (
+        <div className="space-y-6">
+          {/* Top Forecast KPI Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-1">
+              <span className="text-[11px] font-bold text-red-500 uppercase tracking-wider block">
+                PROJECTED OUTFLOW ({forecastHorizon === '7_days' ? '7 DAYS' : forecastHorizon === '15_days' ? '15 DAYS' : '30 DAYS'})
+              </span>
+              <p className="text-2xl font-black text-slate-900">
+                ₹{forecastData.totalProjectedOutflow.toLocaleString('en-IN')}
+              </p>
+              <span className="text-xs text-slate-400 font-medium">Estimated labour &amp; material burn</span>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-1">
+              <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider block">
+                DAILY CASH BURN RUN-RATE
+              </span>
+              <p className="text-2xl font-black text-blue-600">
+                ₹{forecastData.totalDailyBurn.toLocaleString('en-IN')}<span className="text-xs font-normal text-slate-500"> /day</span>
+              </p>
+              <span className="text-xs text-slate-400 font-medium">Active site wages &amp; daily supply</span>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-1">
+              <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider block">
+                PENDING CLIENT RECEIVABLES
+              </span>
+              <p className="text-2xl font-black text-emerald-600">
+                {forecastData.totalPendingReceivables > 0 ? `₹${formatLakhsCr(forecastData.totalPendingReceivables)}` : '₹0'}
+              </p>
+              <span className="text-xs text-slate-400 font-medium">Unbilled contract milestones</span>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-1">
+              <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider block">
+                CASH RUNWAY
+              </span>
+              <p className="text-2xl font-black text-amber-600">
+                {forecastData.runwayDays > 0 ? `${forecastData.runwayDays} Days` : overallTotals.netFreeCash > 0 ? 'Surplus Cash' : 'Capital Needed'}
+              </p>
+              <span className="text-xs text-slate-400 font-medium">
+                {forecastData.runwayDays > 0 ? 'Before next milestone funding' : 'Immediate client inflow required'}
+              </span>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-1 col-span-2 md:col-span-1">
+              <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider block">
+                FORECAST HORIZON
+              </span>
+              <p className="text-2xl font-black text-indigo-600">
+                {forecastData.horizonDays} Days
+              </p>
+              <span className="text-xs text-slate-400 font-medium">Working capital planning window</span>
+            </div>
+          </div>
+
+          {/* Forecast Horizon Selector & Advisory Banner */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                  <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
+                  <span>Site Cash Flow &amp; Working Capital Forecast</span>
+                </h2>
+                <p className="text-xs text-slate-500 mt-1 font-medium">
+                  Predict upcoming cash requirements, weekly wage liabilities, and client milestone timings.
+                </p>
+              </div>
+
+              {/* Horizon Toggle */}
+              <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
+                <button
+                  onClick={() => setForecastHorizon('7_days')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    forecastHorizon === '7_days'
+                      ? 'bg-white text-blue-600 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  7 Days
+                </button>
+                <button
+                  onClick={() => setForecastHorizon('15_days')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    forecastHorizon === '15_days'
+                      ? 'bg-white text-blue-600 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  15 Days
+                </button>
+                <button
+                  onClick={() => setForecastHorizon('30_days')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    forecastHorizon === '30_days'
+                      ? 'bg-white text-blue-600 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  30 Days
+                </button>
+              </div>
+            </div>
+
+            {/* Outflow Breakdown Cards (Labour vs Material) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div className="bg-blue-50/60 rounded-xl p-4 border border-blue-100">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1.5">
+                    <Users className="w-4 h-4 text-blue-600" />
+                    <span>Projected Labour Wage Obligation</span>
+                  </span>
+                  <span className="text-xs font-extrabold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md">
+                    {forecastData.horizonDays} Days
+                  </span>
+                </div>
+                <div className="text-2xl font-black text-slate-900 mt-2">
+                  ₹{forecastData.totalProjectedLabour.toLocaleString('en-IN')}
+                </div>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Estimated worker wages across active construction sites based on real daily rates.
+                </p>
+              </div>
+
+              <div className="bg-amber-50/60 rounded-xl p-4 border border-amber-100">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
+                    <Package className="w-4 h-4 text-amber-600" />
+                    <span>Projected Material &amp; Supplier Inwards</span>
+                  </span>
+                  <span className="text-xs font-extrabold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md">
+                    {forecastData.horizonDays} Days
+                  </span>
+                </div>
+                <div className="text-2xl font-black text-slate-900 mt-2">
+                  ₹{forecastData.totalProjectedMaterial.toLocaleString('en-IN')}
+                </div>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Estimated material deliveries based on current site consumption run-rates.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Site-by-Site Forecast Projections Table */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900">
+                  Site-Wise {forecastData.horizonDays}-Day Cash Flow &amp; Margin Projections
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Detailed projection for each active site based on workforce size and burn rate.
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-slate-50/80 text-slate-500 uppercase text-[10px] font-extrabold border-b border-slate-200">
+                  <tr>
+                    <th className="py-3 px-4">Site Name</th>
+                    <th className="py-3 px-4">Est. Daily Burn</th>
+                    <th className="py-3 px-4">Projected {forecastData.horizonDays}-Day Outflow</th>
+                    <th className="py-3 px-4">Pending Receivables</th>
+                    <th className="py-3 px-4">Contract Booking</th>
+                    <th className="py-3 px-4">Est. Final Margin</th>
+                    <th className="py-3 px-4 text-right">Forecast Health</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-medium">
+                  {forecastData.siteForecasts.map((siteF) => (
+                    <tr key={siteF.site.id} className="hover:bg-slate-50/80 transition-colors">
+                      {/* Site Name & Code */}
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span className="font-extrabold text-slate-900 block">{siteF.site.name}</span>
+                        <span className="text-[10px] text-slate-400 block font-mono">
+                          {siteF.code} • {siteF.shiftCount} shifts recorded
+                        </span>
+                      </td>
+
+                      {/* Daily Burn Rate */}
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono">
+                        <span className="font-bold text-slate-800">
+                          {siteF.dailyBurn > 0 ? `₹${siteF.dailyBurn.toLocaleString('en-IN')}/day` : '₹0/day'}
+                        </span>
+                        <span className="text-[10px] text-slate-400 block">
+                          Labour: ₹{siteF.avgDailyLabour.toLocaleString('en-IN')}
+                        </span>
+                      </td>
+
+                      {/* Projected Outflow for Horizon */}
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono">
+                        <span className="font-extrabold text-red-600 block">
+                          ₹{siteF.projectedTotalOutflow.toLocaleString('en-IN')}
+                        </span>
+                        <span className="text-[10px] text-slate-400 block">
+                          Wages: ₹{siteF.projectedLabour.toLocaleString('en-IN')}
+                        </span>
+                      </td>
+
+                      {/* Pending Receivables */}
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono">
+                        <span className="font-bold text-emerald-600 block">
+                          {siteF.pendingContractReceivable > 0 ? `₹${siteF.pendingContractReceivable.toLocaleString('en-IN')}` : '₹0'}
+                        </span>
+                        <span className="text-[10px] text-slate-400 block">
+                          Collected: ₹{siteF.clientCashReceived.toLocaleString('en-IN')}
+                        </span>
+                      </td>
+
+                      {/* Contract Booking */}
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono">
+                        <span className="font-bold text-slate-900 block">
+                          {siteF.contractBooking > 0 ? `₹${siteF.contractBooking.toLocaleString('en-IN')}` : 'Unset'}
+                        </span>
+                        <span className="text-[10px] text-slate-400 block">
+                          Target: {siteF.targetBudget > 0 ? `₹${formatLakhsCr(siteF.targetBudget)}` : 'Unset'}
+                        </span>
+                      </td>
+
+                      {/* Estimated Final Margin */}
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono">
+                        {siteF.contractBooking > 0 ? (
+                          <>
+                            <span className={`font-black block ${siteF.estimatedFinalMargin >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
+                              {siteF.estimatedFinalMargin >= 0 ? `+₹${siteF.estimatedFinalMargin.toLocaleString('en-IN')}` : `-₹${Math.abs(siteF.estimatedFinalMargin).toLocaleString('en-IN')}`}
+                            </span>
+                            <span className="text-[10px] text-slate-500 block">
+                              Margin: {siteF.marginPercent}%
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-slate-400 italic">No Contract Set</span>
+                        )}
+                      </td>
+
+                      {/* Forecast Health */}
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        {siteF.contractBooking > 0 && siteF.marginPercent >= 15 ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            <span>Profitable (~{siteF.marginPercent}%)</span>
+                          </span>
+                        ) : siteF.contractBooking > 0 && siteF.marginPercent >= 0 ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">
+                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                            <span>Tight Margin ({siteF.marginPercent}%)</span>
+                          </span>
+                        ) : siteF.contractBooking > 0 ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-red-50 text-red-700 border border-red-200">
+                            <AlertTriangle className="w-3 h-3 text-red-600" />
+                            <span>Deficit Alert</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
+                            <span>Contract Unset</span>
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 
