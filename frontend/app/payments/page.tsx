@@ -27,7 +27,9 @@ import {
   Pencil,
   ExternalLink,
   Zap,
+  TrendingUp,
 } from 'lucide-react';
+import SiteBudgetAnalysis from '@/components/SiteBudgetAnalysis';
 import { PaymentLedgerService, sortPaymentsLatestFirst, type WorkerKhataSummary } from '@/services/payment-ledger.service';
 import { PaymentOcrService } from '@/services/payment-ocr.service';
 import { WorkersService } from '@/services/workers.service';
@@ -52,7 +54,7 @@ interface VendorSummary {
 }
 
 export default function PaymentsPage() {
-  const [activeTab, setActiveTab] = useState<'attendance' | 'worker_payments' | 'consolidated' | 'vendors' | 'ledger' | 'ocr'>('attendance');
+  const [activeTab, setActiveTab] = useState<'attendance' | 'worker_payments' | 'consolidated' | 'vendors' | 'ledger' | 'ocr' | 'site_budget'>('attendance');
   const [loading, setLoading] = useState<boolean>(true);
   const [summaries, setSummaries] = useState<WorkerKhataSummary[]>([]);
   const [payments, setPayments] = useState<PaymentLedgerEntry[]>([]);
@@ -989,6 +991,18 @@ export default function PaymentsPage() {
           >
             <Receipt className="w-4 h-4" />
             <span>Full History ({payments.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('site_budget')}
+            className={`pb-3 px-1 text-xs font-bold border-b-2 flex items-center gap-2 transition-all shrink-0 ${
+              activeTab === 'site_budget'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <TrendingUp className="w-4 h-4 text-blue-600" />
+            <span>Site Budget &amp; P&amp;L</span>
           </button>
 
           <button
@@ -2065,6 +2079,11 @@ export default function PaymentsPage() {
             )}
           </div>
         </div>
+      )}
+
+      {/* 8. Tab Content: Site Budget & Cash P&L */}
+      {activeTab === 'site_budget' && (
+        <SiteBudgetAnalysis />
       )}
 
       {/* 8. Manual Payment Modal */}

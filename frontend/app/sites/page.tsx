@@ -16,7 +16,9 @@ import {
   Crosshair,
   ExternalLink,
   Search,
+  TrendingUp,
 } from 'lucide-react';
+import SiteBudgetAnalysis from '@/components/SiteBudgetAnalysis';
 import { SitesService } from '@/services/sites.service';
 import { SupervisorsService } from '@/services/supervisors.service';
 import { WorkersService } from '@/services/workers.service';
@@ -34,6 +36,7 @@ export default function SitesPage() {
   const [assignments, setAssignments] = useState<SiteAssignment[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [viewMode, setViewMode] = useState<'directory' | 'budget'>('directory');
 
   // Add Site Modal
   const [showAddSiteModal, setShowAddSiteModal] = useState<boolean>(false);
@@ -232,17 +235,48 @@ export default function SitesPage() {
         </button>
       </div>
 
-      {/* Search Input */}
-      <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-        <input
-          type="text"
-          placeholder="Search by project name or location..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-blue-600 shadow-sm"
-        />
+      {/* View Switcher: Sites Directory vs Site Budget & Cash P&L */}
+      <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-xl w-fit">
+        <button
+          onClick={() => setViewMode('directory')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+            viewMode === 'directory'
+              ? 'bg-white text-blue-600 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Building2 className="w-3.5 h-3.5" />
+          <span>Sites Directory ({sites.length})</span>
+        </button>
+
+        <button
+          onClick={() => setViewMode('budget')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+            viewMode === 'budget'
+              ? 'bg-white text-blue-600 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>Site Budget &amp; Cash P&amp;L</span>
+        </button>
       </div>
+
+      {viewMode === 'budget' ? (
+        <SiteBudgetAnalysis />
+      ) : (
+        <>
+          {/* Search Input */}
+          <div className="relative max-w-md">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+            <input
+              type="text"
+              placeholder="Search by project name or location..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-blue-600 shadow-sm"
+            />
+          </div>
 
       {/* Content Grid */}
       {loading ? (
@@ -372,6 +406,8 @@ export default function SitesPage() {
             );
           })}
         </div>
+      )}
+        </>
       )}
 
       {/* Set Location Modal - Razorpay White Modal */}

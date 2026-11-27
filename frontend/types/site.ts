@@ -11,6 +11,16 @@ export interface Site {
   radiusMeters?: number; // Default: 150 meters
   checkInToken?: string; // Non-guessable site check-in token e.g. st_site_abc123
   active: boolean;
+
+  // Site Budget & Cash P&L Fields
+  code?: string;                     // e.g. "CYBER-8", "DLF-HORIZON"
+  clientName?: string;               // e.g. "Nexus Global Tech", "Singhania Legal LLP"
+  projectSize?: string;              // e.g. "8,500 sq ft turnkey"
+  tradeCategory?: string;            // e.g. "Carpentry & Woodwork", "Electrical & Plumbing"
+  contractBookingAmount?: number;     // Total Contract Booking amount in ₹
+  targetBudget?: number;              // Target internal cost budget in ₹
+  clientCashReceived?: number;        // Milestone cash collected from client in ₹
+
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

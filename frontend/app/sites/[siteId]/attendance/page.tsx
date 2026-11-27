@@ -100,6 +100,15 @@ export default function SiteAttendancePage() {
     return sum + h;
   }, 0);
 
+  const totalWagesInView = attendanceRecords.reduce((sum, r) => {
+    const workerObj = allWorkers.find(
+      (w) => w.id === r.workerId || w.workerCode === r.workerId
+    );
+    const h = typeof r.hajri === 'number' ? r.hajri : 0;
+    const rate = typeof workerObj?.dailyRate === 'number' && workerObj.dailyRate >= 0 ? workerObj.dailyRate : 0;
+    return sum + Math.round(h * rate);
+  }, 0);
+
   const uniquePresentCount = new Set(attendanceRecords.map((r) => r.workerId)).size;
 
   return (
@@ -205,7 +214,7 @@ export default function SiteAttendancePage() {
       </div>
 
       {/* 3. Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
             {viewMode === 'all_history' ? 'TOTAL SESSIONS RECORDED' : 'ASSIGNED WORKFORCE'}
@@ -227,6 +236,23 @@ export default function SiteAttendancePage() {
             TOTAL HAJRI EARNED
           </span>
           <p className="text-2xl font-black text-blue-600">{totalHajriInView.toFixed(1)} Hajri</p>
+        </div>
+
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
+              TOTAL LABOUR WAGES
+            </span>
+            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+              ₹ Worker Specific
+            </span>
+          </div>
+          <p className="text-2xl font-black text-emerald-700">
+            ₹{totalWagesInView.toLocaleString('en-IN')}
+          </p>
+          <p className="text-[10px] text-slate-400 font-medium">
+            Calculated from worker-specific rates &amp; shifts
+          </p>
         </div>
       </div>
 
@@ -263,6 +289,8 @@ export default function SiteAttendancePage() {
                   <th className="py-3 px-4">Check-Out</th>
                   <th className="py-3 px-4">Worked</th>
                   <th className="py-3 px-4">Hajri</th>
+                  <th className="py-3 px-4">Daily Rate</th>
+                  <th className="py-3 px-4">Calculated Wage</th>
                   <th className="py-3 px-6 text-right">Status</th>
                 </tr>
               </thead>
@@ -271,6 +299,9 @@ export default function SiteAttendancePage() {
                   const workerObj = allWorkers.find(
                     (w) => w.id === r.workerId || w.workerCode === r.workerId
                   );
+                  const hajriVal = typeof r.hajri === 'number' ? r.hajri : 0;
+                  const dailyRate = typeof workerObj?.dailyRate === 'number' && workerObj.dailyRate >= 0 ? workerObj.dailyRate : 0;
+                  const earnedWages = Math.round(hajriVal * dailyRate);
 
                   return (
                     <tr key={r.id} className="hover:bg-slate-50/80 transition-colors">
@@ -306,6 +337,12 @@ export default function SiteAttendancePage() {
                             ? `${r.hajri} (${r.hajriLabel || (r.hajri === 0 ? 'In Progress' : 'Normal')})`
                             : '0.0 (In Progress)'}
                         </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-slate-600">
+                        {dailyRate > 0 ? `₹${dailyRate.toLocaleString('en-IN')}/day` : <span className="text-slate-400 italic">Not set</span>}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-700">
+                        ₹{earnedWages.toLocaleString('en-IN')}
                       </td>
                       <td className="py-3.5 px-6 text-right">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">

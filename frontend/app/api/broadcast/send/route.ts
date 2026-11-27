@@ -120,7 +120,27 @@ export async function POST(req: NextRequest) {
 
     for (const recipient of recipients) {
       try {
-        const res = await WhatsAppService.sendMessage(recipient.phone, formattedMessage);
+        const tplParams = [
+          recipient.name || 'Team Member',
+          title.trim(),
+          targetSiteName || 'All Sites / General',
+          todayStr,
+          message.trim(),
+        ];
+
+        // 1. Prioritize approved Meta WhatsApp Template (reaches 24/7 beyond 24-hr session window)
+        let res = await WhatsAppService.sendTemplateMessage(
+          recipient.phone,
+          'workforce_broadcast_notice',
+          tplParams
+        );
+
+        // 2. Resilient Fallback: If template dispatch fails, attempt direct text message
+        if (!res.success) {
+          console.warn(`[Broadcast Route] Template dispatch failed for ${recipient.phone} (${res.error}), falling back to direct message`);
+          res = await WhatsAppService.sendMessage(recipient.phone, formattedMessage);
+        }
+
         if (res.success) {
           successCount++;
         } else {
