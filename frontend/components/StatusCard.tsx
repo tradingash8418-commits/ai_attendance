@@ -15,21 +15,21 @@ export const StatusCard: React.FC<StatusCardProps> = ({
   description,
 }) => {
   return (
-    <div className="p-6 rounded-xl bg-slate-900/90 border border-slate-800 shadow-xl flex flex-col justify-between gap-4 transition-all hover:border-slate-700">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">{title}</h3>
-          <p className="text-xl font-bold text-slate-100 mt-1">{statusText}</p>
+      <div className="p-5 rounded-lg bg-white border border-[#e3e8ee] flex flex-col justify-between gap-3">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h3 className="text-[13px] font-medium text-[#4f566b]">{title}</h3>
+            <p className="text-lg font-semibold text-[#1a1f36] mt-0.5">{statusText}</p>
+          </div>
+          <div>
+            {isOk ? (
+            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            ) : (
+            <AlertCircle className="w-5 h-5 text-amber-600" />
+            )}
+          </div>
         </div>
-        <div>
-          {isOk ? (
-            <CheckCircle2 className="w-6 h-6 text-emerald-400" />
-          ) : (
-            <AlertCircle className="w-6 h-6 text-amber-400" />
-          )}
-        </div>
+        <p className="text-[12.5px] text-[#697386] border-t border-[#e3e8ee] pt-3">{description}</p>
       </div>
-      <p className="text-xs text-slate-400 border-t border-slate-800/80 pt-3">{description}</p>
-    </div>
-  );
+      );
 };

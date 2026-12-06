@@ -18,123 +18,118 @@ export default function StatusPage() {
   };
 
   return (
-    <div className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-      {/* Header & Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 uppercase tracking-wider">
-            <Activity className="w-4 h-4" />
-            System Health & Diagnostics
-          </div>
-          <h1 className="text-3xl font-extrabold text-white mt-1">Status Dashboard</h1>
-        </div>
-
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-white px-4 py-2 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 transition-colors w-fit"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Landing Page</span>
-        </Link>
-      </div>
-
-      {/* Grid of Status Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <StatusCard
-          title="Frontend Application"
-          statusText={status.frontendConnected ? 'Connected' : 'Disconnected'}
-          isOk={status.frontendConnected}
-          description="Next.js App Router client engine initialized and responsive."
-        />
-
-        <StatusCard
-          title="Firebase Configuration"
-          statusText={status.environmentLoaded ? 'Loaded' : 'Missing Configuration'}
-          isOk={status.environmentLoaded}
-          description={
-            status.environmentLoaded
-              ? 'Environment variables detected safely (Secrets hidden).'
-              : 'Please configure environment variables in .env.local'
-          }
-        />
-      </div>
-
-      {/* Configuration Details Panel (Non-sensitive) */}
-      <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-slate-800 text-slate-300">
-            <Server className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-100">Environment Verification</h2>
-            <p className="text-xs text-slate-400">
-              Safe runtime check for client-side Firebase environment keys
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs font-mono">
-          <div className="p-3.5 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-1">
-            <div className="text-slate-500 flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5" />
-              API Key Config
+      <div className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-6">
+        {/* Header & Navigation */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e3e8ee] pb-4">
+            <div>
+              <h1 className="text-2xl font-semibold text-[#1a1f36] tracking-tight">System Status</h1>
+              <p className="text-[13px] text-[#4f566b] mt-0.5">System health &amp; runtime diagnostics</p>
             </div>
-            <div className="font-semibold text-slate-200">
-              {config.apiKey ? 'PRESENT (Masked)' : 'NOT FOUND'}
-            </div>
+
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#3c4257] hover:text-[#1a1f36] px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] hover:bg-[#f7f9fc] transition-colors w-fit"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Home</span>
+            </Link>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-1">
-            <div className="text-slate-500 flex items-center gap-1.5">
-              <Terminal className="w-3.5 h-3.5" />
-              Auth Domain
-            </div>
-            <div className="font-semibold text-slate-200">
-              {config.authDomain ? 'PRESENT' : 'NOT FOUND'}
-            </div>
-          </div>
+          {/* Grid of Status Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <StatusCard
+                title="Frontend Application"
+                statusText={status.frontendConnected ? 'Connected' : 'Disconnected'}
+                isOk={status.frontendConnected}
+                description="Next.js App Router client engine initialized and responsive."
+              />
 
-          <div className="p-3.5 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-1">
-            <div className="text-slate-500 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Project ID
+              <StatusCard
+                title="Firebase Configuration"
+                statusText={status.environmentLoaded ? 'Loaded' : 'Missing Configuration'}
+                isOk={status.environmentLoaded}
+                description={
+                  status.environmentLoaded
+                    ? 'Environment variables detected safely (Secrets hidden).'
+                    : 'Please configure environment variables in .env.local'
+                }
+              />
             </div>
-            <div className="font-semibold text-slate-200">
-              {config.projectId ? 'PRESENT' : 'NOT FOUND'}
-            </div>
-          </div>
 
-          <div className="p-3.5 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-1">
-            <div className="text-slate-500 flex items-center gap-1.5">
-              <Server className="w-3.5 h-3.5" />
-              Storage Bucket
-            </div>
-            <div className="font-semibold text-slate-200">
-              {config.storageBucket ? 'PRESENT' : 'NOT FOUND'}
-            </div>
-          </div>
+            {/* Configuration Details Panel (Non-sensitive) */}
+                <div className="p-5 rounded-lg bg-white border border-[#e3e8ee] space-y-5">
+                  <div className="flex items-center gap-3 border-b border-[#e3e8ee] pb-3.5">
+                    <Server className="w-4 h-4 text-[#697386]" />
+                    <div>
+                        <h2 className="text-[15px] font-semibold text-[#1a1f36]">Environment Verification</h2>
+                        <p className="text-[12px] text-[#697386]">
+                          Safe runtime check for client-side Firebase environment keys
+                        </p>
+                    </div>
+                  </div>
 
-          <div className="p-3.5 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-1">
-            <div className="text-slate-500 flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5" />
-              Emulator Mode
-            </div>
-            <div className="font-semibold text-amber-400">
-              {status.emulatorActive ? 'ENABLED' : 'DISABLED'}
-            </div>
-          </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-[12px] font-mono">
+                          <div className="p-3.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] space-y-1">
+                            <div className="text-[#697386] flex items-center gap-1.5 font-sans">
+                              <Key className="w-3.5 h-3.5" />
+                              API Key Config
+                            </div>
+                              <div className="font-medium text-[#1a1f36]">
+                                {config.apiKey ? 'PRESENT (Masked)' : 'NOT FOUND'}
+                              </div>
+                            </div>
 
-          <div className="p-3.5 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-1">
-            <div className="text-slate-500 flex items-center gap-1.5">
-              <Terminal className="w-3.5 h-3.5" />
-              Environment
-            </div>
-            <div className="font-semibold text-slate-200 uppercase">
-              {status.environmentName}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+                                <div className="p-3.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] space-y-1">
+                                  <div className="text-[#697386] flex items-center gap-1.5 font-sans">
+                                    <Terminal className="w-3.5 h-3.5" />
+                                    Auth Domain
+                                  </div>
+                                    <div className="font-medium text-[#1a1f36]">
+                                      {config.authDomain ? 'PRESENT' : 'NOT FOUND'}
+                                    </div>
+                                  </div>
+
+                                      <div className="p-3.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] space-y-1">
+                                        <div className="text-[#697386] flex items-center gap-1.5 font-sans">
+                                          <ShieldCheck className="w-3.5 h-3.5" />
+                                          Project ID
+                                        </div>
+                                          <div className="font-medium text-[#1a1f36]">
+                                            {config.projectId ? 'PRESENT' : 'NOT FOUND'}
+                                          </div>
+                                        </div>
+
+                                            <div className="p-3.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] space-y-1">
+                                              <div className="text-[#697386] flex items-center gap-1.5 font-sans">
+                                                <Server className="w-3.5 h-3.5" />
+                                                Storage Bucket
+                                              </div>
+                                                <div className="font-medium text-[#1a1f36]">
+                                                  {config.storageBucket ? 'PRESENT' : 'NOT FOUND'}
+                                                </div>
+                                              </div>
+
+                                                  <div className="p-3.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] space-y-1">
+                                                    <div className="text-[#697386] flex items-center gap-1.5 font-sans">
+                                                      <Activity className="w-3.5 h-3.5" />
+                                                      Emulator Mode
+                                                    </div>
+                                                      <div className="font-medium text-amber-700">
+                                                        {status.emulatorActive ? 'ENABLED' : 'DISABLED'}
+                                                      </div>
+                                                    </div>
+
+                                                        <div className="p-3.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] space-y-1">
+                                                          <div className="text-[#697386] flex items-center gap-1.5 font-sans">
+                                                            <Terminal className="w-3.5 h-3.5" />
+                                                            Environment
+                                                          </div>
+                                                            <div className="font-medium text-[#1a1f36] uppercase">
+                                                              {status.environmentName}
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+                                                    </div>
+                                                    );
 }

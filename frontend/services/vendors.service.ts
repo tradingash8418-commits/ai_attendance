@@ -1,4 +1,4 @@
-import { PaymentLedgerService } from './payment-ledger.service';
+import { PaymentLedgerService, isClientMilestoneReceipt } from './payment-ledger.service';
 import { SitesService } from './sites.service';
 import type { PaymentLedgerEntry } from '@/types/payment';
 
@@ -99,8 +99,8 @@ export class VendorsService {
     const siteMap = new Map<string, string>();
     allSites.forEach((s) => siteMap.set(s.id, s.name));
 
-    // Filter payments categorized as 'vendor'
-    let vendorPayments = allPayments.filter((p) => p.category === 'vendor');
+    // Filter payments categorized as 'vendor' (never client milestone inflows)
+    let vendorPayments = allPayments.filter((p) => p.category === 'vendor' && !isClientMilestoneReceipt(p));
 
     if (dateRange?.startDate) {
       vendorPayments = vendorPayments.filter((p) => (p.paymentDate || '') >= dateRange.startDate!);

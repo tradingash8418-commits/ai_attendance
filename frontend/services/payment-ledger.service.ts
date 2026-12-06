@@ -29,6 +29,14 @@ export interface WorkerKhataSummary {
   recentPayments: PaymentLedgerEntry[];
 }
 
+export const isClientMilestoneReceipt = (p?: Partial<PaymentLedgerEntry> | null): boolean => {
+  if (!p) return false;
+  if (p.category === 'client_receipt') return true;
+  const recordedBy = (p.recordedBy || '').trim().toLowerCase();
+  const notes = (p.notes || '').trim().toLowerCase();
+  return recordedBy === 'admin (milestone receipt)' || notes.startsWith('client milestone receipt:');
+};
+
 /**
  * Helper function to sort PaymentLedgerEntry arrays strictly latest entry first (descending).
  * Sorts by paymentDate descending -> paymentTime descending -> createdAt timestamp descending.

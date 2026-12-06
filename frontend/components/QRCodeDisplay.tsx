@@ -22,16 +22,16 @@ export const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size * 2}x${size * 2}&data=${encodedValue}&margin=10`;
 
   return (
-    <div className={`inline-flex items-center justify-center bg-white p-3 rounded-2xl shadow-inner border border-slate-200 ${className}`}>
-      {/* eslint-disable-next-js/no-img-element */}
-      <img
-        src={qrUrl}
-        alt={`QR Code for ${value}`}
-        width={size}
-        height={size}
-        className="rounded-lg max-w-full h-auto"
-        loading="eager"
-      />
-    </div>
-  );
+      <div className={`inline-flex items-center justify-center bg-white p-3 rounded-lg border border-[#e3e8ee] ${className}`}>
+        {/* eslint-disable-next-js/no-img-element */}
+        <img
+          src={qrUrl}
+          alt={`QR Code for ${value}`}
+          width={size}
+          height={size}
+          className="rounded max-w-full h-auto"
+          loading="eager"
+        />
+      </div>
+      );
 };

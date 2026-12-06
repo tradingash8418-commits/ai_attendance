@@ -364,261 +364,256 @@ export default function RazorpayXPayoutModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/80 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
-        {/* 1. Header with RazorpayX Branding & Live/Simulation Badge */}
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white px-6 py-5 shrink-0 flex flex-wrap items-center justify-between gap-4 border-b border-indigo-900/50">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/30 text-white">
-              <Zap className="w-6 h-6 fill-current" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-black tracking-tight flex items-center gap-2">
-                  Razorpay<span className="text-blue-400">X</span> Payout Hub
-                </h2>
-                {configStatus.isSimulation ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
-                    <Shield className="w-3 h-3 text-amber-400" />
-                    Simulation Sandbox
-                  </span>
-                ) : (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                    Live RazorpayX
-                  </span>
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0a2540]/35 backdrop-blur-[1px] overflow-y-auto">
+            <div className="bg-white rounded-lg shadow-lg border border-[#e3e8ee] w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
+              {/* 1. Header */}
+              <div className="bg-[#f7f9fc] text-[#1a1f36] px-6 py-4 shrink-0 flex flex-wrap items-center justify-between gap-4 border-b border-[#e3e8ee]">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-[#635bff] flex items-center justify-center text-white">
+                      <Zap className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                          <h2 className="text-[17px] font-semibold tracking-tight text-[#1a1f36]">
+                            Razorpay<span className="text-[#635bff]">X</span> Payout Hub
+                          </h2>
+                          {configStatus.isSimulation ? (
+                              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#fefaf0] text-[#9c6500] border border-[#f5dfa6] flex items-center gap-1">
+                                <Shield className="w-3 h-3" />
+                                Simulation Sandbox
+                              </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#eefcf6] text-[#00875a] border border-[#bcead5] flex items-center gap-1">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  Live RazorpayX
+                                </span>
                 )}
-              </div>
-              <p className="text-xs text-slate-300 font-medium">
-                Instant bulk payouts to 100+ registered &amp; unregistered workers via UPI &amp; Bank IMPS
-              </p>
-            </div>
-          </div>
+                              </div>
+                                <p className="text-[12px] text-[#697386]">
+                                  Instant bulk payouts to 100+ registered &amp; unregistered workers via UPI &amp; Bank IMPS
+                                </p>
+                              </div>
+                            </div>
 
-          {/* Account Balance & Info Pill */}
-          <div className="flex items-center gap-3">
-            <div className="bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 border border-white/10 text-right">
-              <div className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">
-                {configStatus.isSimulation ? 'Simulated Sandbox Balance' : 'RazorpayX Available Balance'}
-              </div>
-              <div className="text-lg font-black text-emerald-400 tracking-tight flex items-center justify-end gap-1">
-                ₹{configStatus.balance.toLocaleString('en-IN')}
-                <button
-                  onClick={refreshStatus}
-                  title="Refresh balance"
-                  className="p-1 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${loadingConfig ? 'animate-spin' : ''}`} />
-                </button>
-              </div>
-            </div>
+                          {/* Account Balance & Close */}
+                          <div className="flex items-center gap-3">
+                                <div className="bg-white rounded-md px-3.5 py-2 border border-[#e3e8ee] text-right">
+                                  <div className="text-[11px] font-medium text-[#697386]">
+                                    {configStatus.isSimulation ? 'Simulated Sandbox Balance' : 'RazorpayX Available Balance'}
+                                  </div>
+                                    <div className="text-[16px] font-semibold text-[#00875a] tabular-nums flex items-center justify-end gap-1.5">
+                                      ₹{configStatus.balance.toLocaleString('en-IN')}
+                                      <button
+                                        onClick={refreshStatus}
+                                        title="Refresh balance"
+                                        className="p-1 hover:bg-[#f7f9fc] rounded text-[#697386] hover:text-[#1a1f36] transition-colors"
+                                      >
+                                        <RefreshCw className={`w-3.5 h-3.5 ${loadingConfig ? 'animate-spin' : ''}`} />
+                                      </button>
+                                    </div>
+                                  </div>
 
-            <button
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
-              aria-label="Close modal"
-            >
-              <X className="w-6 h-6" />
-            </button>
-          </div>
-        </div>
+                                  <button
+                                    onClick={onClose}
+                                    className="p-1.5 text-[#697386] hover:text-[#1a1f36] hover:bg-[#e3e8ee]/60 rounded-md transition-colors"
+                                    aria-label="Close modal"
+                                  >
+                                    <X className="w-5 h-5" />
+                                  </button>
+                                </div>
+                              </div>
 
-        {/* 2. Navigation Tabs */}
-        <div className="bg-slate-50 border-b border-slate-200 px-6 py-2 flex items-center justify-between shrink-0 overflow-x-auto">
-          <div className="flex items-center space-x-2">
+                              {/* 2. Navigation Tabs */}
+                                  <div className="bg-white border-b border-[#e3e8ee] px-6 flex items-center justify-between shrink-0 overflow-x-auto">
+                                    <div className="flex items-center space-x-6">
             <button
               onClick={() => setActiveTab('create_batch')}
-              className={`px-4 py-2 text-xs font-bold rounded-lg flex items-center gap-2 transition-all ${
-                activeTab === 'create_batch'
-                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
+              className={`py-3 text-[13px] font-medium border-b-2 flex items-center gap-1.5 transition-colors shrink-0 ${activeTab === 'create_batch'
+                ? 'border-[#635bff] text-[#635bff] font-semibold'
+                : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
+                }`}
             >
-              <Zap className="w-4 h-4" />
+              <Zap className="w-3.5 h-3.5" />
               <span>Create Batch ({batchItems.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('review_execute')}
               disabled={batchItems.length === 0}
-              className={`px-4 py-2 text-xs font-bold rounded-lg flex items-center gap-2 transition-all ${
-                batchItems.length === 0
-                  ? 'opacity-50 cursor-not-allowed text-slate-400'
-                  : activeTab === 'review_execute'
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
+              className={`py-3 text-[13px] font-medium border-b-2 flex items-center gap-1.5 transition-colors shrink-0 ${batchItems.length === 0
+                ? 'opacity-45 cursor-not-allowed border-transparent text-[#8792a2]'
+                : activeTab === 'review_execute'
+                  ? 'border-[#635bff] text-[#635bff] font-semibold'
+                  : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
+                }`}
             >
-              <Lock className="w-4 h-4" />
+              <Lock className="w-3.5 h-3.5" />
               <span>Review &amp; Authorize</span>
             </button>
 
             <button
               onClick={() => setActiveTab('batch_history')}
-              className={`px-4 py-2 text-xs font-bold rounded-lg flex items-center gap-2 transition-all ${
-                activeTab === 'batch_history'
-                  ? 'bg-slate-800 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
+              className={`py-3 text-[13px] font-medium border-b-2 flex items-center gap-1.5 transition-colors shrink-0 ${activeTab === 'batch_history'
+                ? 'border-[#635bff] text-[#635bff] font-semibold'
+                : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
+                }`}
             >
-              <Clock className="w-4 h-4" />
+              <Clock className="w-3.5 h-3.5" />
               <span>Batch Audit History ({batchesHistory.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('sandbox')}
-              className={`px-4 py-2 text-xs font-bold rounded-lg flex items-center gap-2 transition-all ${
-                activeTab === 'sandbox'
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <Shield className="w-4 h-4" />
-              <span>Setup &amp; Sandbox Guide</span>
-            </button>
-          </div>
+              className = {`py-3 text-[13px] font-medium border-b-2 flex items-center gap-1.5 transition-colors shrink-0 ${activeTab === 'sandbox'
+                                              ? 'border-[#635bff] text-[#635bff] font-semibold'
+                                              : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
+                                          }`}
+                                      >
+                                        <Shield className="w-3.5 h-3.5" />
+                                        <span>Setup &amp; Sandbox Guide</span>
+                                      </button>
+                                    </div>
 
-          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
-            <Lock className="w-3.5 h-3.5 text-emerald-600" />
-            <span className="font-semibold text-slate-700">Idempotency &amp; Race-Condition Guard Active</span>
-          </div>
-        </div>
+                                      <div className="hidden sm:flex items-center gap-1.5 text-[11.5px] text-[#4f566b] py-2">
+                                        <Lock className="w-3.5 h-3.5 text-[#00875a]" />
+                                        <span className="font-medium">Idempotency &amp; Race-Condition Guard Active</span>
+                                      </div>
+                                    </div>
 
-        {/* 3. Main Content Body */}
-        <div className="flex-1 overflow-y-auto p-6 bg-slate-100/50">
-          {/* TAB 1: CREATE BATCH */}
-          {activeTab === 'create_batch' && (
-            <div className="space-y-6">
-              {/* Batch Title and Controls */}
-              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
-                <div className="flex-1 min-w-[280px]">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                    Batch Reference / Description
-                  </label>
-                  <input
-                    type="text"
-                    value={batchTitle}
-                    onChange={(e) => setBatchTitle(e.target.value)}
-                    placeholder="e.g. Weekly Labour Advance Payout (Site A)"
-                    className="w-full text-sm font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                                    {/* 3. Main Content Body */}
+                                      <div className="flex-1 overflow-y-auto p-5 sm:p-6 bg-[#f7f9fc]">
+                                        {/* TAB 1: CREATE BATCH */}
+                                        {activeTab === 'create_batch' && (
+                                            <div className="space-y-5">
+                                              {/* Batch Title and Controls */}
+                                                    <div className="bg-white p-4 rounded-lg border border-[#e3e8ee] flex flex-wrap items-center justify-between gap-4">
+                                                      <div className="flex-1 min-w-[260px]">
+                                                        <label className="block text-[12px] font-medium text-[#4f566b] mb-1">
+                                                          Batch Reference / Description
+                                                        </label>
+                                                        <input
+                                                          type="text"
+                                                          value={batchTitle}
+                                                          onChange={(e) => setBatchTitle(e.target.value)}
+                                                          placeholder="e.g. Weekly Labour Advance Payout (Site A)"
+                                                          className="w-full text-[13px] font-medium text-[#1a1f36] px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                        />
+                                                      </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleSelectAllDueWorkers}
-                    className="px-3.5 py-2 text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg border border-blue-200 flex items-center gap-1.5 transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Select All Workers with Due Balance ({summaries.filter(s => s.netPayableBalance > 0).length})</span>
-                  </button>
+                                                      <div className="flex items-center gap-2">
+                                                        <button
+                                                          type="button"
+                                                          onClick={handleSelectAllDueWorkers}
+                                                          className="px-3 py-1.5 text-[12.5px] font-medium bg-[#f5f3ff] text-[#635bff] hover:bg-[#ebe7ff] rounded-md border border-[#e0dcff] flex items-center gap-1.5 transition-colors"
+                                                        >
+                                                          <Plus className="w-3.5 h-3.5" />
+                                                          <span>Select All Workers with Due Balance ({summaries.filter(s => s.netPayableBalance > 0).length})</span>
+                                                        </button>
 
-                  {batchItems.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setBatchItems([])}
-                      className="px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors"
-                    >
-                      Clear Batch
-                    </button>
-                  )}
-                </div>
-              </div>
+                                                        {batchItems.length > 0 && (
+                                                          <button
+                                                            type="button"
+                                                            onClick={() => setBatchItems([])}
+                                                            className="px-3 py-1.5 text-[12.5px] font-medium text-[#c53030] hover:bg-[#fff5f5] rounded-md border border-[#fed7d7] transition-colors"
+                                                          >
+                                                            Clear Batch
+                                                          </button>
+                                                        )}
+                                                      </div>
+                                                    </div>
 
-              {/* Grid: Left Column: Registered Workers Picker, Right Column: Ad-hoc Recipient Form */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Registered Workers Selector (7 cols) */}
-                <div className="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <Users className="w-4 h-4 text-blue-600" />
-                        <span>Registered Workers Directory ({workers.length})</span>
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        Click checkbox to add worker. Pre-populates attendance hajri balance.
-                      </p>
-                    </div>
+                                                    {/* Grid: Left Column: Registered Workers Picker, Right Column: Ad-hoc Recipient Form */}
+                                                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                                                        {/* Registered Workers Selector (7 cols) */}
+                                                          <div className="lg:col-span-7 bg-white p-5 rounded-lg border border-[#e3e8ee] space-y-4">
+                                                            <div className="flex items-center justify-between">
+                                                              <div>
+                                                                  <h3 className="text-[14px] font-semibold text-[#1a1f36] flex items-center gap-1.5">
+                                                                    <Users className="w-4 h-4 text-[#635bff]" />
+                                                                    <span>Registered Workers Directory ({workers.length})</span>
+                                                                  </h3>
+                                                                    <p className="text-[12px] text-[#697386]">
+                                                                      Click checkbox to add worker. Pre-populates attendance hajri balance.
+                                                                    </p>
+                                                                  </div>
 
-                    <div className="flex items-center gap-2">
-                      <label className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={filterDueOnly}
-                          onChange={(e) => setFilterDueOnly(e.target.checked)}
-                          className="rounded text-blue-600 focus:ring-blue-500"
-                        />
-                        <span>Due Only (&gt;₹0)</span>
-                      </label>
-                    </div>
-                  </div>
+                                                                  <div className="flex items-center gap-2">
+                                                                      <label className="text-[12px] font-medium text-[#3c4257] flex items-center gap-1.5 cursor-pointer">
+                                                                        <input
+                                                                          type="checkbox"
+                                                                          checked={filterDueOnly}
+                                                                          onChange={(e) => setFilterDueOnly(e.target.checked)}
+                                                                          className="rounded text-[#635bff] focus:ring-[#635bff]"
+                                                                        />
+                                                                        <span>Due Only (&gt;₹0)</span>
+                                                                      </label>
+                                                                  </div>
+                                                              </div>
 
-                  {/* Search Bar */}
-                  <div className="relative">
-                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-                    <input
-                      type="text"
-                      value={searchDirectory}
-                      onChange={(e) => setSearchDirectory(e.target.value)}
-                      placeholder="Search worker by name, code or phone..."
-                      className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
+                                                              {/* Search Bar */}
+                                                              <div className="relative">
+                                                                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#8792a2]" />
+                                                                <input
+                                                                  type="text"
+                                                                  value={searchDirectory}
+                                                                  onChange={(e) => setSearchDirectory(e.target.value)}
+                                                                  placeholder="Search worker by name, code or phone..."
+                                                                  className="w-full pl-8 pr-3 py-1.5 text-[12.5px] bg-white border border-[#d8dee4] rounded-md text-[#1a1f36] placeholder-[#8792a2] focus:outline-none focus:border-[#635bff]"
+                                                                />
+                                                              </div>
 
-                  {/* Workers List */}
-                  <div className="max-h-[360px] overflow-y-auto space-y-2 pr-1 divide-y divide-slate-100">
-                    {workers
-                      .filter((w) => {
-                        if (searchDirectory) {
-                          const q = searchDirectory.toLowerCase();
-                          const matches =
-                            (w.name || '').toLowerCase().includes(q) ||
-                            (w.workerCode || '').toLowerCase().includes(q) ||
-                            (w.phone || '').includes(q);
-                          if (!matches) return false;
-                        }
-                        if (filterDueOnly) {
-                          const s = workerKhataMap.get(w.id);
-                          return (s?.netPayableBalance || 0) > 0;
-                        }
-                        return true;
-                      })
-                      .map((worker) => {
-                        const isSelected = batchItems.some((item) => item.recipientId === worker.id);
-                        const summary = workerKhataMap.get(worker.id);
-                        const dueBalance = summary?.netPayableBalance || 0;
+                                                              {/* Workers List */}
+                                                                <div className="max-h-[360px] overflow-y-auto space-y-2 pr-1">
+                                                                  {workers
+                                                                    .filter((w) => {
+                                                                      if (searchDirectory) {
+                                                                        const q = searchDirectory.toLowerCase();
+                                                                        const matches =
+                                                                          (w.name || '').toLowerCase().includes(q) ||
+                                                                          (w.workerCode || '').toLowerCase().includes(q) ||
+                                                                          (w.phone || '').includes(q);
+                                                                        if (!matches) return false;
+                                                                      }
+                                                                      if (filterDueOnly) {
+                                                                        const s = workerKhataMap.get(w.id);
+                                                                        return (s?.netPayableBalance || 0) > 0;
+                                                                      }
+                                                                      return true;
+                                                                    })
+                                                                    .map((worker) => {
+                                                                      const isSelected = batchItems.some((item) => item.recipientId === worker.id);
+                                                                      const summary = workerKhataMap.get(worker.id);
+                                                                      const dueBalance = summary?.netPayableBalance || 0;
 
-                        return (
-                          <div
-                            key={worker.id}
-                            onClick={() => toggleWorkerInBatch(worker)}
-                            className={`p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
-                              isSelected
-                                ? 'bg-blue-50/70 border-blue-400 ring-1 ring-blue-400'
-                                : 'bg-slate-50/50 hover:bg-slate-100 border-slate-200'
-                            }`}
-                          >
+                                                                      return (
+                                                                        <div
+                                                                          key={worker.id}
+                                                                          onClick={() => toggleWorkerInBatch(worker)}
+                                                                          className={`p-3 rounded-md border flex items-center justify-between gap-3 cursor-pointer transition-colors ${isSelected
+                                                                            ? 'bg-[#f5f3ff] border-[#635bff]'
+                                                                            : 'bg-white hover:bg-[#f7f9fc] border-[#e3e8ee]'
+                                                                            }`}
+                                                                        >
                             <div className="flex items-center gap-3">
                               <input
                                 type="checkbox"
                                 checked={isSelected}
-                                onChange={() => {}} // handled by parent div click
-                                className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                onChange={() => {}}
+                                className="w-4 h-4 rounded text-[#635bff] focus:ring-[#635bff] cursor-pointer"
                               />
                               <div>
-                                <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                                <div className="text-[12.5px] font-medium text-[#1a1f36] flex items-center gap-1.5">
                                   <span>{worker.name}</span>
                                   {worker.workerCode && (
-                                    <span className="text-[10px] font-mono px-1.5 py-0.2 bg-slate-200 text-slate-700 rounded font-semibold">
+                                    <span className="text-[11px] font-mono px-1.5 py-0.2 bg-[#f7f9fc] border border-[#e3e8ee] text-[#4f566b] rounded">
                                       {worker.workerCode}
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] text-slate-500 font-mono flex items-center gap-2">
+                                <div className="text-[11.5px] text-[#697386] font-mono flex items-center gap-2">
                                   <span>{worker.phone || 'No phone'}</span>
                                   <span>•</span>
-                                  <span className="text-slate-600">
+                                  <span className="text-[#4f566b]">
                                     {worker.payoutDetails?.vpaAddress || worker.upiId || 'Direct UPI'}
                                   </span>
                                 </div>
@@ -626,96 +621,94 @@ export default function RazorpayXPayoutModal({
                             </div>
 
                             <div className="text-right shrink-0">
-                              <div className="text-[10px] uppercase font-bold text-slate-500">Hajri Due</div>
+                              <div className="text-[11px] text-[#697386]">Hajri Due</div>
                               <div
-                                className={`text-xs font-black ${
-                                  dueBalance > 0 ? 'text-blue-700' : 'text-slate-500'
-                                }`}
-                              >
-                                ₹{dueBalance.toLocaleString('en-IN')}
-                              </div>
+                                className={`text-[13px] font-semibold tabular-nums ${dueBalance > 0 ? 'text-[#635bff]' : 'text-[#697386]'
+                                                                            }`}
+                                                                        >
+                                                                          ₹{dueBalance.toLocaleString('en-IN')}
+                                                                        </div>
                             </div>
-                          </div>
-                        );
+                                                              </div>
+                                                              );
                       })}
-                  </div>
-                </div>
+                                                            </div>
+                                                          </div>
 
-                {/* Ad-hoc Unregistered Worker Quick Add (5 cols) */}
-                <div className="lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Plus className="w-4 h-4 text-emerald-600" />
-                      <span>Add Ad-hoc / Unregistered Person</span>
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Send to any temporary worker, mistri or driver by UPI or Bank
-                    </p>
-                  </div>
+                                                          {/* Ad-hoc Unregistered Worker Quick Add (5 cols) */}
+                                                            <div className="lg:col-span-5 bg-white p-5 rounded-lg border border-[#e3e8ee] space-y-4">
+                                                              <div>
+                                                                  <h3 className="text-[14px] font-semibold text-[#1a1f36] flex items-center gap-1.5">
+                                                                    <Plus className="w-4 h-4 text-[#00875a]" />
+                                                                    <span>Add Ad-hoc / Unregistered Person</span>
+                                                                  </h3>
+                                                                    <p className="text-[12px] text-[#697386]">
+                                                                      Send to any temporary worker, mistri or driver by UPI or Bank
+                                                                    </p>
+                                                                  </div>
 
-                  {adhocError && (
-                    <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2 font-medium">
-                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                      <span>{adhocError}</span>
-                    </div>
+                                                                  {adhocError && (
+                                                                      <div className="p-2.5 rounded-md bg-[#fff5f5] border border-[#fed7d7] text-[12px] text-[#c53030] flex items-center gap-2 font-medium">
+                                                                        <AlertCircle className="w-4 h-4 shrink-0" />
+                                                                        <span>{adhocError}</span>
+                                                                      </div>
                   )}
 
-                  <form onSubmit={handleAddAdhocRecipient} className="space-y-3">
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                        Full Name *
-                      </label>
-                      <input
-                        type="text"
-                        value={adhocName}
-                        onChange={(e) => setAdhocName(e.target.value)}
-                        placeholder="e.g. Ramesh Mistri"
-                        className="w-full text-xs font-medium px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
+                                                                      <form onSubmit={handleAddAdhocRecipient} className="space-y-3">
+                                                                        <div>
+                                                                            <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                              Full Name *
+                                                                            </label>
+                                                                            <input
+                                                                              type="text"
+                                                                              value={adhocName}
+                                                                              onChange={(e) => setAdhocName(e.target.value)}
+                                                                              placeholder="e.g. Ramesh Mistri"
+                                                                              className="w-full text-[13px] text-[#1a1f36] px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                                            />
+                                                                        </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                          Mobile Number
-                        </label>
-                        <input
-                          type="tel"
-                          value={adhocPhone}
-                          onChange={(e) => setAdhocPhone(e.target.value)}
-                          placeholder="9876543210"
-                          className="w-full text-xs font-medium px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                          Amount (₹) *
-                        </label>
-                        <input
-                          type="number"
-                          value={adhocAmount}
-                          onChange={(e) => setAdhocAmount(e.target.value)}
-                          placeholder="500"
-                          className="w-full text-xs font-black text-slate-900 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                    </div>
+                                                                          <div className="grid grid-cols-2 gap-2.5">
+                                                                            <div>
+                                                                                <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                                  Mobile Number
+                                                                                </label>
+                                                                                <input
+                                                                                  type="tel"
+                                                                                  value={adhocPhone}
+                                                                                  onChange={(e) => setAdhocPhone(e.target.value)}
+                                                                                  placeholder="9876543210"
+                                                                                  className="w-full text-[13px] text-[#1a1f36] px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                                                />
+                                                                            </div>
+                                                                            <div>
+                                                                                <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                                  Amount (₹) *
+                                                                                </label>
+                                                                                <input
+                                                                                  type="number"
+                                                                                  value={adhocAmount}
+                                                                                  onChange={(e) => setAdhocAmount(e.target.value)}
+                                                                                  placeholder="500"
+                                                                                  className="w-full text-[13px] font-medium text-[#1a1f36] tabular-nums px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                                                />
+                                                                            </div>
+                                                                          </div>
 
-                    {/* Account Type Selector */}
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                        Transfer Mode
-                      </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setAdhocAccountType('vpa')}
-                          className={`py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border transition-all ${
-                            adhocAccountType === 'vpa'
-                              ? 'bg-blue-600 text-white border-blue-600'
-                              : 'bg-slate-50 text-slate-700 border-slate-200'
-                          }`}
-                        >
+                                                                          {/* Account Type Selector */}
+                                                                          <div>
+                                                                              <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                                Transfer Mode
+                                                                              </label>
+                                                                              <div className="grid grid-cols-2 gap-2">
+                                                                                <button
+                                                                                  type="button"
+                                                                                  onClick={() => setAdhocAccountType('vpa')}
+                                                                                  className={`py-1.5 px-3 rounded-md text-[12px] font-medium flex items-center justify-center gap-1.5 border transition-colors ${adhocAccountType === 'vpa'
+                                                                                    ? 'bg-[#635bff] text-white border-[#635bff]'
+                                                                                    : 'bg-white text-[#3c4257] border-[#d8dee4] hover:bg-[#f7f9fc]'
+                                                                                    }`}
+                                                                                >
                           <Smartphone className="w-3.5 h-3.5" />
                           <span>UPI ID / Phone</span>
                         </button>
@@ -723,178 +716,176 @@ export default function RazorpayXPayoutModal({
                         <button
                           type="button"
                           onClick={() => setAdhocAccountType('bank_account')}
-                          className={`py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border transition-all ${
-                            adhocAccountType === 'bank_account'
-                              ? 'bg-blue-600 text-white border-blue-600'
-                              : 'bg-slate-50 text-slate-700 border-slate-200'
-                          }`}
+                                                                                  className = {`py-1.5 px-3 rounded-md text-[12px] font-medium flex items-center justify-center gap-1.5 border transition-colors ${adhocAccountType === 'bank_account'
+                                                                                        ? 'bg-[#635bff] text-white border-[#635bff]'
+                                                                                        : 'bg-white text-[#3c4257] border-[#d8dee4] hover:bg-[#f7f9fc]'
+                                                                                    }`}
                         >
-                          <CreditCard className="w-3.5 h-3.5" />
-                          <span>Bank A/C + IFSC</span>
-                        </button>
-                      </div>
-                    </div>
+                                                                                <CreditCard className="w-3.5 h-3.5" />
+                                                                                <span>Bank A/C + IFSC</span>
+                                                                              </button>
+                                                                          </div>
+                                                                        </div>
 
-                    {adhocAccountType === 'vpa' ? (
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                          UPI ID / UPI Mobile *
-                        </label>
-                        <input
-                          type="text"
-                          value={adhocUpi}
-                          onChange={(e) => setAdhocUpi(e.target.value)}
-                          placeholder="9876543210@paytm or worker@oksbi"
-                          className="w-full text-xs font-mono px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                            Bank Account Number *
-                          </label>
-                          <input
-                            type="text"
-                            value={adhocBankAcc}
-                            onChange={(e) => setAdhocBankAcc(e.target.value)}
-                            placeholder="e.g. 5010023491823"
-                            className="w-full text-xs font-mono px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                            IFSC Code (11 Digits) *
-                          </label>
-                          <input
-                            type="text"
-                            value={adhocIfsc}
-                            onChange={(e) => setAdhocIfsc(e.target.value.toUpperCase())}
-                            placeholder="SBIN0001234"
-                            maxLength={11}
-                            className="w-full text-xs font-mono uppercase px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
-                        </div>
-                      </div>
-                    )}
+                                                                        {adhocAccountType === 'vpa' ? (
+                                                                          <div>
+                                                                              <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                                UPI ID / UPI Mobile *
+                                                                              </label>
+                                                                              <input
+                                                                                type="text"
+                                                                                value={adhocUpi}
+                                                                                onChange={(e) => setAdhocUpi(e.target.value)}
+                                                                                placeholder="9876543210@paytm or worker@oksbi"
+                                                                                className="w-full text-[12.5px] font-mono text-[#1a1f36] px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                                              />
+                                                                          </div>
+                                                                        ) : (
+                                                                          <div className="space-y-2">
+                                                                            <div>
+                                                                                <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                                  Bank Account Number *
+                                                                                </label>
+                                                                                <input
+                                                                                  type="text"
+                                                                                  value={adhocBankAcc}
+                                                                                  onChange={(e) => setAdhocBankAcc(e.target.value)}
+                                                                                  placeholder="e.g. 5010023491823"
+                                                                                  className="w-full text-[12.5px] font-mono text-[#1a1f36] px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                                                />
+                                                                            </div>
+                                                                            <div>
+                                                                                <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                                  IFSC Code (11 Digits) *
+                                                                                </label>
+                                                                                <input
+                                                                                  type="text"
+                                                                                  value={adhocIfsc}
+                                                                                  onChange={(e) => setAdhocIfsc(e.target.value.toUpperCase())}
+                                                                                  placeholder="SBIN0001234"
+                                                                                  maxLength={11}
+                                                                                  className="w-full text-[12.5px] font-mono uppercase text-[#1a1f36] px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                                                />
+                                                                            </div>
+                                                                          </div>
+                                                                        )}
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                          Category
-                        </label>
-                        <select
-                          value={adhocCategory}
-                          onChange={(e) => setAdhocCategory(e.target.value as 'wage' | 'advance' | 'kharcha' | 'bonus')}
-                          className="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          <option value="wage">Wage (Mazdoori)</option>
-                          <option value="advance">Advance</option>
-                          <option value="kharcha">Kharcha / Food</option>
-                          <option value="bonus">Bonus</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                          Remarks / Note
-                        </label>
-                        <input
-                          type="text"
-                          value={adhocNotes}
-                          onChange={(e) => setAdhocNotes(e.target.value)}
-                          placeholder="e.g. Plumber overtime"
-                          className="w-full text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                    </div>
+                                                                          <div className="grid grid-cols-2 gap-2.5">
+                                                                            <div>
+                                                                                <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                                  Category
+                                                                                </label>
+                                                                                <select
+                                                                                  value={adhocCategory}
+                                                                                  onChange={(e) => setAdhocCategory(e.target.value as 'wage' | 'advance' | 'kharcha' | 'bonus')}
+                                                                                  className="w-full text-[12.5px] text-[#1a1f36] px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                                                >
+                                                                                  <option value="wage">Wage (Mazdoori)</option>
+                                                                                  <option value="advance">Advance</option>
+                                                                                  <option value="kharcha">Kharcha / Food</option>
+                                                                                  <option value="bonus">Bonus</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div>
+                                                                                <label className="block text-[12px] font-medium text-[#3c4257] mb-1">
+                                                                                  Remarks / Note
+                                                                                </label>
+                                                                                <input
+                                                                                  type="text"
+                                                                                  value={adhocNotes}
+                                                                                  onChange={(e) => setAdhocNotes(e.target.value)}
+                                                                                  placeholder="e.g. Plumber overtime"
+                                                                                  className="w-full text-[12.5px] text-[#1a1f36] px-3 py-1.5 bg-white border border-[#d8dee4] rounded-md focus:outline-none focus:border-[#635bff]"
+                                                                                />
+                                                                            </div>
+                                                                          </div>
 
-                    <button
-                      type="submit"
-                      className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>Add This Person to Batch</span>
-                    </button>
-                  </form>
-                </div>
+                                                                          <button
+                                                                            type="submit"
+                                                                            className="w-full py-2 px-4 bg-[#635bff] hover:bg-[#5469d4] text-white rounded-md text-[12.5px] font-medium flex items-center justify-center gap-1.5 transition-colors"
+                                                                          >
+                                                                            <Plus className="w-4 h-4" />
+                                                                            <span>Add This Person to Batch</span>
+                                                                          </button>
+                                                                      </form>
+                                                                    </div>
               </div>
 
-              {/* Current Batch Table */}
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Wallet className="w-4 h-4 text-indigo-600" />
-                      <span>Current Batch Payment Items ({batchItems.length})</span>
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Review and adjust payout amounts or recipient accounts prior to authorization
-                    </p>
-                  </div>
+                                                              {/* Current Batch Table */}
+                                                                  <div className="bg-white p-5 rounded-lg border border-[#e3e8ee] space-y-4">
+                                                                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e3e8ee] pb-3">
+                                                                      <div>
+                                                                          <h3 className="text-[14px] font-semibold text-[#1a1f36] flex items-center gap-1.5">
+                                                                            <Wallet className="w-4 h-4 text-[#635bff]" />
+                                                                            <span>Current Batch Payment Items ({batchItems.length})</span>
+                                                                          </h3>
+                                                                            <p className="text-[12px] text-[#697386]">
+                                                                              Review and adjust payout amounts or recipient accounts prior to authorization
+                                                                            </p>
+                                                                          </div>
 
-                  {batchItems.length > 0 && (
-                    <div className="flex items-center gap-4 text-xs font-bold">
-                      <div className="bg-slate-100 px-3 py-1.5 rounded-lg text-slate-700">
-                        {upiCount} UPI • {bankCount} Bank IMPS
-                      </div>
-                      <div className="bg-emerald-50 px-3 py-1.5 rounded-lg text-emerald-800 border border-emerald-200">
-                        Total: ₹{totalBatchAmount.toLocaleString('en-IN')}
-                      </div>
-                    </div>
+                                                                          {batchItems.length > 0 && (
+                                                                                <div className="flex items-center gap-3 text-[12px] font-medium">
+                                                                                  <div className="bg-[#f7f9fc] border border-[#e3e8ee] px-3 py-1 rounded-md text-[#3c4257]">
+                                                                                    {upiCount} UPI • {bankCount} Bank IMPS
+                                                                                  </div>
+                                                                                    <div className="bg-[#eefcf6] px-3 py-1 rounded-md text-[#00875a] border border-[#bcead5] font-semibold tabular-nums">
+                                                                                      Total: ₹{totalBatchAmount.toLocaleString('en-IN')}
+                                                                                    </div>
+                                                                                  </div>
                   )}
-                </div>
+                                                                                </div>
 
-                {batchItems.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 space-y-2">
-                    <Wallet className="w-10 h-10 mx-auto text-slate-300" />
-                    <p className="text-sm font-semibold">Your payout batch is empty.</p>
-                    <p className="text-xs">
-                      Select workers from the directory on the left or add an ad-hoc recipient on the right.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
-                      <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[10px] font-bold">
-                          <th className="py-2.5 px-3">#</th>
-                          <th className="py-2.5 px-3">Recipient</th>
-                          <th className="py-2.5 px-3">Transfer Mode</th>
-                          <th className="py-2.5 px-3">Account / Handle</th>
-                          <th className="py-2.5 px-3">Category</th>
-                          <th className="py-2.5 px-3">Amount (₹)</th>
-                          <th className="py-2.5 px-3 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {batchItems.map((item, index) => (
-                          <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                            <td className="py-2.5 px-3 font-mono text-slate-400">{index + 1}</td>
-                            <td className="py-2.5 px-3">
-                              <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                                <span>{item.recipientName}</span>
-                                {item.recipientType === 'registered_worker' ? (
-                                  <span className="text-[9px] px-1.5 py-0.2 bg-blue-100 text-blue-700 rounded font-semibold uppercase">
-                                    Registered
-                                  </span>
-                                ) : (
-                                  <span className="text-[9px] px-1.5 py-0.2 bg-amber-100 text-amber-700 rounded font-semibold uppercase">
-                                    Ad-hoc
-                                  </span>
+                                                                                {batchItems.length === 0 ? (
+                                                                                      <div className="py-10 text-center text-[#697386] space-y-2">
+                                                                                        <Wallet className="w-8 h-8 mx-auto text-[#a3acb9]" />
+                                                                                        <p className="text-[13.5px] font-medium text-[#1a1f36]">Your payout batch is empty.</p>
+                                                                                        <p className="text-[12px]">
+                                                                                          Select workers from the directory on the left or add an ad-hoc recipient on the right.
+                                                                                        </p>
+                                                                                      </div>
+                                                                                      ) : (
+                                                                                      <div className="overflow-x-auto">
+                                                                                          <table className="w-full text-left text-[12.5px] border-collapse">
+                                                                                            <thead>
+                                                                                                <tr className="bg-[#f7f9fc] border-b border-[#e3e8ee] text-[#697386] text-[11.5px] font-medium">
+                                                                                                  <th className="py-2.5 px-3 font-medium">#</th>
+                                                                                                  <th className="py-2.5 px-3 font-medium">Recipient</th>
+                                                                                                  <th className="py-2.5 px-3 font-medium">Transfer Mode</th>
+                                                                                                  <th className="py-2.5 px-3 font-medium">Account / Handle</th>
+                                                                                                  <th className="py-2.5 px-3 font-medium">Category</th>
+                                                                                                  <th className="py-2.5 px-3 font-medium">Amount (₹)</th>
+                                                                                                  <th className="py-2.5 px-3 text-right font-medium">Actions</th>
+                                                                                                </tr>
+                                                                                            </thead>
+                                                                                              <tbody className="divide-y divide-[#e3e8ee]">
+                                                                                                {batchItems.map((item, index) => (
+                                                                                                    <tr key={item.id} className="hover:bg-[#f7f9fc] transition-colors">
+                                                                                                      <td className="py-2.5 px-3 font-mono text-[#8792a2]">{index + 1}</td>
+                                                                                                      <td className="py-2.5 px-3">
+                                                                                                          <div className="font-medium text-[#1a1f36] flex items-center gap-1.5">
+                                                                                                            <span>{item.recipientName}</span>
+                                                                                                            {item.recipientType === 'registered_worker' ? (
+                                                                                                                <span className="text-[10px] px-1.5 py-0.5 bg-[#f5f3ff] text-[#635bff] rounded font-medium">
+                                                                                                                  Registered
+                                                                                                                </span>
+                                                                                                                ) : (
+                                                                                                                  <span className="text-[10px] px-1.5 py-0.5 bg-[#fefaf0] text-[#9c6500] rounded font-medium">
+                                                                                                                    Ad-hoc
+                                                                                                                  </span>
                                 )}
-                              </div>
-                              <div className="text-[10px] text-slate-400 font-mono">
-                                {item.workerCode || item.recipientPhone || '—'}
-                              </div>
-                            </td>
-                            <td className="py-2.5 px-3">
-                              <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${
-                                  item.accountType === 'vpa'
-                                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                }`}
-                              >
+                                                                                                                </div>
+                                                                                                                  <div className="text-[11px] text-[#8792a2] font-mono">
+                                                                                                                    {item.workerCode || item.recipientPhone || '—'}
+                                                                                                                  </div>
+                                                                                                                </td>
+                                                                                                                <td className="py-2.5 px-3">
+                                                                                                                  <span
+                                                                                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium ${item.accountType === 'vpa'
+                                                                                                                      ? 'bg-[#f5f3ff] text-[#635bff] border border-[#e0dcff]'
+                                                                                                                      : 'bg-[#eefcf6] text-[#00875a] border border-[#bcead5]'
+                                                                                                                      }`}
+                                                                                                                  >
                                 {item.accountType === 'vpa' ? (
                                   <>
                                     <Smartphone className="w-3 h-3" />
@@ -915,7 +906,7 @@ export default function RazorpayXPayoutModal({
                                   value={item.vpaAddress || ''}
                                   onChange={(e) => updateBatchItem(item.id, { vpaAddress: e.target.value })}
                                   placeholder="name@upi"
-                                  className="font-mono text-xs px-2 py-1 bg-slate-50 border border-slate-200 rounded w-44 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                  className="font-mono text-[12px] px-2 py-1 bg-white border border-[#d8dee4] rounded w-44 focus:outline-none focus:border-[#635bff]"
                                 />
                               ) : (
                                 <div className="space-y-1">
@@ -924,7 +915,7 @@ export default function RazorpayXPayoutModal({
                                     value={item.bankAccountNumber || ''}
                                     onChange={(e) => updateBatchItem(item.id, { bankAccountNumber: e.target.value })}
                                     placeholder="Account No"
-                                    className="font-mono text-xs px-2 py-1 bg-slate-50 border border-slate-200 rounded w-36 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="font-mono text-[12px] px-2 py-1 bg-white border border-[#d8dee4] rounded w-36 focus:outline-none focus:border-[#635bff]"
                                   />
                                   <input
                                     type="text"
@@ -932,7 +923,7 @@ export default function RazorpayXPayoutModal({
                                     onChange={(e) => updateBatchItem(item.id, { bankIfsc: e.target.value.toUpperCase() })}
                                     placeholder="IFSC"
                                     maxLength={11}
-                                    className="font-mono uppercase text-xs px-2 py-1 bg-slate-50 border border-slate-200 rounded w-28 ml-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="font-mono uppercase text-[12px] px-2 py-1 bg-white border border-[#d8dee4] rounded w-28 ml-1 focus:outline-none focus:border-[#635bff]"
                                   />
                                 </div>
                               )}
@@ -941,7 +932,7 @@ export default function RazorpayXPayoutModal({
                               <select
                                 value={item.category}
                                 onChange={(e) => updateBatchItem(item.id, { category: e.target.value as 'wage' | 'advance' | 'kharcha' | 'bonus' })}
-                                className="text-xs font-semibold px-2 py-1 bg-slate-50 border border-slate-200 rounded focus:outline-none"
+                                className="text-[12px] px-2 py-1 bg-white border border-[#d8dee4] rounded focus:outline-none focus:border-[#635bff]"
                               >
                                 <option value="wage">Wage</option>
                                 <option value="advance">Advance</option>
@@ -956,14 +947,14 @@ export default function RazorpayXPayoutModal({
                                 onChange={(e) =>
                                   updateBatchItem(item.id, { amount: parseFloat(e.target.value) || 0 })
                                 }
-                                className="w-24 text-xs font-black text-slate-900 px-2 py-1 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                className="w-24 text-[12.5px] font-medium text-[#1a1f36] tabular-nums px-2 py-1 bg-white border border-[#d8dee4] rounded focus:outline-none focus:border-[#635bff]"
                               />
                             </td>
                             <td className="py-2.5 px-3 text-right">
                               <button
                                 type="button"
                                 onClick={() => removeItem(item.id)}
-                                className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors"
+                                className="p-1 text-[#8792a2] hover:text-[#c53030] rounded transition-colors"
                                 title="Remove from batch"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -978,16 +969,16 @@ export default function RazorpayXPayoutModal({
 
                 {/* Bottom Navigation CTA */}
                 {batchItems.length > 0 && (
-                  <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                    <div className="text-xs text-slate-500 flex items-center gap-2">
-                      <Shield className="w-4 h-4 text-emerald-600" />
+                  <div className="pt-4 border-t border-[#e3e8ee] flex flex-wrap items-center justify-between gap-4">
+                    <div className="text-[12px] text-[#697386] flex items-center gap-1.5">
+                      <Shield className="w-4 h-4 text-[#00875a]" />
                       <span>Transactions will be recorded directly into the Worker Khata Ledger.</span>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => setActiveTab('review_execute')}
-                      className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-indigo-600/30 transition-all hover:gap-3"
+                      className="px-5 py-2 bg-[#635bff] hover:bg-[#5469d4] text-white rounded-md text-[12.5px] font-medium flex items-center gap-1.5 transition-colors"
                     >
                       <span>Proceed to Authorization Screen</span>
                       <ArrowRight className="w-4 h-4" />
@@ -1000,53 +991,53 @@ export default function RazorpayXPayoutModal({
 
           {/* TAB 2: REVIEW & AUTHORIZE (RACE CONDITION GUARD) */}
           {activeTab === 'review_execute' && (
-            <div className="max-w-3xl mx-auto space-y-6">
+            <div className="max-w-3xl mx-auto space-y-5">
               {/* Concurrency and Race Condition Safety Notice */}
-              <div className="bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 p-5 rounded-2xl shadow-sm space-y-3">
-                <div className="flex items-center gap-2 text-indigo-900 font-bold text-sm">
-                  <Lock className="w-4 h-4 text-indigo-600" />
+              <div className="bg-[#f5f3ff] border border-[#e0dcff] p-4 rounded-lg space-y-2.5">
+                <div className="flex items-center gap-2 text-[#1a1f36] font-semibold text-[13.5px]">
+                  <Lock className="w-4 h-4 text-[#635bff]" />
                   <span>Multi-Owner Concurrency &amp; Idempotency Protection</span>
                 </div>
-                <p className="text-xs text-indigo-700 leading-relaxed">
+                <p className="text-[12px] text-[#4f566b] leading-relaxed">
                   If another administrator or owner clicks authorize at the exact same second, our atomic database
                   lock guarantees that <strong>only one single execution</strong> is permitted. The second request is
                   safely blocked, preventing duplicate money debit or duplicate bank transfers.
                 </p>
-                <div className="flex items-center gap-4 text-[11px] font-semibold text-indigo-800">
+                <div className="flex flex-wrap items-center gap-4 text-[11.5px] font-medium text-[#3c4257]">
                   <span className="flex items-center gap-1">
-                    <Check className="w-3.5 h-3.5 text-emerald-600" /> Banking Idempotency Keys Attached
+                    <Check className="w-3.5 h-3.5 text-[#00875a]" /> Banking Idempotency Keys Attached
                   </span>
                   <span className="flex items-center gap-1">
-                    <Check className="w-3.5 h-3.5 text-emerald-600" /> Automatic Khata Ledger Recording
+                    <Check className="w-3.5 h-3.5 text-[#00875a]" /> Automatic Khata Ledger Recording
                   </span>
                 </div>
               </div>
 
               {/* Execution Summary Card */}
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-                <h3 className="text-base font-black text-slate-900 tracking-tight">
+              <div className="bg-white p-5 sm:p-6 rounded-lg border border-[#e3e8ee] space-y-5">
+                <h3 className="text-[16px] font-semibold text-[#1a1f36] tracking-tight">
                   Authorization Summary for &quot;{batchTitle}&quot;
                 </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Recipients</div>
-                    <div className="text-2xl font-black text-slate-900 mt-1">{batchItems.length} Persons</div>
-                    <div className="text-[11px] text-slate-500 mt-1">{upiCount} UPI • {bankCount} Bank IMPS</div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 bg-white rounded-lg border border-[#e3e8ee] divide-y sm:divide-y-0 sm:divide-x divide-[#e3e8ee]">
+                  <div className="p-4">
+                    <div className="text-[12px] font-medium text-[#697386]">Total recipients</div>
+                    <div className="text-[20px] font-semibold text-[#1a1f36] mt-1 tabular-nums">{batchItems.length} Persons</div>
+                    <div className="text-[11.5px] text-[#8792a2] mt-0.5">{upiCount} UPI • {bankCount} Bank IMPS</div>
                   </div>
 
-                  <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
-                    <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Total Payout Amount</div>
-                    <div className="text-2xl font-black text-emerald-800 mt-1">₹{totalBatchAmount.toLocaleString('en-IN')}</div>
-                    <div className="text-[11px] text-emerald-700 mt-1">Debit from RazorpayX Account</div>
+                  <div className="p-4">
+                    <div className="text-[12px] font-medium text-[#697386]">Total payout amount</div>
+                    <div className="text-[20px] font-semibold text-[#00875a] mt-1 tabular-nums">₹{totalBatchAmount.toLocaleString('en-IN')}</div>
+                    <div className="text-[11.5px] text-[#8792a2] mt-0.5">Debit from RazorpayX Account</div>
                   </div>
 
-                  <div className="bg-indigo-50 p-4 rounded-xl border border-indigo-200">
-                    <div className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Gateway Mode</div>
-                    <div className="text-lg font-black text-indigo-900 mt-1">
+                  <div className="p-4">
+                    <div className="text-[12px] font-medium text-[#697386]">Gateway mode</div>
+                    <div className="text-[18px] font-semibold text-[#635bff] mt-1">
                       {configStatus.isSimulation ? 'SIMULATION' : 'LIVE'}
                     </div>
-                    <div className="text-[11px] text-indigo-700 mt-1">
+                    <div className="text-[11.5px] text-[#8792a2] mt-0.5">
                       {configStatus.isSimulation ? 'Sandbox Testing' : 'Real Bank Debit'}
                     </div>
                   </div>
@@ -1054,31 +1045,31 @@ export default function RazorpayXPayoutModal({
 
                 {/* Execution Results View */}
                 {executionResult && (
-                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
-                    <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                  <div className="p-4 rounded-md bg-[#eefcf6] border border-[#bcead5] space-y-3">
+                    <div className="flex items-center gap-2 text-[#00875a] font-semibold text-[13.5px]">
+                      <CheckCircle2 className="w-4 h-4" />
                       <span>{executionResult.message}</span>
                     </div>
 
-                    <div className="text-xs text-emerald-800 space-y-1">
-                      <div>Batch ID: <span className="font-mono font-bold">{executionResult.batchId}</span></div>
+                    <div className="text-[12px] text-[#3c4257] space-y-1">
+                      <div>Batch ID: <span className="font-mono font-medium">{executionResult.batchId}</span></div>
                       <div>Success: {executionResult.processedCount} payments • Failed: {executionResult.failedCount}</div>
                       <div>Khata Ledger Entries Recorded: {executionResult.ledgerEntryIds?.length || 0} entries</div>
                     </div>
 
-                    <div className="pt-2 flex items-center gap-3">
+                    <div className="pt-2 flex items-center gap-2.5">
                       <button
                         onClick={() => {
                           setBatchItems([]);
                           setActiveTab('batch_history');
                         }}
-                        className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-xs font-bold hover:bg-emerald-800"
+                        className="px-3.5 py-1.5 bg-[#00875a] text-white rounded-md text-[12.5px] font-medium hover:bg-[#006e49]"
                       >
                         View in Audit History
                       </button>
                       <button
                         onClick={onClose}
-                        className="px-4 py-2 bg-white text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold hover:bg-emerald-50"
+                        className="px-3.5 py-1.5 bg-white text-[#3c4257] border border-[#d8dee4] rounded-md text-[12.5px] font-medium hover:bg-[#f7f9fc]"
                       >
                         Close Modal
                       </button>
@@ -1087,11 +1078,11 @@ export default function RazorpayXPayoutModal({
                 )}
 
                 {executionError && (
-                  <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                  <div className="p-4 rounded-md bg-[#fff5f5] border border-[#fed7d7] flex items-start gap-2.5">
+                    <AlertTriangle className="w-4 h-4 text-[#c53030] shrink-0 mt-0.5" />
                     <div>
-                      <div className="text-xs font-bold text-rose-900">Execution Error</div>
-                      <div className="text-xs text-rose-700 mt-0.5">{executionError}</div>
+                      <div className="text-[12.5px] font-semibold text-[#c53030]">Execution Error</div>
+                      <div className="text-[12px] text-[#c53030] mt-0.5">{executionError}</div>
                     </div>
                   </div>
                 )}
@@ -1099,24 +1090,24 @@ export default function RazorpayXPayoutModal({
                 {/* Progress Bar while executing */}
                 {executing && (
                   <div className="space-y-2 py-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                    <div className="flex items-center justify-between text-[12px] font-medium text-[#3c4257]">
                       <span>Dispatching payouts to banking network...</span>
                       <span>Processing {executionProgress.current} of {executionProgress.total || batchItems.length} transfers</span>
                     </div>
-                    <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                      <div className="bg-indigo-600 h-3 rounded-full animate-pulse w-full"></div>
+                    <div className="w-full bg-[#e3e8ee] rounded-full h-2 overflow-hidden">
+                      <div className="bg-[#635bff] h-2 rounded-full animate-pulse w-full"></div>
                     </div>
                   </div>
                 )}
 
                 {/* Actions */}
                 {!executionResult && (
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
+                  <div className="pt-3 border-t border-[#e3e8ee] flex items-center justify-between gap-4">
                     <button
                       type="button"
                       onClick={() => setActiveTab('create_batch')}
                       disabled={executing}
-                      className="px-4 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 rounded-xl"
+                      className="px-3.5 py-1.5 text-[12.5px] font-medium text-[#4f566b] hover:text-[#1a1f36] rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc]"
                     >
                       &larr; Back to Edit Items
                     </button>
@@ -1125,83 +1116,81 @@ export default function RazorpayXPayoutModal({
                       type="button"
                       onClick={handleAuthorizeBatch}
                       disabled={executing || batchItems.length === 0}
-                      className={`px-8 py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2.5 shadow-xl transition-all ${
-                        executing
-                          ? 'bg-slate-400 text-white cursor-wait'
-                          : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
-                      }`}
+                                                                                                                    className = {`px-5 py-2 rounded-md text-[12.5px] font-medium flex items-center gap-2 transition-colors ${executing
+                                                                                                                          ? 'bg-[#a3acb9] text-white cursor-wait'
+                                                                                                                          : 'bg-[#635bff] hover:bg-[#5469d4] text-white'
+                                                                                                                      }`}
                     >
-                      <Zap className="w-4 h-4 fill-current" />
-                      <span>{executing ? 'Executing Payouts...' : 'Approve & Execute Batch Payout'}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
+                                                                                                                  <Zap className="w-4 h-4" />
+                                                                                                                  <span>{executing ? 'Executing Payouts...' : 'Approve & Execute Batch Payout'}</span>
+                                                                                                                </button>
+                                                                                                              </div>
+                                                                                                            )}
+                                                                                                          </div>
+                                                                                                        </div>
           )}
 
-          {/* TAB 3: BATCH AUDIT HISTORY */}
-          {activeTab === 'batch_history' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-blue-600" />
-                    <span>Historical Payout Batches</span>
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Chronological audit ledger of all RazorpayX disbursements
-                  </p>
-                </div>
+                                                                                                        {/* TAB 3: BATCH AUDIT HISTORY */}
+                                                                                                        {activeTab === 'batch_history' && (
+                                                                                                          <div className="space-y-4">
+                                                                                                            <div className="flex items-center justify-between">
+                                                                                                              <div>
+                                                                                                                  <h3 className="text-[14px] font-semibold text-[#1a1f36] flex items-center gap-1.5">
+                                                                                                                    <Clock className="w-4 h-4 text-[#635bff]" />
+                                                                                                                    <span>Historical Payout Batches</span>
+                                                                                                                  </h3>
+                                                                                                                    <p className="text-[12px] text-[#697386]">
+                                                                                                                      Chronological audit ledger of all RazorpayX disbursements
+                                                                                                                    </p>
+                                                                                                                  </div>
 
-                <button
-                  onClick={loadHistory}
-                  className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-lg flex items-center gap-1.5"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${loadingBatches ? 'animate-spin' : ''}`} />
-                  <span>Refresh History</span>
-                </button>
-              </div>
+                                                                                                                  <button
+                                                                                                                    onClick={loadHistory}
+                                                                                                                    className="px-3 py-1.5 text-[12px] font-medium text-[#3c4257] bg-white border border-[#d8dee4] hover:bg-[#f7f9fc] rounded-md flex items-center gap-1.5"
+                                                                                                                  >
+                                                                                                                    <RefreshCw className={`w-3.5 h-3.5 ${loadingBatches ? 'animate-spin' : ''}`} />
+                                                                                                                    <span>Refresh History</span>
+                                                                                                                  </button>
+                                                                                                              </div>
 
-              {batchesHistory.length === 0 ? (
-                <div className="bg-white p-12 text-center rounded-xl border border-slate-200 text-slate-400 space-y-2">
-                  <Clock className="w-8 h-8 mx-auto text-slate-300" />
-                  <p className="text-sm font-semibold">No payout batches recorded yet.</p>
-                  <p className="text-xs">Once you execute a batch, it will appear here with full itemized details.</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {batchesHistory.map((batch) => (
-                    <div
-                      key={batch.id}
-                      className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                        <div>
-                          <div className="text-sm font-bold text-slate-900">{batch.title}</div>
-                          <div className="text-[11px] text-slate-500 font-mono">
-                            ID: {batch.id} • Initiated by: {batch.executedBy || 'Admin'}
-                          </div>
-                        </div>
+                                                                                                              {batchesHistory.length === 0 ? (
+                                                                                                                  <div className="bg-white p-10 text-center rounded-lg border border-[#e3e8ee] text-[#697386] space-y-2">
+                                                                                                                    <Clock className="w-8 h-8 mx-auto text-[#a3acb9]" />
+                                                                                                                    <p className="text-[13.5px] font-medium text-[#1a1f36]">No payout batches recorded yet.</p>
+                                                                                                                    <p className="text-[12px]">Once you execute a batch, it will appear here with full itemized details.</p>
+                                                                                                                  </div>
+                                                                                                                  ) : (
+                                                                                                                  <div className="space-y-3">
+                                                                                                                    {batchesHistory.map((batch) => (
+                                                                                                                      <div
+                                                                                                                        key={batch.id}
+                                                                                                                        className="bg-white p-5 rounded-lg border border-[#e3e8ee] space-y-3"
+                                                                                                                      >
+                                                                                                                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e3e8ee] pb-3">
+                                                                                                                            <div>
+                                                                                                                                <div className="text-[14px] font-semibold text-[#1a1f36]">{batch.title}</div>
+                                                                                                                                <div className="text-[11.5px] text-[#697386] font-mono">
+                                                                                                                                  ID: {batch.id} • Initiated by: {batch.executedBy || 'Admin'}
+                                                                                                                                </div>
+                                                                                                                              </div>
 
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                              batch.status === 'completed'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : batch.status === 'partially_completed'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-rose-100 text-rose-800'
-                            }`}
-                          >
+                                                                                                                              <div className="flex items-center gap-3">
+                                                                                                                               <span
+                                                                                                                                  className={`px-2 py-0.5 rounded text-[11px] font-medium capitalize border ${batch.status === 'completed'
+                                                                                                                                    ? 'bg-[#eefcf6] text-[#00875a] border-[#bcead5]'
+                                                                                                                                    : batch.status === 'partially_completed'
+                                                                                                                                      ? 'bg-[#fefaf0] text-[#9c6500] border-[#f5dfa6]'
+                                                                                                                                      : 'bg-[#fff5f5] text-[#c53030] border-[#fed7d7]'
+                                                                                                                                    }`}
+                                                                                                                                >
                             {batch.status.replace('_', ' ')}
                           </span>
 
                           <div className="text-right">
-                            <div className="text-sm font-black text-slate-900">
+                            <div className="text-[14px] font-semibold text-[#1a1f36] tabular-nums">
                               ₹{batch.totalAmount?.toLocaleString('en-IN') || 0}
                             </div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[11px] text-[#8792a2]">
                               {batch.totalRecipients || batch.items?.length || 0} Recipients
                             </div>
                           </div>
@@ -1210,80 +1199,78 @@ export default function RazorpayXPayoutModal({
 
                       {/* Itemized Recipients in this Batch */}
                       {batch.items && batch.items.length > 0 && (
-                        <div className="bg-slate-50 rounded-lg p-3 overflow-x-auto">
-                          <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        <div className="bg-[#f7f9fc] rounded-md p-3 border border-[#e3e8ee] overflow-x-auto">
+                          <div className="text-[11.5px] font-medium text-[#697386] mb-2">
                             Disbursed To:
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                             {batch.items.map((item, idx) => (
                               <div
                                 key={idx}
-                                className="bg-white p-2.5 rounded border border-slate-200 text-xs flex items-center justify-between gap-2"
+                                className="bg-white p-2.5 rounded border border-[#e3e8ee] text-[12px] flex items-center justify-between gap-2"
                               >
-                                <div>
-                                  <div className="font-bold text-slate-800 truncate">{item.recipientName}</div>
-                                  <div className="text-[10px] text-slate-500 font-mono">
-                                    {item.utr ? `UTR: ${item.utr}` : item.accountType?.toUpperCase()}
+                                <div className="min-w-0">
+                                  <div className="font-medium text-[#1a1f36] truncate">{item.recipientName}</div>
+                                  <div className="text-[11px] text-[#697386] font-mono">
+                                    {item.utr ? `UTR:${item.utr}` : item.accountType?.toUpperCase()}
                                   </div>
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <div className="font-bold text-slate-900">₹{item.amount}</div>
+                                  <div className="font-semibold text-[#1a1f36] tabular-nums">₹{item.amount}</div>
                                   <span
-                                    className={`text-[9px] font-bold ${
-                                      item.status === 'processed' ? 'text-emerald-600' : 'text-slate-500'
-                                    }`}
-                                  >
-                                    {item.status}
-                                  </span>
-                                </div>
-                              </div>
+                                    className={`text-[10.5px] font-medium ${item.status === 'processed' ? 'text-[#00875a]' : 'text-[#697386]'
+                                                                                                                                  }`}
+                                                                                                                              >
+                                                                                                                                {item.status}
+                                                                                                                              </span>
+                                                                                                                            </div>
+                                                                                                                          </div>
                             ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                                                                                                                        </div>
+                                                                                                                      </div>
+                                                                                                                    )}
+                                                                                                                  </div>
                   ))}
-                </div>
-              )}
-            </div>
+                                                                                                                </div>
+                                                                                                              )}
+                                                                                                            </div>
           )}
 
-          {/* TAB 4: SETUP & SANDBOX GUIDE */}
-          {activeTab === 'sandbox' && (
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6 max-w-4xl mx-auto">
-              <div>
-                <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-indigo-600" />
-                  <span>RazorpayX Payout System Configuration Guide</span>
-                </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Everything you need to test now and effortlessly go live with your real RazorpayX Business Account.
-                </p>
-              </div>
+                                                                                                            {/* TAB 4: SETUP & SANDBOX GUIDE */}
+                                                                                                            {activeTab === 'sandbox' && (
+                                                                                                                <div className="bg-white p-6 rounded-lg border border-[#e3e8ee] space-y-5 max-w-4xl mx-auto">
+                                                                                                                  <div>
+                                                                                                                      <h3 className="text-[16px] font-semibold text-[#1a1f36] tracking-tight flex items-center gap-2">
+                                                                                                                        <Shield className="w-4 h-4 text-[#635bff]" />
+                                                                                                                        <span>RazorpayX Payout System Configuration Guide</span>
+                                                                                                                      </h3>
+                                                                                                                        <p className="text-[12.5px] text-[#697386] mt-0.5">
+                                                                                                                          Everything you need to test now and effortlessly go live with your real RazorpayX Business Account.
+                                                                                                                        </p>
+                                                                                                                      </div>
 
-              {/* Status Banner */}
-              <div
-                className={`p-4 rounded-xl border flex items-start gap-3 ${
-                  configStatus.isSimulation
-                    ? 'bg-amber-50 border-amber-200 text-amber-900'
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                }`}
-              >
-                <Info className="w-5 h-5 shrink-0 mt-0.5 text-amber-600" />
-                <div className="text-xs space-y-1">
-                  <div className="font-bold">Current Gateway Mode: {configStatus.isSimulation ? 'Simulation Sandbox' : 'Live Production'}</div>
-                  <p>{configStatus.environmentMessage}</p>
+                                                                                                                      {/* Status Banner */}
+                                                                                                                      <div
+                                                                                                                        className={`p-4 rounded-md border flex items-start gap-2.5 ${configStatus.isSimulation
+                                                                                                                          ? 'bg-[#fefaf0] border-[#f5dfa6] text-[#9c6500]'
+                                                                                                                          : 'bg-[#eefcf6] border-[#bcead5] text-[#00875a]'
+                                                                                                                          }`}
+                                                                                                                      >
+                <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="text-[12.5px] space-y-0.5">
+                  <div className="font-semibold">Current Gateway Mode: {configStatus.isSimulation ? 'Simulation Sandbox' : 'Live Production'}</div>
+                  <p className="text-[#3c4257]">{configStatus.environmentMessage}</p>
                 </div>
               </div>
 
               {/* How it works in simulation vs live */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <Shield className="w-4 h-4 text-amber-600" />
+                <div className="bg-[#f7f9fc] p-4 rounded-md border border-[#e3e8ee] space-y-2">
+                  <h4 className="text-[12.5px] font-semibold text-[#1a1f36] flex items-center gap-1.5">
+                    <Shield className="w-4 h-4 text-[#9c6500]" />
                     <span>How Simulation Works Right Now</span>
                   </h4>
-                  <ul className="text-xs text-slate-600 space-y-1.5 list-disc pl-4">
+                  <ul className="text-[12px] text-[#4f566b] space-y-1.5 list-disc pl-4">
                     <li>Uses simulated balance (₹{configStatus.balance.toLocaleString('en-IN')}).</li>
                     <li>Generates valid realistic RazorpayX IDs (<code className="font-mono">pout_sim_...</code>) and UTR reference codes.</li>
                     <li>Simulates realistic banking network latency (300-500ms).</li>
@@ -1292,43 +1279,43 @@ export default function RazorpayXPayoutModal({
                   </ul>
                 </div>
 
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <Lock className="w-4 h-4 text-emerald-600" />
+                <div className="bg-[#f7f9fc] p-4 rounded-md border border-[#e3e8ee] space-y-2">
+                  <h4 className="text-[12.5px] font-semibold text-[#1a1f36] flex items-center gap-1.5">
+                    <Lock className="w-4 h-4 text-[#00875a]" />
                     <span>How Going Live Works on Vercel</span>
                   </h4>
-                  <ul className="text-xs text-slate-600 space-y-1.5 list-disc pl-4">
+                  <ul className="text-[12px] text-[#4f566b] space-y-1.5 list-disc pl-4">
                     <li>Create your RazorpayX Current / Virtual Account.</li>
                     <li>Generate API Keys in RazorpayX Dashboard &rarr; Settings &rarr; API Keys.</li>
                     <li>Add the 4 environment variables in Vercel Project Settings:</li>
-                    <li className="font-mono text-[11px] text-blue-700">RAZORPAYX_KEY_ID</li>
-                    <li className="font-mono text-[11px] text-blue-700">RAZORPAYX_KEY_SECRET</li>
-                    <li className="font-mono text-[11px] text-blue-700">RAZORPAYX_ACCOUNT_NUMBER</li>
-                    <li className="font-mono text-[11px] text-blue-700">RAZORPAYX_WEBHOOK_SECRET</li>
+                    <li className="font-mono text-[11.5px] text-[#635bff]">RAZORPAYX_KEY_ID</li>
+                    <li className="font-mono text-[11.5px] text-[#635bff]">RAZORPAYX_KEY_SECRET</li>
+                    <li className="font-mono text-[11.5px] text-[#635bff]">RAZORPAYX_ACCOUNT_NUMBER</li>
+                    <li className="font-mono text-[11.5px] text-[#635bff]">RAZORPAYX_WEBHOOK_SECRET</li>
                     <li>System automatically detects live credentials and switches to real transfers!</li>
                   </ul>
                 </div>
               </div>
 
               {/* Documentation links */}
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Need full architecture and step-by-step instructions?</span>
-                <span className="font-bold text-blue-600">See docs/RAZORPAYX_PAYOUT_SYSTEM.md</span>
+              <div className="pt-3 border-t border-[#e3e8ee] flex items-center justify-between text-[12px]">
+                <span className="text-[#697386]">Need full architecture and step-by-step instructions?</span>
+                <span className="font-medium text-[#635bff]">See docs/RAZORPAYX_PAYOUT_SYSTEM.md</span>
               </div>
             </div>
           )}
         </div>
 
         {/* 4. Footer */}
-        <div className="bg-slate-50 border-t border-slate-200 px-6 py-3 shrink-0 flex items-center justify-between text-xs text-slate-500">
+        <div className="bg-white border-t border-[#e3e8ee] px-6 py-3 shrink-0 flex items-center justify-between text-[12px] text-[#697386]">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-[#00875a]"></span>
             <span>RazorpayX Secure Payout Gateway v2.4</span>
           </div>
 
           <div className="flex items-center gap-4 font-medium">
-            <span>Selected in Batch: <strong className="text-slate-900">{batchItems.length}</strong></span>
-            <span>Total: <strong className="text-emerald-700">₹{totalBatchAmount.toLocaleString('en-IN')}</strong></span>
+            <span>Selected in Batch: <strong className="text-[#1a1f36] tabular-nums">{batchItems.length}</strong></span>
+            <span>Total: <strong className="text-[#00875a] tabular-nums">₹{totalBatchAmount.toLocaleString('en-IN')}</strong></span>
           </div>
         </div>
       </div>

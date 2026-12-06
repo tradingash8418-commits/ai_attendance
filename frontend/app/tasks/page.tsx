@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  ClipboardList,
   Plus,
   Calendar,
   Building2,
@@ -441,8 +440,8 @@ export default function TasksPage() {
   const getTaskNotificationScope = useCallback((task: TaskAssignment) => {
     if (task.status === 'completed') {
       return {
-        label: '✓ Task Completed',
-        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        label: 'Completed',
+        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       };
     }
 
@@ -453,37 +452,37 @@ export default function TasksPage() {
 
     if (isSup && totalWorkers > 0 && notifiedWorkers === totalWorkers) {
       return {
-        label: '📲 Supervisor + All Workers',
+        label: 'Supervisor + All Workers',
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       };
     }
     if (isSup && notifiedWorkers > 0) {
       return {
-        label: `📲 Sup + Workers (${notifiedWorkers}/${totalWorkers})`,
+        label: `Sup + Workers (${notifiedWorkers}/${totalWorkers})`,
         badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
       };
     }
     if (isSup && (totalWorkers === 0 || notifiedWorkers === 0)) {
       return {
-        label: '📢 Supervisor Only',
-        badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+        label: 'Supervisor Only',
+        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
       };
     }
     if (!isSup && totalWorkers > 0 && notifiedWorkers === totalWorkers) {
       return {
-        label: '👥 All Workers Only',
+        label: 'All Workers Only',
         badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
       };
     }
     if (!isSup && notifiedWorkers > 0) {
       return {
-        label: `👥 Workers Only (${notifiedWorkers}/${totalWorkers})`,
+        label: `Workers Only (${notifiedWorkers}/${totalWorkers})`,
         badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
       };
     }
 
     return {
-      label: '⏳ Draft (Unsent)',
+      label: 'Draft (Unsent)',
       badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
     };
   }, []);
@@ -533,25 +532,24 @@ export default function TasksPage() {
   }, [workers, workerSearchTerm]);
 
   return (
-    <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6 min-w-0 overflow-x-hidden">
+    <div className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6 min-w-0 overflow-x-hidden">
       {/* Top Banner Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4 border-b border-slate-200/80 pb-5 min-w-0 w-full">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#e3e8ee] pb-4 min-w-0 w-full">
         <div className="min-w-0 flex-1">
-          <h1 className="text-base sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-start sm:items-center gap-2.5 min-w-0">
-            <ClipboardList className="w-5 h-5 sm:w-7 sm:h-7 text-blue-600 shrink-0 mt-0.5 sm:mt-0" />
-            <span className="break-words min-w-0 flex-1">Task Management &amp; Individual Labour Dispatch</span>
+          <h1 className="text-2xl font-semibold text-[#1a1f36] tracking-tight">
+            Task Management &amp; Labour Dispatch
           </h1>
-          <p className="text-xs text-slate-500 font-medium mt-1 break-words">
-            Assign individual tasks to workers, notify labours via WhatsApp, and dispatch a single Master Summary to supervisors.
+          <p className="text-[13px] text-[#4f566b] mt-0.5 break-words">
+            Assign individual tasks to workers, notify labours via WhatsApp, and dispatch a Master Summary to supervisors.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
+        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
           <button
             onClick={() => setShowLogoModal(true)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-md active:scale-95 transition-all"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-[#f7f9fc] text-[#3c4257] border border-[#d8dee4] font-medium text-[12.5px] transition-colors"
           >
-            <ImageIcon className="w-4 h-4 text-emerald-400" />
+            <ImageIcon className="w-3.5 h-3.5 text-[#697386]" />
             <span>WhatsApp Logo</span>
           </button>
 
@@ -560,7 +558,7 @@ export default function TasksPage() {
               resetForm();
               setShowTaskModal(true);
             }}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-600/20 active:scale-95 transition-all"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[13px] transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>Create New Task</span>
@@ -571,7 +569,7 @@ export default function TasksPage() {
       {/* Notification Toast */}
       {notificationStatus && (
         <div
-          className={`p-3.5 sm:p-4 rounded-xl border flex items-center justify-between text-xs font-bold transition-all min-w-0 ${notificationStatus.type === 'success'
+          className={`p-3.5 rounded-md border flex items-center justify-between text-[13px] font-medium min-w-0 ${notificationStatus.type === 'success'
             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
             : 'bg-amber-50 text-amber-800 border-amber-200'
             }`}
@@ -583,91 +581,69 @@ export default function TasksPage() {
         </div>
       )}
 
-      {/* Summary Metrics Top Bar */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 w-full min-w-0">
-        <div className="razorpay-card p-2.5 sm:p-4 flex items-center gap-2 sm:gap-3.5 min-w-0 overflow-hidden">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
-            <ClipboardList className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[9px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Tasks</div>
-            <div className="text-base sm:text-xl font-extrabold text-slate-900 truncate">{metrics.total}</div>
-          </div>
+      {/* Summary Metrics Top Strip */}
+      <div className="border border-[#e3e8ee] rounded-lg bg-white grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#e3e8ee] w-full min-w-0">
+        <div className="p-4 space-y-1 min-w-0">
+          <div className="text-[12.5px] font-medium text-[#4f566b] truncate">Total tasks</div>
+          <div className="text-2xl font-semibold text-[#1a1f36] tabular-nums">{metrics.total}</div>
         </div>
 
-        <div className="razorpay-card p-2.5 sm:p-4 flex items-center gap-2 sm:gap-3.5 min-w-0 overflow-hidden">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold shrink-0">
-            <Users className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[9px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Workers Assigned</div>
-            <div className="text-base sm:text-xl font-extrabold text-purple-700 truncate">{metrics.assignedWorkersCount}</div>
-          </div>
+        <div className="p-4 space-y-1 min-w-0">
+          <div className="text-[12.5px] font-medium text-[#4f566b] truncate">Workers assigned</div>
+          <div className="text-2xl font-semibold text-[#1a1f36] tabular-nums">{metrics.assignedWorkersCount}</div>
         </div>
 
-        <div className="razorpay-card p-2.5 sm:p-4 flex items-center gap-2 sm:gap-3.5 min-w-0 overflow-hidden">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
-            <Send className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[9px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">WhatsApp Sent</div>
-            <div className="text-base sm:text-xl font-extrabold text-emerald-700 truncate">{metrics.notified}</div>
-          </div>
+        <div className="p-4 space-y-1 min-w-0">
+          <div className="text-[12.5px] font-medium text-[#4f566b] truncate">WhatsApp sent</div>
+          <div className="text-2xl font-semibold text-[#1a1f36] tabular-nums">{metrics.notified}</div>
         </div>
 
-        <div className="razorpay-card p-2.5 sm:p-4 flex items-center gap-2 sm:gap-3.5 min-w-0 overflow-hidden">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
-            <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[9px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Completed</div>
-            <div className="text-base sm:text-xl font-extrabold text-amber-700 truncate">{metrics.completed}</div>
-          </div>
+        <div className="p-4 space-y-1 min-w-0">
+          <div className="text-[12.5px] font-medium text-[#4f566b] truncate">Completed</div>
+          <div className="text-2xl font-semibold text-emerald-700 tabular-nums">{metrics.completed}</div>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="razorpay-card p-3 sm:p-4 space-y-3 w-full min-w-0 max-w-full overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-w-0 w-full">
+      <div className="border border-[#e3e8ee] rounded-lg bg-white p-4 w-full min-w-0 max-w-full overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full min-w-0">
           <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto">
-            <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
+            <Calendar className="w-4 h-4 text-[#8792a2] shrink-0" />
             <input
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full sm:w-auto px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 min-w-0"
+              className="w-full sm:w-auto px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13px] font-medium text-[#1a1f36] focus:outline-none focus:border-[#635bff] min-w-0"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1 max-w-xl w-full min-w-0">
             <div className="relative w-full min-w-0">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-[#8792a2] absolute left-3 top-2.5" />
               <input
                 type="text"
                 placeholder="Search tasks..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-600 min-w-0"
+                className="w-full pl-9 pr-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff] min-w-0"
               />
             </div>
 
             <select
               value={siteFilter}
               onChange={(e) => setSiteFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-600 truncate min-w-0"
+              className="w-full px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#3c4257] focus:outline-none focus:border-[#635bff] truncate min-w-0"
             >
               <option value="all">All Sites</option>
               {sites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
+                <option key={s.id} value={s.id}>{s.name}</option>
               ))}
             </select>
 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-600 truncate min-w-0"
+              className="w-full px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#3c4257] focus:outline-none focus:border-[#635bff] truncate min-w-0"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -688,41 +664,37 @@ export default function TasksPage() {
           return (
             <div
               key={task.id}
-              className="razorpay-card p-4 sm:p-5 space-y-4 flex flex-col justify-between hover:border-blue-300 transition-all shadow-xs w-full min-w-0 overflow-hidden"
+              className="border border-[#e3e8ee] rounded-lg bg-white p-5 space-y-4 flex flex-col justify-between hover:border-[#cbd5e1] transition-colors w-full min-w-0 overflow-hidden"
             >
               <div className="space-y-3 min-w-0">
-                {/* Card Header: Title & Target Notification Scope Badge */}
                 <div className="flex items-start justify-between gap-2 min-w-0">
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-extrabold text-slate-900 leading-snug break-words">{task.title}</h3>
-                    <div className="flex items-center gap-2 mt-1 text-[11px] font-bold text-blue-700 min-w-0 flex-wrap">
+                    <h3 className="text-[14.5px] font-semibold text-[#1a1f36] leading-snug break-words">{task.title}</h3>
+                    <div className="flex items-center gap-2 mt-1 text-[12px] text-[#4f566b] min-w-0 flex-wrap">
                       <div className="flex items-center gap-1 min-w-0">
-                        <Building2 className="w-3.5 h-3.5 shrink-0 text-blue-600" />
-                        <span className="truncate">{task.siteName}</span>
+                        <Building2 className="w-3.5 h-3.5 shrink-0 text-[#697386]" />
+                        <span className="truncate font-medium">{task.siteName}</span>
                       </div>
                       {(task.completionDate || task.completionTime) && (
-                        <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0">
-                          <Calendar className="w-3 h-3 text-indigo-600" />
-                          <span>Target Completion: {task.completionDate || task.completionTime}</span>
+                        <span className="text-[11px] font-medium text-[#4f566b] bg-[#f7f9fc] border border-[#e3e8ee] px-2 py-0.5 rounded inline-flex items-center gap-1 shrink-0 tabular-nums">
+                          <Calendar className="w-3 h-3 text-[#697386]" />
+                          <span>Due: {task.completionDate || task.completionTime}</span>
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border shrink-0 ${scope.badgeClass}`}
-                  >
+                  <span className={`px-2 py-0.5 rounded text-[11px] font-medium border shrink-0 ${scope.badgeClass}`}>
                     {scope.label}
                   </span>
                 </div>
 
-                {/* Location Landmark & Google Maps Navigation Banner (if provided) */}
                 {(task.locationLandmark || task.mapLink) && (
-                  <div className="p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/60 text-xs space-y-1.5 min-w-0">
+                  <div className="p-2.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] text-[12px] space-y-1 min-w-0">
                     {task.locationLandmark && (
-                      <div className="flex items-center gap-1.5 font-semibold text-slate-800 break-words min-w-0">
-                        <Building2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        <span><strong>Landmark / Address:</strong> {task.locationLandmark}</span>
+                      <div className="flex items-center gap-1.5 text-[#3c4257] break-words min-w-0">
+                        <Building2 className="w-3.5 h-3.5 text-[#697386] shrink-0" />
+                        <span><strong className="font-medium text-[#1a1f36]">Landmark:</strong> {task.locationLandmark}</span>
                       </div>
                     )}
                     {task.mapLink && (
@@ -732,9 +704,9 @@ export default function TasksPage() {
                           href={task.mapLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-bold text-blue-600 hover:text-blue-800 hover:underline text-[11px] truncate flex items-center gap-1"
+                          className="font-medium text-[#635bff] hover:text-[#5469d4] hover:underline text-[12px] truncate flex items-center gap-1"
                         >
-                          <span>📍 Open Site GPS Location on Google Maps</span>
+                          <span>Open Site GPS Location on Google Maps</span>
                           <ExternalLink className="w-3 h-3 shrink-0" />
                         </a>
                       </div>
@@ -742,45 +714,42 @@ export default function TasksPage() {
                   </div>
                 )}
 
-                {/* Overview Description */}
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-700 leading-relaxed font-normal whitespace-pre-line max-h-28 overflow-y-auto break-words min-w-0">
+                <div className="p-3 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] text-[12.5px] text-[#3c4257] leading-relaxed whitespace-pre-line max-h-28 overflow-y-auto break-words min-w-0">
                   {task.description}
                 </div>
 
-                {/* Supervisor Header Info */}
-                <div className="p-3 rounded-xl bg-purple-50/60 border border-purple-100 text-xs space-y-1">
-                  <div className="flex items-center justify-between font-bold text-purple-900">
-                    <span className="flex items-center gap-1">
-                      <UserCheck className="w-3.5 h-3.5 text-purple-700" />
-                      <span>Supervisor on Duty:</span>
+                <div className="p-3 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] text-[12px] space-y-1">
+                  <div className="flex items-center justify-between font-medium text-[#1a1f36]">
+                    <span className="flex items-center gap-1.5 text-[#4f566b]">
+                      <UserCheck className="w-3.5 h-3.5 text-[#697386]" />
+                      <span>Supervisor:</span>
                     </span>
                     <span>{task.supervisorName}</span>
                   </div>
-                  <div className="text-[11px] text-purple-700 font-mono flex items-center justify-between">
-                    <span>Phone: {task.supervisorPhone || 'No phone'}</span>
-                    <span className="font-extrabold">
+                  <div className="text-[11.5px] text-[#697386] font-mono flex items-center justify-between">
+                    <span>{task.supervisorPhone || 'No phone'}</span>
+                    <span className="font-sans font-medium">
                       {task.supervisorNotified ? (
-                        <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Notified ✓</span>
+                        <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Notified</span>
                       ) : (
-                        <span className="text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">Pending ⏳</span>
+                        <span className="text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded">Pending</span>
                       )}
                     </span>
                   </div>
                 </div>
 
-                {/* Individual Worker Task Allocation List */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-extrabold text-slate-800 flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Labours Assigned ({workerDetails.length || task.assignedWorkerNames.length}):</span>
+                  <div className="flex items-center justify-between text-[12.5px]">
+                    <span className="font-medium text-[#1a1f36] flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-[#697386]" />
+                      <span>Labours Assigned ({workerDetails.length || task.assignedWorkerNames.length})</span>
                     </span>
                     <button
                       onClick={() => handleNotifyWorker(task, 'all')}
                       disabled={Boolean(notifyingWorkerId)}
-                      className="text-[10px] font-extrabold text-emerald-700 hover:text-emerald-800 underline"
+                      className="text-[11.5px] font-medium text-[#635bff] hover:text-[#5469d4]"
                     >
-                      Notify All Workers
+                      Notify all workers
                     </button>
                   </div>
 
@@ -792,48 +761,48 @@ export default function TasksPage() {
                         return (
                           <div
                             key={wd.workerId}
-                            className="p-2.5 rounded-lg border border-slate-200 bg-white text-xs space-y-1 hover:border-slate-300 transition-colors"
+                            className="p-2.5 rounded-md border border-[#e3e8ee] bg-white text-[12px] space-y-1"
                           >
                             <div className="flex items-center justify-between gap-1">
                               <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="font-bold text-slate-900 truncate">{wd.workerName}</span>
+                                <span className="font-medium text-[#1a1f36] truncate">{wd.workerName}</span>
                                 {wd.notified ? (
-                                  <span className="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded shrink-0">
-                                    ✓ Sent
+                                  <span className="text-[10.5px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
+                                    Sent
                                   </span>
                                 ) : (
-                                  <span className="text-[9px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded shrink-0">
-                                    Unsent ⏳
+                                  <span className="text-[10.5px] font-medium text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded shrink-0">
+                                    Unsent
                                   </span>
                                 )}
                               </div>
                               <button
                                 onClick={() => handleNotifyWorker(task, wd.workerId)}
                                 disabled={isNotifyingThisWorker}
-                                className="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-extrabold text-[10px] border border-emerald-200 flex items-center gap-1 active:scale-95 transition-all shrink-0 ml-auto"
+                                className="px-2 py-0.5 rounded bg-white hover:bg-[#f7f9fc] text-[#3c4257] font-medium text-[11px] border border-[#d8dee4] flex items-center gap-1 transition-colors shrink-0 ml-auto"
                               >
-                                <Send className="w-2.5 h-2.5" />
-                                <span>{isNotifyingThisWorker ? 'Sending...' : 'Notify Worker'}</span>
+                                <Send className="w-2.5 h-2.5 text-[#697386]" />
+                                <span>{isNotifyingThisWorker ? 'Sending...' : 'Notify'}</span>
                               </button>
                             </div>
 
                             {wd.completionDate && (
-                              <div className="text-[10px] font-bold text-purple-700 flex items-center gap-1 mt-0.5">
-                                <Calendar className="w-3 h-3 text-purple-600 shrink-0" />
-                                <span>Target Completion: {wd.completionDate}</span>
+                              <div className="text-[11px] text-[#697386] flex items-center gap-1 mt-0.5 tabular-nums">
+                                <Calendar className="w-3 h-3 shrink-0" />
+                                <span>Target: {wd.completionDate}</span>
                               </div>
                             )}
 
-                            <div className="text-[11px] text-slate-600 whitespace-pre-line bg-slate-50 p-1.5 rounded border border-slate-100 font-normal">
+                            <div className="text-[12px] text-[#4f566b] whitespace-pre-line bg-[#f7f9fc] p-2 rounded border border-[#e3e8ee]">
                               {wd.tasks || task.description}
                             </div>
                           </div>
                         );
                       })
                       : task.assignedWorkerNames.map((wName, idx) => (
-                        <div key={idx} className="p-2 rounded-lg border border-slate-200 bg-white text-xs flex items-center justify-between">
-                          <span className="font-bold text-slate-800">{wName}</span>
-                          <span className="text-[10px] font-semibold text-slate-400">Default task</span>
+                        <div key={idx} className="p-2 rounded-md border border-[#e3e8ee] bg-white text-[12px] flex items-center justify-between">
+                          <span className="font-medium text-[#1a1f36]">{wName}</span>
+                          <span className="text-[11px] text-[#697386]">Default task</span>
                         </div>
                       ))}
                   </div>
@@ -841,45 +810,43 @@ export default function TasksPage() {
               </div>
 
               {/* Card Actions Footer */}
-              <div className="pt-3 border-t border-slate-100 space-y-2">
-                {/* 1-Click Dispatch All Button (Workers + Supervisor) */}
+              <div className="pt-3 border-t border-[#e3e8ee] space-y-2">
                 <button
                   onClick={() => handleDispatchAll(task)}
                   disabled={dispatchingAllTaskId === task.id || isSupervisorNotifying || Boolean(notifyingWorkerId)}
-                  className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 active:scale-95 transition-all disabled:opacity-50"
+                  className="w-full py-2 px-3 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[12.5px] flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                 >
-                  <Send className="w-4 h-4 shrink-0" />
+                  <Send className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {dispatchingAllTaskId === task.id
-                      ? '🚀 Dispatching to Workers & Supervisor...'
-                      : '🚀 1-Click Dispatch All (Workers + Supervisor)'}
+                      ? 'Dispatching to Workers & Supervisor...'
+                      : 'Dispatch All (Workers + Supervisor)'}
                   </span>
                 </button>
 
-                <div className="flex items-center justify-between gap-1.5 pt-1 text-xs">
-                  {/* Secondary Supervisor Only Dispatch Button */}
+                <div className="flex items-center justify-between gap-1.5 pt-1 text-[12px]">
                   <button
                     onClick={() => handleNotifySupervisor(task)}
                     disabled={isSupervisorNotifying || dispatchingAllTaskId === task.id}
-                    className="px-2.5 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-[11px] flex items-center gap-1 active:scale-95 transition-all shrink-0"
+                    className="px-2.5 py-1.5 rounded-md bg-white hover:bg-[#f7f9fc] text-[#3c4257] border border-[#d8dee4] font-medium text-[11.5px] flex items-center gap-1 transition-colors shrink-0"
                     title="Notify Supervisor Only with Master Summary Order"
                   >
-                    <span>{isSupervisorNotifying ? 'Sending...' : '📢 Sup. Only'}</span>
+                    <span>{isSupervisorNotifying ? 'Sending...' : 'Supervisor Only'}</span>
                   </button>
 
                   <button
                     onClick={() => handleToggleComplete(task)}
-                    className={`flex-1 py-1.5 px-2 rounded-lg border font-bold text-[11px] transition-colors truncate ${task.status === 'completed'
+                    className={`flex-1 py-1.5 px-2 rounded-md border font-medium text-[11.5px] transition-colors truncate ${task.status === 'completed'
                       ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                      : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
+                      : 'bg-white text-[#3c4257] border-[#d8dee4] hover:bg-[#f7f9fc]'
                       }`}
                   >
-                    {task.status === 'completed' ? 'Reopen' : '✓ Complete'}
+                    {task.status === 'completed' ? 'Reopen' : 'Mark Complete'}
                   </button>
 
                   <button
                     onClick={() => handleOpenEditModal(task)}
-                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0"
+                    className="p-1.5 rounded-md bg-white hover:bg-[#f7f9fc] border border-[#d8dee4] text-[#697386] hover:text-[#1a1f36] shrink-0"
                     title="Edit Task"
                   >
                     <Pencil className="w-3.5 h-3.5" />
@@ -887,7 +854,7 @@ export default function TasksPage() {
 
                   <button
                     onClick={() => handleDeleteTask(task.id)}
-                    className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 shrink-0"
+                    className="p-1.5 rounded-md bg-white hover:bg-rose-50 border border-[#d8dee4] text-[#697386] hover:text-rose-600 shrink-0"
                     title="Delete Task"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -899,15 +866,15 @@ export default function TasksPage() {
         };
 
         if (loading) {
-          return <div className="py-16 text-center text-xs text-slate-400">Loading tasks...</div>;
+          return <div className="py-16 text-center text-[13px] text-[#697386]">Loading tasks...</div>;
         }
 
         if (filteredTasks.length === 0) {
           return (
-            <div className="razorpay-card p-12 text-center space-y-3">
-              <FileText className="w-10 h-10 text-slate-300 mx-auto" />
-              <h3 className="text-sm font-extrabold text-slate-800">No tasks found for {selectedDate}</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+            <div className="border border-[#e3e8ee] rounded-lg bg-white p-12 text-center space-y-2">
+              <FileText className="w-8 h-8 text-[#8792a2] mx-auto" />
+              <h3 className="text-[14px] font-semibold text-[#1a1f36]">No tasks found for {selectedDate}</h3>
+              <p className="text-[13px] text-[#697386] max-w-md mx-auto">
                 Click &quot;Create New Task&quot; above to assign tasks to your supervisors and worker teams for this site.
               </p>
             </div>
@@ -916,58 +883,55 @@ export default function TasksPage() {
 
         return (
           <div className="space-y-8 min-w-0 w-full">
-            {/* SECTION 1: DRAFT TASKS (UNSENT) */}
             {draftTasks.length > 0 && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900">
-                  <div className="flex items-center gap-2 font-extrabold text-xs sm:text-sm">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
-                    <span>📌 Pending Draft Tasks ({draftTasks.length})</span>
-                    <span className="text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full hidden sm:inline">
+                <div className="flex items-center justify-between pb-2 border-b border-[#e3e8ee]">
+                  <div className="flex items-center gap-2 font-semibold text-[14px] text-[#1a1f36]">
+                    <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                    <span>Pending Draft Tasks ({draftTasks.length})</span>
+                    <span className="text-[11px] font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded hidden sm:inline">
                       Pending WhatsApp Dispatch
                     </span>
                   </div>
-                  <span className="text-[11px] font-extrabold text-amber-800">
-                    {draftTasks.length} {draftTasks.length === 1 ? 'task' : 'tasks'} waiting to be sent
+                  <span className="text-[12px] text-[#697386] tabular-nums">
+                    {draftTasks.length} {draftTasks.length === 1 ? 'task' : 'tasks'} waiting
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full min-w-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full min-w-0">
                   {draftTasks.map(renderTaskCard)}
                 </div>
               </div>
             )}
 
-            {/* SECTION 2: DISPATCHED & NOTIFIED TASKS */}
             {notifiedTasks.length > 0 && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-900">
-                  <div className="flex items-center gap-2 font-extrabold text-xs sm:text-sm">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-                    <span>📲 Dispatched &amp; Notified Tasks ({notifiedTasks.length})</span>
+                <div className="flex items-center justify-between pb-2 border-b border-[#e3e8ee]">
+                  <div className="flex items-center gap-2 font-semibold text-[14px] text-[#1a1f36]">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                    <span>Dispatched &amp; Notified Tasks ({notifiedTasks.length})</span>
                   </div>
-                  <span className="text-[11px] font-extrabold text-emerald-800">
+                  <span className="text-[12px] text-[#697386] tabular-nums">
                     {notifiedTasks.length} active {notifiedTasks.length === 1 ? 'task' : 'tasks'}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full min-w-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full min-w-0">
                   {notifiedTasks.map(renderTaskCard)}
                 </div>
               </div>
             )}
 
-            {/* SECTION 3: COMPLETED TASKS */}
             {completedTasks.length > 0 && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-800">
-                  <div className="flex items-center gap-2 font-extrabold text-xs sm:text-sm">
+                <div className="flex items-center justify-between pb-2 border-b border-[#e3e8ee]">
+                  <div className="flex items-center gap-2 font-semibold text-[14px] text-[#1a1f36]">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>✅ Completed Tasks ({completedTasks.length})</span>
+                    <span>Completed Tasks ({completedTasks.length})</span>
                   </div>
-                  <span className="text-[11px] font-extrabold text-slate-600">
+                  <span className="text-[12px] text-[#697386] tabular-nums">
                     {completedTasks.length} finished {completedTasks.length === 1 ? 'task' : 'tasks'}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full min-w-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full min-w-0">
                   {completedTasks.map(renderTaskCard)}
                 </div>
               </div>
@@ -978,15 +942,14 @@ export default function TasksPage() {
 
       {/* Create / Edit Task Modal */}
       {showTaskModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="max-w-3xl w-full bg-white rounded-2xl p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 bg-[#1a1f36]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="max-w-3xl w-full bg-white rounded-lg p-6 space-y-4 shadow-[0_15px_35px_rgba(60,66,87,0.12),0_5px_15px_rgba(0,0,0,0.06)] border border-[#e3e8ee] max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-3">
               <div>
-                <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-blue-600" />
-                  <span>{editingTask ? 'Edit Work Task Assignment' : 'Create Daily Work Task Assignment'}</span>
+                <h2 className="text-base font-semibold text-[#1a1f36]">
+                  {editingTask ? 'Edit Work Task Assignment' : 'Create Daily Work Task Assignment'}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-[12px] text-[#697386] mt-0.5">
                   Assign individual specific tasks to labours and supervisor with decoupled WhatsApp dispatch.
                 </p>
               </div>
@@ -996,54 +959,52 @@ export default function TasksPage() {
                   setShowTaskModal(false);
                   resetForm();
                 }}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+                className="p-1 text-[#697386] hover:text-[#1a1f36] rounded-md hover:bg-[#f7f9fc]"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitTask} className="space-y-4 text-xs">
-              {/* Task Title, Date & Overall Completion Time */}
+            <form onSubmit={handleSubmitTask} className="space-y-4 text-[13px]">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div className="md:col-span-2">
-                  <label className="font-bold text-slate-700 block mb-1">General Work Title *</label>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">General Work Title *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. 4th Floor Shuttering & Rebar Binding"
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-bold text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   />
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Assignment Date *</label>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">Assignment Date *</label>
                   <input
                     type="date"
                     required
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-bold text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   />
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Overall Completion Date *</label>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">Overall Completion Date *</label>
                   <input
                     type="date"
                     required
                     value={formOverallCompletionDate}
                     onChange={(e) => setFormOverallCompletionDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-bold text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   />
                 </div>
               </div>
 
-              {/* Site & Supervisor Selection */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Construction Site *</label>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">Construction Site *</label>
                   <select
                     value={formSiteId}
                     onChange={(e) => {
@@ -1059,22 +1020,20 @@ export default function TasksPage() {
                         }
                       }
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
                     {sites.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
+                      <option key={s.id} value={s.id}>{s.name}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Supervisor on Duty *</label>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">Supervisor on Duty *</label>
                   <select
                     value={formSupervisorId}
                     onChange={(e) => setFormSupervisorId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
                     <optgroup label="Supervisors List">
                       {supervisors.map((sup) => (
@@ -1094,40 +1053,38 @@ export default function TasksPage() {
                 </div>
               </div>
 
-              {/* Site Location & Google Maps Navigation Link */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-xl bg-blue-50/50 border border-blue-100">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-md bg-[#f7f9fc] border border-[#e3e8ee]">
                 <div>
-                  <label className="font-bold text-slate-800 flex items-center gap-1.5 mb-1">
-                    <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Google Maps GPS Link (Clickable Navigation)</span>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] flex items-center gap-1.5 mb-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#697386]" />
+                    <span>Google Maps GPS Link</span>
                   </label>
                   <input
                     type="text"
                     placeholder="e.g. https://maps.google.com/?q=26.8467,80.9462"
                     value={formMapLink}
                     onChange={(e) => setFormMapLink(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 font-medium text-slate-900 focus:outline-none focus:border-blue-600 placeholder:text-slate-400"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff] placeholder:text-[#8792a2]"
                   />
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-800 flex items-center gap-1.5 mb-1">
-                    <Building2 className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Landmark / Address (Manual Instructions)</span>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] flex items-center gap-1.5 mb-1">
+                    <Building2 className="w-3.5 h-3.5 text-[#697386]" />
+                    <span>Landmark / Address</span>
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Behind HDFC Bank, 3rd Floor, Plot #42, Near Station"
+                    placeholder="e.g. Behind HDFC Bank, 3rd Floor, Plot #42"
                     value={formLocationLandmark}
                     onChange={(e) => setFormLocationLandmark(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 font-medium text-slate-900 focus:outline-none focus:border-blue-600 placeholder:text-slate-400"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff] placeholder:text-[#8792a2]"
                   />
                 </div>
               </div>
 
-              {/* General Description */}
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
                   General Task Overview (Default tasks if worker tasks not specified)
                 </label>
                 <textarea
@@ -1135,13 +1092,12 @@ export default function TasksPage() {
                   placeholder={`1. Complete column shuttering by 1 PM\n2. Tie rebar mesh`}
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-medium text-slate-900 focus:outline-none focus:border-blue-600"
+                  className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                 />
               </div>
 
-              {/* Supervisor Directives */}
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
                   Supervisor Directives / Special Instructions (Optional)
                 </label>
                 <input
@@ -1149,42 +1105,38 @@ export default function TasksPage() {
                   placeholder="e.g. Verify material arrival and check safety helmets at gate"
                   value={formSupervisorTasks}
                   onChange={(e) => setFormSupervisorTasks(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-medium text-slate-900 focus:outline-none focus:border-blue-600"
+                  className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                 />
               </div>
 
-              {/* Worker Selection & Per-Worker Specific Tasks Grid */}
-              <div className="space-y-3 border-t border-slate-100 pt-3">
+              <div className="space-y-3 border-t border-[#e3e8ee] pt-3">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-slate-800">
-                    Assign Labours & Individual Worker Tasks ({formSelectedWorkerIds.length} Selected)
+                  <label className="font-medium text-[13px] text-[#1a1f36]">
+                    Assign Labours &amp; Individual Tasks ({formSelectedWorkerIds.length} Selected)
                   </label>
-                  <span className="text-[11px] font-semibold text-blue-600">
-                    Specify custom tasks per worker below
-                  </span>
+                  <span className="text-[11.5px] text-[#697386]">Specify custom tasks per worker below</span>
                 </div>
 
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                  <Search className="w-3.5 h-3.5 text-[#8792a2] absolute left-3 top-2.5" />
                   <input
                     type="text"
                     placeholder="Filter workers to assign..."
                     value={workerSearchTerm}
                     onChange={(e) => setWorkerSearchTerm(e.target.value)}
-                    className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                    className="w-full pl-9 pr-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[12.5px]"
                   />
                 </div>
 
-                {/* Worker Checkboxes */}
-                <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50/50">
+                <div className="max-h-36 overflow-y-auto border border-[#e3e8ee] rounded-md p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#f7f9fc]">
                   {modalFilteredWorkers.map((worker) => {
                     const isSelected = formSelectedWorkerIds.includes(worker.id);
                     return (
                       <label
                         key={worker.id}
-                        className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${isSelected
-                          ? 'bg-blue-50 border-blue-300 text-blue-900 font-bold'
-                          : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
+                        className={`flex items-center gap-2 p-2 rounded-md border cursor-pointer transition-colors ${isSelected
+                          ? 'bg-white border-[#635bff] text-[#1a1f36] font-medium'
+                          : 'bg-white border-[#e3e8ee] hover:bg-[#fafbfc] text-[#3c4257]'
                           }`}
                       >
                         <input
@@ -1197,19 +1149,18 @@ export default function TasksPage() {
                               setFormSelectedWorkerIds(formSelectedWorkerIds.filter((id) => id !== worker.id));
                             }
                           }}
-                          className="rounded text-blue-600 focus:ring-blue-500"
+                          className="rounded text-[#635bff] focus:ring-[#635bff]"
                         />
-                        <span className="text-xs">{getWorkerDisplayName(worker)}</span>
+                        <span className="text-[12.5px]">{getWorkerDisplayName(worker)}</span>
                       </label>
                     );
                   })}
                 </div>
 
-                {/* Per-Worker Task Input Accordion / Cards */}
                 {formSelectedWorkerIds.length > 0 && (
                   <div className="space-y-2 pt-2">
-                    <label className="font-extrabold text-slate-800 text-xs block">
-                      📝 Per-Worker Individual Tasks &amp; Completion Date:
+                    <label className="font-medium text-[#1a1f36] text-[12.5px] block">
+                      Per-Worker Individual Tasks &amp; Completion Date:
                     </label>
                     <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
                       {formSelectedWorkerIds.map((wId) => {
@@ -1217,12 +1168,12 @@ export default function TasksPage() {
                         const workerName = worker ? getWorkerDisplayName(worker) : wId;
 
                         return (
-                          <div key={wId} className="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-bold text-xs text-slate-900 border-b border-slate-100 pb-2">
+                          <div key={wId} className="p-3 rounded-md border border-[#e3e8ee] bg-white space-y-2">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-medium text-[12.5px] text-[#1a1f36] border-b border-[#e3e8ee] pb-2">
                               <span>Task for: {workerName}</span>
                               <div className="flex items-center gap-2">
-                                <label className="text-[11px] font-semibold text-purple-800 shrink-0 flex items-center gap-1">
-                                  <Calendar className="w-3.5 h-3.5 text-purple-600" />
+                                <label className="text-[11.5px] font-medium text-[#4f566b] shrink-0 flex items-center gap-1">
+                                  <Calendar className="w-3.5 h-3.5 text-[#697386]" />
                                   <span>Completion Date:</span>
                                 </label>
                                 <input
@@ -1234,14 +1185,14 @@ export default function TasksPage() {
                                       [wId]: e.target.value,
                                     })
                                   }
-                                  className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600"
+                                  className="px-2 py-1 rounded bg-white border border-[#d8dee4] text-[12px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                                 />
                               </div>
                             </div>
 
                             <textarea
                               rows={2}
-                              placeholder={`Individual tasks for ${workerName} (e.g. • Task 1: Column shuttering • Task 2: Rebar binding)`}
+                              placeholder={`Individual tasks for ${workerName}`}
                               value={formWorkerTasksMap[wId] !== undefined ? formWorkerTasksMap[wId] : formDescription}
                               onChange={(e) =>
                                 setFormWorkerTasksMap({
@@ -1249,7 +1200,7 @@ export default function TasksPage() {
                                   [wId]: e.target.value,
                                 })
                               }
-                              className="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-normal text-slate-900 focus:outline-none focus:border-blue-600"
+                              className="w-full px-3 py-1.5 rounded bg-white border border-[#d8dee4] text-[12.5px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                             />
                           </div>
                         );
@@ -1259,21 +1210,20 @@ export default function TasksPage() {
                 )}
               </div>
 
-              {/* Query Contact Information */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-[#e3e8ee] pt-3">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Query Contact Person Name</label>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">Query Contact Person Name</label>
                   <input
                     type="text"
                     placeholder="e.g. Contractor Admin / Site Engineer"
                     value={formContactName}
                     onChange={(e) => setFormContactName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-medium text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   />
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Query Contact Phone Number</label>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">Query Contact Phone Number</label>
                   <select
                     value={formContactPhone}
                     onChange={(e) => {
@@ -1289,7 +1239,7 @@ export default function TasksPage() {
                         if (foundS.phone) setFormContactPhone(foundS.phone);
                       }
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 font-medium text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
                     <option value="">-- Select from All Workers / Contacts --</option>
                     <optgroup label="Default Admin">
@@ -1315,27 +1265,26 @@ export default function TasksPage() {
                     placeholder="Or type custom phone number..."
                     value={formContactPhone}
                     onChange={(e) => setFormContactPhone(e.target.value)}
-                    className="w-full mt-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-600"
+                    className="w-full mt-1.5 px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[12.5px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   />
                 </div>
               </div>
 
-              {/* Submit / Cancel Buttons */}
-              <div className="flex items-center gap-3 pt-3 border-t border-slate-100">
+              <div className="flex items-center gap-2 pt-3 border-t border-[#e3e8ee]">
                 <button
                   type="button"
                   onClick={() => {
                     setShowTaskModal(false);
                     resetForm();
                   }}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-colors"
+                  className="flex-1 py-2 rounded-md bg-white border border-[#d8dee4] text-[#3c4257] font-medium hover:bg-[#f7f9fc] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shadow-md shadow-blue-600/20 transition-all"
+                  className="flex-1 py-2 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium transition-colors"
                 >
                   {submitting ? 'Saving Task...' : editingTask ? 'Update Task' : 'Create & Save Task'}
                 </button>
@@ -1344,94 +1293,88 @@ export default function TasksPage() {
           </div>
         </div>
       )}
+
       {/* Company WhatsApp Logo Modal */}
       {showLogoModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-5 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-                  <ImageIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900">WhatsApp Template Header Logo</h2>
-                  <p className="text-[11px] font-medium text-slate-500">Upload company logo for Meta WhatsApp template notifications</p>
-                </div>
+        <div className="fixed inset-0 z-50 bg-[#1a1f36]/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-lg w-full p-6 space-y-5 shadow-[0_15px_35px_rgba(60,66,87,0.12),0_5px_15px_rgba(0,0,0,0.06)] border border-[#e3e8ee]">
+            <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#1a1f36]">WhatsApp Template Header Logo</h2>
+                <p className="text-[12px] text-[#697386]">Upload company logo for Meta WhatsApp template notifications</p>
               </div>
-              <button onClick={() => setShowLogoModal(false)} className="p-1 hover:bg-slate-100 rounded-lg">
-                <X className="w-5 h-5 text-slate-500" />
+              <button onClick={() => setShowLogoModal(false)} className="p-1 hover:bg-[#f7f9fc] rounded-md text-[#697386]">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Current Active Logo Preview */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700 block">Current Active Logo</label>
+              <label className="text-[12.5px] font-medium text-[#3c4257] block">Current Active Logo</label>
               {activeHeaderLogoUrl ? (
-                <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-4">
-                  <img src={activeHeaderLogoUrl} alt="Company Header Logo" className="w-16 h-16 object-contain rounded-lg bg-white border p-1 shrink-0" />
+                <div className="p-3 rounded-md border border-[#e3e8ee] bg-[#f7f9fc] flex items-center gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={activeHeaderLogoUrl} alt="Company Header Logo" className="w-14 h-14 object-contain rounded bg-white border border-[#e3e8ee] p-1 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full mb-1">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded mb-1">
                       <Check className="w-3 h-3 text-emerald-600" /> Active for Meta Templates
                     </span>
-                    <p className="text-[11px] font-mono text-slate-500 truncate">{activeHeaderLogoUrl}</p>
+                    <p className="text-[11.5px] font-mono text-[#697386] truncate">{activeHeaderLogoUrl}</p>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500 font-medium">
+                <div className="p-4 rounded-md border border-dashed border-[#cbd5e1] text-center text-[12.5px] text-[#697386]">
                   No custom logo uploaded yet. Default app icon is active.
                 </div>
               )}
             </div>
 
-            {/* Upload File Input */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700 block">Upload New Company Logo</label>
+              <label className="text-[12.5px] font-medium text-[#3c4257] block">Upload New Company Logo</label>
               <div className="flex items-center gap-2">
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleLogoUpload}
                   disabled={uploadingLogo}
-                  className="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                  className="block w-full text-[12.5px] text-[#4f566b] file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#d8dee4] file:text-[12px] file:font-medium file:bg-white file:text-[#3c4257] hover:file:bg-[#f7f9fc] cursor-pointer"
                 />
               </div>
               {uploadingLogo && (
-                <div className="text-xs font-bold text-blue-600 flex items-center gap-1.5 animate-pulse">
-                  <Upload className="w-3.5 h-3.5 animate-bounce text-blue-600" /> Uploading image &amp; generating public HTTPS link...
+                <div className="text-[12px] font-medium text-[#635bff] flex items-center gap-1.5">
+                  <Upload className="w-3.5 h-3.5" /> Uploading image &amp; generating public HTTPS link...
                 </div>
               )}
             </div>
 
-            {/* Generated Link Box */}
             {activeHeaderLogoUrl && (
-              <div className="p-3.5 rounded-xl bg-purple-50/80 border border-purple-200/80 space-y-2">
-                <div className="flex items-center justify-between text-xs font-extrabold text-purple-900">
-                  <span>🔗 Generated Public HTTPS Link</span>
+              <div className="p-3.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] space-y-2">
+                <div className="flex items-center justify-between text-[12.5px] font-medium text-[#1a1f36]">
+                  <span>Generated Public HTTPS Link</span>
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(activeHeaderLogoUrl);
                       setCopiedLogoLink(true);
                       setTimeout(() => setCopiedLogoLink(false), 2000);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] inline-flex items-center gap-1 transition-all"
+                    className="px-2.5 py-1 rounded bg-white border border-[#d8dee4] hover:bg-[#edf1f7] text-[#3c4257] font-medium text-[11.5px] inline-flex items-center gap-1 transition-colors"
                   >
-                    {copiedLogoLink ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedLogoLink ? 'Copied Link!' : 'Copy Link'}</span>
+                    {copiedLogoLink ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedLogoLink ? 'Copied' : 'Copy Link'}</span>
                   </button>
                 </div>
-                <div className="p-2 rounded-lg bg-white border border-purple-200 font-mono text-[10px] text-purple-800 break-all select-all">
+                <div className="p-2 rounded bg-white border border-[#e3e8ee] font-mono text-[11px] text-[#3c4257] break-all select-all">
                   {activeHeaderLogoUrl}
                 </div>
-                <p className="text-[10px] font-semibold text-purple-700">
+                <p className="text-[11px] text-[#697386]">
                   This public HTTPS image link is automatically attached to Meta WhatsApp Cloud API Header for all task &amp; supervisor notifications.
                 </p>
               </div>
             )}
 
-            <div className="pt-2 flex justify-end">
+            <div className="pt-2 border-t border-[#e3e8ee] flex justify-end">
               <button
                 onClick={() => setShowLogoModal(false)}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-colors"
+                className="px-4 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[#3c4257] font-medium text-[13px] hover:bg-[#f7f9fc] transition-colors"
               >
                 Close
               </button>

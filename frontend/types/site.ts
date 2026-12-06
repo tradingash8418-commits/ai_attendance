@@ -17,7 +17,12 @@ export interface Site {
   clientName?: string;               // e.g. "Nexus Global Tech", "Singhania Legal LLP"
   projectSize?: string;              // e.g. "8,500 sq ft turnkey"
   tradeCategory?: string;            // e.g. "Carpentry & Woodwork", "Electrical & Plumbing"
-  contractBookingAmount?: number;     // Total Contract Booking amount in ₹
+  contractBookingAmount?: number;     // Total Contract Booking base amount (Excl. GST) in ₹
+  gstRate?: number;                   // Tax / GST rate in % (default 18%)
+  gstAmount?: number;                 // Calculated GST tax amount in ₹ (on base contract)
+  profitMarginType?: 'percent' | 'amount'; // Profit margin input mode (% of base or fixed ₹)
+  profitMarginValue?: number;         // Entered profit margin value (% or ₹)
+  profitMarginAmount?: number;        // Target profit margin in ₹ calculated on Base (Excl. GST)
   targetBudget?: number;              // Target internal cost budget in ₹
   clientCashReceived?: number;        // Milestone cash collected from client in ₹
 

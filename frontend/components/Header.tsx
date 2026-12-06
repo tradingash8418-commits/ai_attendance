@@ -25,16 +25,14 @@ import { AuthService } from '@/services/auth.service';
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user, userProfile } = useAuth();
-  const [showProfileDropdown, setShowProfileDropdown] = useState<boolean>(false);
+  const { userProfile } = useAuth();
 
   // Completely isolate worker check-in and login screens from any navigation/header
   if (pathname?.startsWith('/checkin') || pathname === '/login') {
     return null;
   }
 
-  const navLinks = [
+  const primaryLinks = [
     { href: '/dashboard', label: 'Contractor Home', icon: LayoutDashboard },
     { href: '/attendance', label: 'Attendance', icon: CalendarCheck },
     { href: '/payments', label: 'Khata / Payments', icon: IndianRupee },
@@ -43,9 +41,103 @@ export const Header: React.FC = () => {
     { href: '/sites', label: 'Sites', icon: Building2 },
     { href: '/workers', label: 'Workers', icon: Users },
     { href: '/vendors', label: 'Vendors', icon: Store },
+  ];
+
+  const secondaryLinks = [
     { href: '/supervisors', label: 'Supervisors', icon: UserCheck },
     { href: '/test-whatsapp', label: 'AI Diagnostics', icon: Activity },
+    { href: '/profile', label: 'Profile', icon: User },
   ];
+
+  const isLinkActive = (href: string) =>
+    pathname === href || (href !== '/dashboard' && pathname?.startsWith(href));
+
+  return (
+    <aside className="hidden md:flex md:flex-col md:w-60 shrink-0 bg-[#f7f9fc] border-r border-[#e3e8ee] sticky top-0 self-start h-screen z-30 select-none">
+      {/* Brand / Workspace Switcher Header */}
+      <div className="h-14 px-4 flex items-center justify-between">
+        <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0 group">
+          <div className="w-7 h-7 rounded-md bg-[#1a1f36] flex items-center justify-center text-white shrink-0">
+            <HardHat className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <span className="font-semibold text-[14px] tracking-tight text-[#1a1f36] block truncate">
+              {userProfile?.organizationName || 'Averox AI'}
+            </span>
+          </div>
+        </Link>
+      </div>
+
+      {/* Primary Navigation */}
+      <nav className="flex-1 px-3 py-3 space-y-6 overflow-y-auto">
+        <div className="space-y-0.5">
+          {primaryLinks.map((link) => {
+            const Icon = link.icon;
+            const active = isLinkActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[13.5px] font-medium transition-colors ${active
+                    ? 'text-[#635bff] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] border border-[#e3e8ee]'
+                    : 'text-[#3c4257] hover:bg-[#edf1f7] hover:text-[#1a1f36]'
+                  }`}
+              >
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${active ? 'text-[#635bff]' : 'text-[#697386]'
+                    }`}
+                />
+                <span className="truncate">{link.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Secondary System Navigation Group */}
+        <div className="pt-4 border-t border-[#e3e8ee] space-y-0.5">
+          {secondaryLinks.map((link) => {
+            const Icon = link.icon;
+            const active = isLinkActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[13.5px] font-medium transition-colors ${active
+                    ? 'text-[#635bff] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] border border-[#e3e8ee]'
+                    : 'text-[#3c4257] hover:bg-[#edf1f7] hover:text-[#1a1f36]'
+                  }`}
+              >
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${active ? 'text-[#635bff]' : 'text-[#697386]'
+                    }`}
+                />
+                <span className="truncate">{link.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Subtle Bottom Workspace Status */}
+      <div className="px-4 py-3 border-t border-[#e3e8ee]">
+        <div className="flex items-center gap-2 text-[12px] text-[#697386]">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+          <span className="truncate font-medium">Averox Workforce OS</span>
+        </div>
+      </div>
+    </aside>
+  );
+};
+
+export const TopBar: React.FC = () => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, userProfile } = useAuth();
+  const [showProfileDropdown, setShowProfileDropdown] = useState<boolean>(false);
+
+  if (pathname?.startsWith('/checkin') || pathname === '/login') {
+    return null;
+  }
 
   const handleLogout = async () => {
     try {
@@ -64,117 +156,94 @@ export const Header: React.FC = () => {
       : 'CA';
 
   return (
-    <header className="bg-[#0b0f19] text-white border-b border-slate-800/80 sticky top-0 z-50 shadow-md w-full max-w-full">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Left: Brand Logo & Title */}
-          <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/30 group-hover:scale-105 transition-transform">
-                <HardHat className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="font-extrabold text-base tracking-tight text-white block leading-none">
-                  Averox <span className="text-blue-400">AI</span>
-                </span>
-                <span className="text-[10px] font-semibold text-slate-400 tracking-wider uppercase block mt-0.5">
-                  Workforce OS
-                </span>
-              </div>
-            </Link>
+            <header className="h-14 bg-white border-b border-[#e3e8ee] sticky top-0 z-40 px-4 sm:px-8 flex items-center justify-between shrink-0">
+              {/* Left: Mobile Brand + Desktop Workspace Context */}
+              <div className="flex items-center gap-3 min-w-0">
+                <Link href="/dashboard" className="flex md:hidden items-center gap-2 min-w-0">
+                  <div className="w-7 h-7 rounded-md bg-[#1a1f36] flex items-center justify-center text-white shrink-0">
+                    <HardHat className="w-4 h-4" />
+                  </div>
+                  <span className="font-semibold text-[14px] text-[#1a1f36] truncate">
+                    {userProfile?.organizationName || 'Averox AI'}
+                  </span>
+                </Link>
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center gap-1">
-              {navLinks.map((link) => {
-                const Icon = link.icon;
-                const isActive = pathname === link.href;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${isActive
-                      ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30 shadow-inner'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                      }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{link.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Right: Mode Pill & User Profile */}
-          <div className="flex items-center gap-3">
-            {/* Live System Status & Organization Badge */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-              <span className="text-[11px] tracking-wider uppercase text-emerald-400">
-                {userProfile?.organizationName || 'LIVE MODE'}
-              </span>
-            </div>
-
-            {/* Notifications Bell */}
-            <button className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors relative">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-500"></span>
-            </button>
-
-            {/* User Profile Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setShowProfileDropdown((prev) => !prev)}
-                className="flex items-center gap-2 p-1 pl-2 rounded-xl hover:bg-slate-800/80 transition-colors border border-transparent hover:border-slate-700"
-              >
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-xs text-white shadow-md">
-                  {userInitials}
-                </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
-              </button>
-
-              {showProfileDropdown && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40 bg-transparent"
-                    onClick={() => setShowProfileDropdown(false)}
-                  />
-                  <div className="absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-800 rounded-2xl p-2 shadow-2xl space-y-1 text-xs z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="px-3 py-2 border-b border-slate-800/80">
-                      <p className="font-extrabold text-white truncate">
-                        {userProfile?.displayName || user?.displayName || 'Contractor Admin'}
-                      </p>
-                      <p className="text-[11px] text-slate-400 truncate">{user?.email || 'admin@contractor.ai'}</p>
-                      <div className="mt-1.5 px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 inline-block text-[10px] font-bold text-blue-400 truncate max-w-full">
-                        🏢 {userProfile?.organizationName || 'Organization'}
-                      </div>
-                    </div>
-
-                    <div className="p-1 space-y-1">
-                      <Link
-                        href="/profile"
-                        onClick={() => setShowProfileDropdown(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
-                      >
-                        <User className="w-4 h-4 text-blue-400" />
-                        <span>My Registered Profile</span>
-                      </Link>
-
-                      <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 font-semibold transition-colors"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>Sign Out</span>
-                      </button>
+                    <div className="hidden md:flex items-center gap-2 text-[12.5px] text-[#697386]">
+                      <span className="font-medium text-[#3c4257]">
+                        {userProfile?.organizationName || 'Averox AI'}
+                      </span>
+                      <span className="text-[#cbd5e1]">/</span>
+                      <span className="inline-flex items-center gap-1.5 text-[#697386]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span>Live</span>
+                      </span>
                     </div>
                   </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
+
+                  {/* Right: Utility Icons & Account Menu */}
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href="/broadcast"
+                      className="p-1.5 rounded-md text-[#697386] hover:text-[#1a1f36] hover:bg-[#f7f9fc] transition-colors relative"
+                      title="Broadcast & Notifications"
+                    >
+                      <Bell className="w-4 h-4" />
+                    </Link>
+
+                    <div className="relative">
+                      <button
+                        onClick={() => setShowProfileDropdown((prev) => !prev)}
+                        className="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-md hover:bg-[#f7f9fc] transition-colors border border-transparent hover:border-[#e3e8ee]"
+                      >
+                        <div className="w-7 h-7 rounded-full bg-[#635bff] flex items-center justify-center font-medium text-[11px] text-white">
+                          {userInitials}
+                        </div>
+                        <span className="hidden sm:inline text-[13px] font-medium text-[#3c4257] max-w-[140px] truncate">
+                          {userProfile?.displayName || user?.displayName || 'Account'}
+                        </span>
+                        <ChevronDown className="w-3.5 h-3.5 text-[#8792a2] hidden sm:block" />
+                      </button>
+
+                            {showProfileDropdown && (
+                              <>
+                                <div
+                                  className="fixed inset-0 z-40 bg-transparent"
+                                  onClick={() => setShowProfileDropdown(false)}
+                                />
+                                <div className="absolute right-0 mt-1.5 w-60 bg-white border border-[#e3e8ee] rounded-lg p-1.5 shadow-[0_10px_25px_rgba(60,66,87,0.12),0_4px_10px_rgba(0,0,0,0.05)] space-y-1 text-[13px] z-50">
+                                  <div className="px-2.5 py-2 border-b border-[#e3e8ee]">
+                                    <p className="font-semibold text-[#1a1f36] truncate">
+                                      {userProfile?.displayName || user?.displayName || 'Contractor Admin'}
+                                    </p>
+                                    <p className="text-[12px] text-[#697386] truncate">{user?.email || 'admin@contractor.ai'}</p>
+                                    <p className="mt-1 text-[11px] font-medium text-[#4f566b] truncate">
+                                      {userProfile?.organizationName || 'Organization'}
+                                    </p>
+                                  </div>
+
+                <div className="pt-0.5 space-y-0.5">
+                                      <Link
+                                        href="/profile"
+                                        onClick={() => setShowProfileDropdown(false)}
+                                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[#3c4257] hover:bg-[#f7f9fc] hover:text-[#1a1f36] font-medium transition-colors"
+                  >
+                                        <User className="w-4 h-4 text-[#697386]" />
+                                        <span>My Registered Profile</span>
+                                      </Link>
+
+                          <button
+                            onClick={handleLogout}
+                            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-rose-600 hover:bg-rose-50 font-medium transition-colors"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            <span>Sign Out</span>
+                          </button>
+                      </div>
+                    </div>
+                  </>
+          )}
+                </div>
+              </div>
+            </header>
+            );
 };

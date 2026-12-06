@@ -8,9 +8,6 @@ import {
   CalendarCheck,
   RefreshCw,
   Activity,
-  Sparkles,
-  TrendingUp,
-  ShieldCheck,
   Briefcase,
   UserCheck,
   IndianRupee,
@@ -65,241 +62,197 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* 1. Recommended For You Pill Bar (Razorpay Signature Style) */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-800 tracking-tight">Recommended for you</h2>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">{today}</span>
-            <button
-              onClick={loadDashboardData}
-              disabled={loading}
-              className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-sm transition-all"
-              title="Refresh Data"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
-          {recommendedPills.map((pill) => {
-            const Icon = pill.icon;
-            return (
-              <Link
-                key={pill.label}
-                href={pill.href}
-                className="razorpay-card p-3.5 flex flex-col items-center justify-center text-center group cursor-pointer hover:-translate-y-0.5"
-              >
-                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center mb-2 shadow-sm ${pill.color}`}>
-                  <Icon className="w-5 h-5" />
+          <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+            {/* 1. Page Header & Primary Snapshot */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-4 border-b border-[#e3e8ee] pb-4">
+                <h1 className="text-2xl font-semibold tracking-tight text-[#1a1f36]">
+                  Today
+                </h1>
+                <div className="flex items-center gap-2">
+                  <span className="text-[12.5px] font-medium text-[#697386] tabular-nums">{today}</span>
+                  <button
+                    onClick={loadDashboardData}
+                    disabled={loading}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[12.5px] font-medium text-[#3c4257] hover:bg-[#f7f9fc] shadow-[0_1px_1px_rgba(0,0,0,0.03)] transition-colors"
+                    title="Refresh Data"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-[#697386] ${loading ? 'animate-spin' : ''}`} />
+                    <span>Refresh</span>
+                  </button>
                 </div>
-                <span className="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
-                  {pill.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. Connected Flow Chart Card (Razorpay "Your business with Razorpay" Style) */}
-      <div className="razorpay-card p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-extrabold text-slate-900">Your workforce with Contractor AI</h2>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">Real-time attendance & time-slab Hajri balance pipeline</p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700">
-              Today: {today}
-            </span>
-          </div>
-        </div>
-
-        {/* Connected Flow Diagram */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center pt-2">
-          {/* Box 1: Attendance Today */}
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              <span>WORKERS PRESENT</span>
-              <Users className="w-4 h-4 text-blue-600" />
-            </div>
-            <div className="text-3xl font-extrabold text-slate-900">
-              {summary?.presentCount ?? 0} <span className="text-sm font-semibold text-slate-500">/ {summary?.expectedCount ?? 0}</span>
-            </div>
-            <div className="text-xs text-slate-600 font-medium flex items-center gap-2 pt-1 border-t border-slate-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Online Attendance: {summary?.percentage ?? 0}% Rate</span>
-            </div>
-          </div>
-
-          {/* SVG Connector Flow Arrow */}
-          <div className="relative p-5 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-2 text-center">
-            <div className="text-[11px] font-bold text-blue-700 uppercase tracking-wider">
-              ACTIVE HAJRI BALANCE
-            </div>
-            <div className="text-3xl font-extrabold text-blue-900">
-              {summary?.totalHajriToday ? `${summary.totalHajriToday} Hajri` : '0.0 Hajri'}
-            </div>
-            <p className="text-xs text-blue-700 font-medium">
-              {summary?.totalHajriToday ? "Calculated from Today's Checkouts" : 'Shift Inactive (Asia/Kolkata IST)'}
-            </p>
-          </div>
-
-          {/* Box 3: WhatsApp Automation */}
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              <span>WHATSAPP REPORTS</span>
-              <Activity className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div className="text-3xl font-extrabold text-slate-900">
-              {recentSessions.length > 0 ? `${recentSessions.length}` : '0'}{' '}
-              <span className="text-sm font-semibold text-emerald-600">Dispatched</span>
-            </div>
-            <div className="text-xs text-slate-600 font-medium flex items-center gap-2 pt-1 border-t border-slate-200">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Zero-cost YuNet + SFace AI engine</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Payment Insights / Metric Cards (Razorpay Signature 3-Col Layout) */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-slate-900">Workforce Insights</h2>
-
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Metric 1 */}
-          <div className="razorpay-card p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Workers Present Today
-              </span>
-              <div className="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200 flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" />
-                <span>{summary?.percentage ?? 0}% Attendance Rate</span>
               </div>
-            </div>
 
-            <div className="text-4xl font-extrabold text-slate-900 tracking-tight">
-              {summary?.presentCount ?? 0}
-            </div>
+                    {/* Primary Metrics Strip (Stripe Divided Grid) */}
+                    <div className="border border-[#e3e8ee] rounded-lg bg-white grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#e3e8ee]">
+                      {/* Panel 1: Workers Present */}
+                      <div className="p-5 space-y-1.5">
+                        <div className="flex items-center justify-between text-[13px] font-medium text-[#4f566b]">
+                          <span>Workers present</span>
+                          <span className="text-[12px] text-[#697386] tabular-nums">{summary?.percentage ?? 0}% turnout</span>
+                        </div>
+                          <div className="text-2xl font-semibold text-[#1a1f36] tabular-nums">
+                            {summary?.presentCount ?? 0}{' '}
+                            <span className="text-[14px] font-normal text-[#697386]">/ {summary?.expectedCount ?? 0}</span>
+                          </div>
+                          <p className="text-[12px] text-[#697386]">Active across assigned sites</p>
+                        </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span className="razorpay-badge-ai">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                <span>INSIGHT BY SFACE AI</span>
-              </span>
-              <span className="text-xs text-slate-500 font-medium">Verified by YuNet</span>
-            </div>
-          </div>
+                            {/* Panel 2: Active Hajri Balance */}
+                            <div className="p-5 space-y-1.5">
+                              <div className="flex items-center justify-between text-[13px] font-medium text-[#4f566b]">
+                                <span>Active Hajri balance</span>
+                                <Link href="/attendance" className="text-[12px] font-medium text-[#635bff] hover:text-[#5469d4]">
+                                  View
+                                </Link>
+                              </div>
+                                <div className="text-2xl font-semibold text-[#1a1f36] tabular-nums">
+                                  {summary?.totalHajriToday ? `${summary.totalHajriToday} Hajri` : '0.0 Hajri'}
+                                </div>
+                                  <p className="text-[12px] text-[#697386]">
+                                    {summary?.totalHajriToday ? "Calculated from today's checkouts" : 'Shift inactive (Asia/Kolkata IST)'}
+                                  </p>
+                              </div>
 
-          {/* Metric 2 */}
-          <div className="razorpay-card p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                AI Recognition Accuracy
-              </span>
-              <div className="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200 flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" />
-                <span>{summary?.aiRecognitionAccuracy ?? 100}% Verified</span>
-              </div>
-            </div>
+                                  {/* Panel 3: WhatsApp Reports */}
+                                  <div className="p-5 space-y-1.5">
+                                    <div className="flex items-center justify-between text-[13px] font-medium text-[#4f566b]">
+                                      <span>WhatsApp reports</span>
+                                      <Link href="/test-whatsapp" className="text-[12px] font-medium text-[#635bff] hover:text-[#5469d4]">
+                                        View
+                                      </Link>
+                                    </div>
+                                      <div className="text-2xl font-semibold text-[#1a1f36] tabular-nums">
+                                        {recentSessions.length} <span className="text-[14px] font-normal text-[#697386]">dispatched</span>
+                                      </div>
+                                      <p className="text-[12px] text-[#697386]">YuNet + SFace AI verification</p>
+                                    </div>
+                                  </div>
+                                </div>
 
-            <div className="text-4xl font-extrabold text-slate-900 tracking-tight">
-              {summary?.aiRecognitionAccuracy ?? 100}%
-            </div>
+                                {/* 2. Workforce Insights Overview */}
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-3">
+                                      <h2 className="text-lg font-semibold text-[#1a1f36]">Workforce overview</h2>
+                                      <Link href="/payments" className="text-[13px] font-medium text-[#635bff] hover:text-[#5469d4]">
+                                        Open Khata Ledger
+                                      </Link>
+                                    </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span className="razorpay-badge-ai">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                <span>INSIGHT BY YUNET AI</span>
-              </span>
-              <span className="text-xs text-slate-500 font-medium">128-d Cosine Vector</span>
-            </div>
-          </div>
+                                      <div className="border border-[#e3e8ee] rounded-lg bg-white grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#e3e8ee]">
+                                        {/* Metric 1 */}
+                                              <div className="p-5 space-y-2">
+                                                <div className="flex items-center gap-2">
+                                                  <span className="text-[13px] font-medium text-[#4f566b]">Workers present today</span>
+                                                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium tabular-nums">
+                                                    {summary?.percentage ?? 0}%
+                                                  </span>
+                                                </div>
+                                                  <div className="text-2xl font-semibold text-[#1a1f36] tracking-tight tabular-nums">
+                                                    {summary?.presentCount ?? 0}
+                                                  </div>
+                                                  <div className="text-[12px] text-[#697386]">Verified by YuNet &amp; SFace AI</div>
+                                                </div>
 
-          {/* Metric 3 */}
-          <div className="razorpay-card p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Active Sites & Projects
-              </span>
-              <div className="px-2 py-1 rounded-md bg-blue-50 text-blue-700 font-bold text-[11px] border border-blue-200 flex items-center gap-1">
-                <Building2 className="w-3 h-3" />
-                <span>{summary?.siteSummaries.length ?? 0} Sites Active</span>
-              </div>
-            </div>
+                                                {/* Metric 2 */}
+                                                      <div className="p-5 space-y-2">
+                                                        <div className="flex items-center gap-2">
+                                                          <span className="text-[13px] font-medium text-[#4f566b]">AI recognition accuracy</span>
+                                                          <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium tabular-nums">
+                                                            {summary?.aiRecognitionAccuracy ?? 100}% verified
+                                                          </span>
+                                                        </div>
+                                                          <div className="text-2xl font-semibold text-[#1a1f36] tracking-tight tabular-nums">
+                                                            {summary?.aiRecognitionAccuracy ?? 100}%
+                                                          </div>
+                                                          <div className="text-[12px] text-[#697386]">128-d Cosine Vector matching</div>
+                                                        </div>
 
-            <div className="text-4xl font-extrabold text-slate-900 tracking-tight">
-              {summary?.siteSummaries.length ?? 0}
-            </div>
+                                                        {/* Metric 3 */}
+                                                              <div className="p-5 space-y-2">
+                                                                <div className="flex items-center gap-2">
+                                                                  <span className="text-[13px] font-medium text-[#4f566b]">Active sites &amp; projects</span>
+                                                                  <span className="px-1.5 py-0.5 rounded bg-[#f7f9fc] text-[#4f566b] border border-[#e3e8ee] text-[11px] font-medium tabular-nums">
+                                                                    Multi-tenant
+                                                                  </span>
+                                                                </div>
+                                                                  <div className="text-2xl font-semibold text-[#1a1f36] tracking-tight tabular-nums">
+                                                                    {summary?.siteSummaries.length ?? 0}
+                                                                  </div>
+                                                                  <div className="text-[12px] text-[#697386]">Synced with Firestore</div>
+                                                                </div>
+                                                              </div>
+                                                          </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span className="razorpay-badge-ai">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                <span>INSIGHT BY FIRESTORE</span>
-              </span>
-              <span className="text-xs text-slate-500 font-medium">Multi-tenant Sync</span>
-            </div>
-          </div>
-        </div>
-      </div>
+                                                            {/* 3. Quick Modules & Active Sites */}
+                                                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-1">
+                                                              {/* Left 2-Cols: Quick Modules */}
+                                                              <div className="lg:col-span-2 space-y-3">
+                                                                <div className="flex items-center justify-between">
+                                                                  <h2 className="text-[15px] font-semibold text-[#1a1f36]">Workforce modules</h2>
+                                                                </div>
 
-      {/* 4. Live WhatsApp Submissions Table & Active Sites */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
-        {/* Left 2-Cols: Recent WhatsApp Submissions */}
+                                                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                                  {recommendedPills.map((pill) => {
+                                                                    const Icon = pill.icon;
+                                                                    return (
+                                                                      <Link
+                                                                        key={pill.label}
+                                                                        href={pill.href}
+                                                                        className="p-3.5 rounded-lg border border-[#e3e8ee] bg-white hover:bg-[#fafbfc] hover:border-[#cbd5e1] flex items-center gap-3 transition-colors group"
+                                                                      >
+                                                                        <Icon className="w-4 h-4 text-[#697386] group-hover:text-[#635bff] shrink-0 transition-colors" />
+                                                                        <span className="text-[13px] font-medium text-[#3c4257] group-hover:text-[#1a1f36] truncate">
+                                                                          {pill.label}
+                                                                        </span>
+                                                                      </Link>
+                                                                    );
+                                                                  })}
+                                                                </div>
+                                                              </div>
 
+                                                              {/* Right 1-Col: Active Sites Breakdown */}
+                                                              <div className="space-y-3">
+                                                                <div className="flex items-center justify-between">
+                                                                    <h2 className="text-[15px] font-semibold text-[#1a1f36]">
+                                                                      Active sites ({summary?.siteSummaries.length ?? 0})
+                                                                    </h2>
+                                                                      <Link href="/sites" className="text-[13px] font-medium text-[#635bff] hover:text-[#5469d4]">
+                                                                        Manage
+                                                                      </Link>
+                                                                    </div>
 
-        {/* Right 1-Col: Active Sites Breakdown */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-amber-600" />
-              <span>Active Sites ({summary?.siteSummaries.length ?? 0})</span>
-            </h2>
-            <Link href="/sites" className="text-xs font-bold text-blue-600 hover:text-blue-700">
-              Manage
-            </Link>
-          </div>
-
-          {loading ? (
-            <div className="py-8 text-center text-xs text-slate-500">Loading sites...</div>
-          ) : summary?.siteSummaries.length === 0 ? (
-            <div className="razorpay-card p-6 text-center text-xs text-slate-500">
-              No active sites found. Click &quot;Seed Test Data&quot; to initialize.
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {summary?.siteSummaries.map((site) => (
-                <Link
-                  key={site.siteId}
-                  href={`/sites/${site.siteId}/attendance`}
-                  className="razorpay-card p-4 flex items-center justify-between gap-3 hover:-translate-y-0.5"
-                >
-                  <div>
-                    <h3 className="text-xs font-bold text-slate-900">{site.siteName}</h3>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      {site.presentCount} / {site.expectedCount} workers present • {site.totalHajri} Hajri
-                    </p>
-                  </div>
-                  <div className="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-xs font-bold text-blue-700">
-                    {site.expectedCount > 0
-                      ? `${Math.round((site.presentCount / site.expectedCount) * 100)}%`
-                      : '0%'}
-                  </div>
-                </Link>
-              ))}
-            </div>
+                                                                    {loading ? (
+            <div className="py-8 text-center text-[13px] text-[#697386]">Loading sites...</div>
+                                                                    ) : summary?.siteSummaries.length === 0 ? (
+                                                                        <div className="border border-[#e3e8ee] rounded-lg p-6 text-center text-[13px] text-[#697386]">
+                                                                          No active sites found. Click &quot;Seed Test Data&quot; to initialize.
+                                                                        </div>
+                                                                        ) : (
+                                                                          <div className="border border-[#e3e8ee] rounded-lg divide-y divide-[#e3e8ee] bg-white">
+                                                                            {summary?.siteSummaries.map((site) => (
+                                                                              <Link
+                                                                                key={site.siteId}
+                                                                                href={`/sites/${site.siteId}/attendance`}
+                                                                                className="p-3.5 flex items-center justify-between gap-3 hover:bg-[#fafbfc] transition-colors"
+                                                                              >
+                                                                                    <div className="min-w-0">
+                                                                                      <h3 className="text-[13px] font-medium text-[#1a1f36] truncate">{site.siteName}</h3>
+                                                                                      <p className="text-[12px] text-[#697386] mt-0.5 tabular-nums">
+                                                                                        {site.presentCount} / {site.expectedCount} present · {site.totalHajri} Hajri
+                                                                                      </p>
+                                                                                    </div>
+                                                                                      <span className="px-2 py-0.5 rounded bg-[#f7f9fc] border border-[#e3e8ee] text-[12px] font-medium text-[#3c4257] tabular-nums shrink-0">
+                                                                                        {site.expectedCount > 0
+                                                                                          ? `${Math.round((site.presentCount / site.expectedCount) * 100)}%`
+                                                                                          : '0%'}
+                                                                                  </span>
+                                                                              </Link>
+                                                                            ))}
+                                                                          </div>
           )}
-        </div>
-      </div>
+                                                                        </div>
+                                                                      </div>
     </div>
-  );
+                                                                );
 }

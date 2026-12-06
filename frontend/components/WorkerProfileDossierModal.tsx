@@ -612,74 +612,71 @@ export default function WorkerProfileDossierModal({
   };
 
   return (
-    <div className={isFullPage ? 'w-full' : 'fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto'}>
-      <div className={isFullPage ? 'w-full space-y-6' : 'max-w-5xl w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[95vh] flex flex-col'}>
+    <div className={isFullPage ? 'w-full' : 'fixed inset-0 z-50 bg-[#0a2540]/35 backdrop-blur-[1px] flex items-center justify-center p-2 sm:p-4 overflow-y-auto'}>
+      <div className={isFullPage ? 'w-full space-y-5' : 'max-w-5xl w-full bg-white rounded-lg shadow-lg border border-[#e3e8ee] overflow-hidden my-auto max-h-[95vh] flex flex-col'}>
 
-        {/* =====================================================================
-            1. HEADER BANNER & WORKER IDENTITY
-            ===================================================================== */}
-        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white p-5 sm:p-7 relative shrink-0">
+        {/* 1. HEADER & WORKER IDENTITY */}
+        <div className={`bg-[#f7f9fc] text-[#1a1f36] p-5 sm:p-6 relative shrink-0 border-b border-[#e3e8ee] ${isFullPage ? 'rounded-t-lg border border-b border-[#e3e8ee]' : ''}`}>
           {!isFullPage && onClose && (
             <button
               onClick={onClose}
-              className="absolute top-5 right-5 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="absolute top-4 right-4 p-1.5 rounded-md text-[#697386] hover:text-[#1a1f36] hover:bg-[#e3e8ee]/60 transition-colors"
               title="Close Profile"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           )}
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-            <div className="flex items-center gap-4 sm:gap-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
               {/* Photo / Avatar */}
               <div className="relative">
                 {worker.photoUrl ? (
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-blue-400/50 shadow-xl bg-slate-800 shrink-0">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border border-[#e3e8ee] bg-white shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={worker.photoUrl} alt={worker.name} className="w-full h-full object-cover" />
                   </div>
                 ) : (
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center text-white font-black text-2xl shadow-xl shrink-0 border-2 border-white/20">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-[#635bff] flex items-center justify-center text-white font-semibold text-xl shrink-0">
                     {worker.name.charAt(0)}
                   </div>
                 )}
-                <div className={`absolute -bottom-1 -right-1 p-1 rounded-full border-2 border-slate-900 ${worker.active ? 'bg-emerald-500' : 'bg-slate-500'}`} title={worker.active ? 'Active Worker' : 'Inactive'} />
+                <div className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-[#f7f9fc] ${worker.active ? 'bg-[#00875a]' : 'bg-[#8792a2]'}`} title={worker.active ? 'Active Worker' : 'Inactive'} />
               </div>
 
               {/* Identity Details */}
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                  <h1 className="text-[18px] sm:text-[20px] font-semibold text-[#1a1f36] tracking-tight">
                     {getWorkerDisplayName(worker)}
                   </h1>
-                  <span className="px-2.5 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 font-mono text-xs font-bold border border-blue-400/30">
+                  <span className="px-2 py-0.5 rounded bg-[#f5f3ff] text-[#635bff] font-mono text-[11.5px] font-medium border border-[#e0dcff]">
                     {worker.workerCode || `#WRK-${worker.id.slice(0, 4)}`}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/30">
+                  <span className="px-2 py-0.5 rounded bg-[#eefcf6] text-[#00875a] text-[11.5px] font-medium border border-[#bcead5] tabular-nums">
                     ₹{dailyRate}/day
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-300 font-medium flex flex-wrap items-center gap-3">
+                <p className="text-[12.5px] text-[#4f566b] flex flex-wrap items-center gap-3">
                   <span>{worker.role || 'General Construction Worker'}</span>
                   {worker.phone && (
-                    <span className="inline-flex items-center gap-1 text-emerald-300 font-mono">
+                    <span className="inline-flex items-center gap-1 text-[#00875a] font-mono text-[12px]">
                       <Phone className="w-3 h-3" />
                       <span>{worker.phone}</span>
                     </span>
                   )}
                 </p>
 
-                {/* Live Present Day Attendance Status */}
-                <div className="pt-1.5 flex items-center gap-2">
+                <div className="pt-1 flex items-center gap-2">
                   {todayRecord ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold animate-pulse">
-                      <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#eefcf6] text-[#00875a] border border-[#bcead5] text-[11.5px] font-medium">
+                      <CheckCircle className="w-3.5 h-3.5" />
                       <span>Present Today at {siteMap.get(todayRecord.siteId) || 'Site'} ({typeof todayRecord.hajri === 'number' ? todayRecord.hajri : 0} Hajri)</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-700/60 text-slate-300 border border-slate-600/40 text-[11px] font-bold">
-                      <XCircle className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-white text-[#697386] border border-[#e3e8ee] text-[11.5px] font-medium">
+                      <XCircle className="w-3.5 h-3.5 text-[#8792a2]" />
                       <span>Not Checked-in Today ({today})</span>
                     </span>
                   )}
@@ -687,142 +684,105 @@ export default function WorkerProfileDossierModal({
               </div>
             </div>
 
-            {/* Quick Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-end">
+            <div className={`flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-end ${!isFullPage && onClose ? 'pr-8 sm:pr-8' : ''}`}>
               <button
                 onClick={() => setShowAddPaymentModal(true)}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-lg transition-all active:scale-95"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white text-[12.5px] font-medium transition-colors"
               >
-                <Plus className="w-4 h-4" />
-                <span>+ Give Advance / Payment</span>
+                <Plus className="w-3.5 h-3.5" />
+                <span>Give Advance / Payment</span>
               </button>
 
               <button
                 onClick={handleDownloadCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-extrabold border border-emerald-400/40 transition-all shadow-sm active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-[#f7f9fc] text-[#00875a] text-[12.5px] font-medium border border-[#bcead5] transition-colors"
                 title="Download Complete Hisab / Khata Ledger in Excel CSV format"
               >
-                <Download className="w-3.5 h-3.5 text-emerald-300" />
-                <span>Download Excel (CSV)</span>
+                <Download className="w-3.5 h-3.5" />
+                <span>Download CSV</span>
               </button>
 
               <button
                 onClick={handlePrintStatement}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-[#f7f9fc] text-[#3c4257] text-[12.5px] font-medium border border-[#d8dee4] transition-colors"
                 title="Print Worker Khata Statement"
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="w-3.5 h-3.5 text-[#697386]" />
                 <span className="hidden sm:inline">Print Slip</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* =====================================================================
-            2. PERIOD FILTER & FINANCIAL KPI METRICS
-            ===================================================================== */}
-        <div className="p-4 sm:p-6 bg-slate-50 border-b border-slate-200 shrink-0 space-y-4">
+        {/* 2. PERIOD FILTER & FINANCIAL KPI METRICS */}
+        <div className={`p-4 sm:p-5 bg-white border-b border-[#e3e8ee] shrink-0 space-y-4 ${isFullPage ? 'rounded-lg border border-[#e3e8ee]' : ''}`}>
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-blue-600" />
-              <span>Khata & Hajri Period:</span>
+            <span className="text-[12.5px] font-medium text-[#4f566b] flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-[#635bff]" />
+              <span>Khata &amp; Hajri Period:</span>
             </span>
 
-            {/* Period Filter Buttons */}
-            <div className="inline-flex p-1 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">
-              <button
-                onClick={() => setPeriodFilter('all')}
-                className={`px-3 py-1 rounded-lg transition-all ${periodFilter === 'all' ? 'bg-white text-blue-700 shadow-sm' : 'hover:text-slate-900'}`}
-              >
-                All Time
-              </button>
-              <button
-                onClick={() => setPeriodFilter('this_month')}
-                className={`px-3 py-1 rounded-lg transition-all ${periodFilter === 'this_month' ? 'bg-white text-blue-700 shadow-sm' : 'hover:text-slate-900'}`}
-              >
-                This Month
-              </button>
-              <button
-                onClick={() => setPeriodFilter('last_month')}
-                className={`px-3 py-1 rounded-lg transition-all ${periodFilter === 'last_month' ? 'bg-white text-blue-700 shadow-sm' : 'hover:text-slate-900'}`}
-              >
-                Last Month
-              </button>
-              <button
-                onClick={() => setPeriodFilter('this_week')}
-                className={`px-3 py-1 rounded-lg transition-all ${periodFilter === 'this_week' ? 'bg-white text-blue-700 shadow-sm' : 'hover:text-slate-900'}`}
-              >
-                This Week
-              </button>
+            <div className="inline-flex p-0.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] text-[#4f566b] text-[12px] font-medium">
+              {(['all', 'this_month', 'last_month', 'this_week'] as const).map((pKey) => (
+                <button
+                  key={pKey}
+                  onClick={() => setPeriodFilter(pKey)}
+                  className={`px-3 py-1 rounded transition-colors ${periodFilter === pKey ? 'bg-white text-[#635bff] border border-[#e3e8ee]' : 'hover:text-[#1a1f36]'}`}
+                >
+                  {pKey === 'all' ? 'All Time' : pKey === 'this_month' ? 'This Month' : pKey === 'last_month' ? 'Last Month' : 'This Week'}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* 4 Core Financial Summary Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {/* Total Hajri */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+          <div className="grid grid-cols-2 md:grid-cols-4 bg-white rounded-lg border border-[#e3e8ee] divide-y md:divide-y-0 md:divide-x divide-[#e3e8ee]">
+            <div className="p-4">
+              <div className="flex items-center justify-between text-[#697386] text-[12px] font-medium">
                 <span>Total Hajri Days</span>
-                <Calendar className="w-4 h-4 text-blue-600" />
+                <Calendar className="w-4 h-4 text-[#635bff]" />
               </div>
-              <div className="mt-2 flex items-baseline gap-1.5">
-                <span className="text-2xl font-black text-slate-900">{totalHajri.toFixed(1)}</span>
-                <span className="text-xs font-bold text-slate-500">Hajri</span>
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="text-[20px] font-semibold text-[#1a1f36] tabular-nums">{totalHajri.toFixed(1)}</span>
+                <span className="text-[12px] text-[#697386]">Hajri</span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500 font-medium">
+              <p className="mt-0.5 text-[11px] text-[#8792a2]">
                 {fullDaysCount} Full • {halfDaysCount} Half • {overtimeCount} OT
               </p>
             </div>
 
-            {/* Gross Earnings */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+            <div className="p-4">
+              <div className="flex items-center justify-between text-[#697386] text-[12px] font-medium">
                 <span>Total Salary Earned</span>
-                <Award className="w-4 h-4 text-indigo-600" />
+                <Award className="w-4 h-4 text-[#635bff]" />
               </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-2xl font-black text-indigo-700">₹{grossEarnings.toLocaleString('en-IN')}</span>
+              <div className="mt-1.5 flex items-baseline gap-1">
+                <span className="text-[20px] font-semibold text-[#635bff] tabular-nums">₹{grossEarnings.toLocaleString('en-IN')}</span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500 font-medium">
-                Rate: ₹{dailyRate}/day
-              </p>
+              <p className="mt-0.5 text-[11px] text-[#8792a2]">Rate: ₹{dailyRate}/day</p>
             </div>
 
-            {/* Total Advances & Wages Paid */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+            <div className="p-4">
+              <div className="flex items-center justify-between text-[#697386] text-[12px] font-medium">
                 <span>Total Paid (Advance)</span>
-                <ArrowDownLeft className="w-4 h-4 text-amber-600" />
+                <ArrowDownLeft className="w-4 h-4 text-[#9c6500]" />
               </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-2xl font-black text-amber-700">₹{totalPaidAll.toLocaleString('en-IN')}</span>
+              <div className="mt-1.5 flex items-baseline gap-1">
+                <span className="text-[20px] font-semibold text-[#1a1f36] tabular-nums">₹{totalPaidAll.toLocaleString('en-IN')}</span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500 font-medium">
-                {filteredPayments.length} Payment Receipts
-              </p>
+              <p className="mt-0.5 text-[11px] text-[#8792a2]">{filteredPayments.length} Payment Receipts</p>
             </div>
 
-            {/* Net Balance Payable */}
-            <div className={`p-4 rounded-2xl border shadow-sm ${netPayableBalance > 0
-              ? 'bg-emerald-50/70 border-emerald-200'
-              : netPayableBalance < 0
-                ? 'bg-rose-50/70 border-rose-200'
-                : 'bg-slate-100 border-slate-200'
-              }`}>
-              <div className="flex items-center justify-between text-xs font-extrabold">
-                <span className={netPayableBalance > 0 ? 'text-emerald-800' : netPayableBalance < 0 ? 'text-rose-800' : 'text-slate-700'}>
-                  Net Balance Due
-                </span>
-                <DollarSign className={`w-4 h-4 ${netPayableBalance > 0 ? 'text-emerald-600' : netPayableBalance < 0 ? 'text-rose-600' : 'text-slate-600'}`} />
+            <div className="p-4">
+              <div className="flex items-center justify-between text-[12px] font-medium">
+                <span className="text-[#697386]">Net Balance Due</span>
+                <DollarSign className={`w-4 h-4 ${netPayableBalance > 0 ? 'text-[#00875a]' : netPayableBalance < 0 ? 'text-[#c53030]' : 'text-[#697386]'}`} />
               </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className={`text-2xl font-black ${netPayableBalance > 0 ? 'text-emerald-700' : netPayableBalance < 0 ? 'text-rose-700' : 'text-slate-800'
-                  }`}>
+              <div className="mt-1.5 flex items-baseline gap-1">
+                <span className={`text-[20px] font-semibold tabular-nums ${netPayableBalance > 0 ? 'text-[#00875a]' : netPayableBalance < 0 ? 'text-[#c53030]' : 'text-[#1a1f36]'}`}>
                   ₹{Math.abs(netPayableBalance).toLocaleString('en-IN')}
                 </span>
               </div>
-              <p className={`mt-1 text-[11px] font-bold ${netPayableBalance > 0 ? 'text-emerald-700' : netPayableBalance < 0 ? 'text-rose-700' : 'text-slate-500'
-                }`}>
+              <p className={`mt-0.5 text-[11px] font-medium ${netPayableBalance > 0 ? 'text-[#00875a]' : netPayableBalance < 0 ? 'text-[#c53030]' : 'text-[#8792a2]'}`}>
                 {netPayableBalance > 0
                   ? 'To be paid to worker'
                   : netPayableBalance < 0
@@ -833,241 +793,214 @@ export default function WorkerProfileDossierModal({
           </div>
         </div>
 
-        {/* =====================================================================
-            3. INTERACTIVE TABS & CONTENT
-            ===================================================================== */}
-        <div className="border-b border-slate-200 px-6 bg-white shrink-0">
-          <div className="flex items-center gap-6 text-xs font-extrabold">
+        {/* 3. INTERACTIVE TABS & CONTENT */}
+        <div className={`border-b border-[#e3e8ee] px-5 sm:px-6 bg-white shrink-0 ${isFullPage ? 'rounded-t-lg border border-b border-[#e3e8ee]' : ''}`}>
+          <div className="flex items-center gap-6 text-[13px] font-medium overflow-x-auto">
             <button
               onClick={() => setActiveTab('overview')}
-              className={`py-3.5 border-b-2 transition-all flex items-center gap-2 ${activeTab === 'overview'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+              className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 shrink-0 ${activeTab === 'overview'
+                ? 'border-[#635bff] text-[#635bff] font-semibold'
+                : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
                 }`}
             >
-              <Building2 className="w-4 h-4" />
-              <span>Overview & Sites ({siteBreakdown.length})</span>
+              <Building2 className="w-3.5 h-3.5" />
+              <span>Overview &amp; Sites ({siteBreakdown.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('payments')}
-              className={`py-3.5 border-b-2 transition-all flex items-center gap-2 ${activeTab === 'payments'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+              className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 shrink-0 ${activeTab === 'payments'
+                ? 'border-[#635bff] text-[#635bff] font-semibold'
+                : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
                 }`}
             >
-              <Receipt className="w-4 h-4" />
-              <span>Payments & Advances ({filteredPayments.length})</span>
+              <Receipt className="w-3.5 h-3.5" />
+              <span>Payments &amp; Advances ({filteredPayments.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('attendance')}
-              className={`py-3.5 border-b-2 transition-all flex items-center gap-2 ${activeTab === 'attendance'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+              className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 shrink-0 ${activeTab === 'attendance'
+                ? 'border-[#635bff] text-[#635bff] font-semibold'
+                : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
                 }`}
             >
-              <Calendar className="w-4 h-4" />
+              <Calendar className="w-3.5 h-3.5" />
               <span>Attendance History ({filteredAttendance.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('photos')}
-              className={`py-3.5 border-b-2 transition-all flex items-center gap-2 ${activeTab === 'photos'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+              className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 shrink-0 ${activeTab === 'photos'
+                ? 'border-[#635bff] text-[#635bff] font-semibold'
+                : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
                 }`}
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span>AI Face Vectors ({photos.length})</span>
             </button>
           </div>
         </div>
 
         {/* Tab Body */}
-        <div className="p-5 sm:p-7 overflow-y-auto flex-1 space-y-6">
+        <div className={`p-5 sm:p-6 overflow-y-auto flex-1 space-y-5 bg-white ${isFullPage ? 'border-x border-[#e3e8ee]' : ''}`}>
           {loading ? (
-            <div className="py-16 text-center text-xs text-slate-500 animate-pulse">
-              Loading worker profile intelligence...
-            </div>
+            <div className="py-12 text-center text-[13px] text-[#697386]">Loading worker profile intelligence...</div>
           ) : activeTab === 'overview' ? (
-            /* TAB 1: OVERVIEW & SITE-WISE BREAKDOWN */
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-blue-600" />
-                  <span>Site-Wise Hajri & Earnings Distribution</span>
+                <h3 className="text-[14px] font-semibold text-[#1a1f36] mb-0.5 flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-[#635bff]" />
+                  <span>Site-Wise Hajri &amp; Earnings Distribution</span>
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-[12px] text-[#697386]">
                   Kaun-kaun se construction site par kitni hajri hui hai aur kitna payment banta hai:
                 </p>
               </div>
 
               {siteBreakdown.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500">
+                <div className="p-8 text-center bg-[#f7f9fc] rounded-lg border border-[#e3e8ee] text-[12.5px] text-[#697386]">
                   No site attendance recorded for this worker in the selected period.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {siteBreakdown.map((s) => (
-                    <div
-                      key={s.siteId}
-                      className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-blue-300 transition-all space-y-3"
-                    >
+                    <div key={s.siteId} className="p-4 rounded-lg bg-white border border-[#e3e8ee] hover:border-[#cfd7df] transition-colors space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h4 className="text-xs font-black text-slate-900">{s.siteName}</h4>
-                          <span className="text-[10px] font-bold text-blue-600">
-                            {s.pct}% of total attendance
-                          </span>
+                          <h4 className="text-[13px] font-semibold text-[#1a1f36]">{s.siteName}</h4>
+                          <span className="text-[11px] font-medium text-[#635bff]">{s.pct}% of total attendance</span>
                         </div>
-                        <span className="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 text-xs font-black border border-blue-200">
+                        <span className="px-2 py-0.5 rounded bg-[#f5f3ff] text-[#635bff] text-[11.5px] font-semibold border border-[#e0dcff] tabular-nums">
                           {s.hajriCount} Hajri
                         </span>
                       </div>
 
-                      {/* Progress Bar */}
-                      <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                        <div
-                          className="bg-blue-600 h-2 rounded-full transition-all"
-                          style={{ width: `${s.pct}%` }}
-                        />
+                      <div className="w-full bg-[#e3e8ee] rounded-full h-1.5 overflow-hidden">
+                        <div className="bg-[#635bff] h-1.5 rounded-full transition-all" style={{ width: `${s.pct}%` }} />
                       </div>
 
-                      <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100 font-semibold">
-                        <span className="text-slate-500">Earned at this site:</span>
-                        <span className="font-extrabold text-slate-900">₹{s.siteEarnings.toLocaleString('en-IN')}</span>
+                      <div className="flex items-center justify-between text-[12px] pt-2 border-t border-[#e3e8ee]">
+                        <span className="text-[#697386]">Earned at this site:</span>
+                        <span className="font-semibold text-[#1a1f36] tabular-nums">₹{s.siteEarnings.toLocaleString('en-IN')}</span>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
 
-              {/* Settlement Summary Box */}
-              <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-900 to-slate-900 text-white space-y-3">
+              <div className="p-5 rounded-lg bg-[#f7f9fc] border border-[#e3e8ee] space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-blue-300 flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span>Worker Payout & Settlement Formula</span>
+                  <h4 className="text-[13px] font-semibold text-[#1a1f36] flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-[#00875a]" />
+                    <span>Worker Payout &amp; Settlement Formula</span>
                   </h4>
-                  <span className="text-xs font-mono text-slate-400">Period: {periodFilter.toUpperCase()}</span>
+                  <span className="text-[11.5px] font-mono text-[#697386]">Period: {periodFilter.toUpperCase()}</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2">
-                  <div className="p-3 rounded-xl bg-white/10 border border-white/10">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">1. Total Wages</span>
-                    <span className="text-base font-extrabold text-emerald-400">₹{grossEarnings.toLocaleString('en-IN')}</span>
-                    <span className="block text-[10px] text-slate-300">({totalHajri} Hajri × ₹{dailyRate})</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px] pt-1">
+                  <div className="p-3 rounded-md bg-white border border-[#e3e8ee]">
+                    <span className="text-[#697386] block text-[11.5px]">1. Total Wages</span>
+                    <span className="text-[16px] font-semibold text-[#00875a] tabular-nums block mt-0.5">₹{grossEarnings.toLocaleString('en-IN')}</span>
+                    <span className="block text-[11px] text-[#8792a2]">({totalHajri} Hajri × ₹{dailyRate})</span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white/10 border border-white/10">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">2. Less Advances Paid</span>
-                    <span className="text-base font-extrabold text-rose-400">- ₹{totalPaidAll.toLocaleString('en-IN')}</span>
-                    <span className="block text-[10px] text-slate-300">({filteredPayments.length} transactions)</span>
+                  <div className="p-3 rounded-md bg-white border border-[#e3e8ee]">
+                    <span className="text-[#697386] block text-[11.5px]">2. Less Advances Paid</span>
+                    <span className="text-[16px] font-semibold text-[#c53030] tabular-nums block mt-0.5">- ₹{totalPaidAll.toLocaleString('en-IN')}</span>
+                    <span className="block text-[11px] text-[#8792a2]">({filteredPayments.length} transactions)</span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white/10 border border-white/10">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">3. Net Balance</span>
-                    <span className="text-base font-extrabold text-yellow-300">₹{netPayableBalance.toLocaleString('en-IN')}</span>
-                    <span className="block text-[10px] text-slate-300">
-                      {netPayableBalance > 0 ? 'Payable to Worker' : 'Excess Advance'}
-                    </span>
+                  <div className="p-3 rounded-md bg-white border border-[#e3e8ee]">
+                    <span className="text-[#697386] block text-[11.5px]">3. Net Balance</span>
+                    <span className="text-[16px] font-semibold text-[#635bff] tabular-nums block mt-0.5">₹{netPayableBalance.toLocaleString('en-IN')}</span>
+                    <span className="block text-[11px] text-[#8792a2]">{netPayableBalance > 0 ? 'Payable to Worker' : 'Excess Advance'}</span>
                   </div>
                 </div>
               </div>
             </div>
           ) : activeTab === 'payments' ? (
-            /* TAB 2: PAYMENTS & ADVANCES LEDGER */
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                    <Receipt className="w-4 h-4 text-blue-600" />
-                    <span>Advance & Payment Disbursements</span>
+                  <h3 className="text-[14px] font-semibold text-[#1a1f36] mb-0.5 flex items-center gap-1.5">
+                    <Receipt className="w-4 h-4 text-[#635bff]" />
+                    <span>Advance &amp; Payment Disbursements</span>
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[12px] text-[#697386]">
                     Kab-kab kitne paise kis account ya UPI par diye gaye hain (Full Proof Log):
                   </p>
                 </div>
 
                 <button
                   onClick={() => setShowAddPaymentModal(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition-all active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[12.5px] transition-colors shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>+ Record Advance</span>
+                  <span>Record Advance</span>
                 </button>
               </div>
 
               {filteredPayments.length === 0 ? (
-                <div className="p-12 text-center bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500 space-y-3">
-                  <CreditCard className="w-8 h-8 text-slate-400 mx-auto" />
-                  <p className="font-bold text-slate-800">No payment receipts or advances logged for this worker.</p>
-                  <p className="text-slate-400">Click &quot;+ Record Advance&quot; or send a WhatsApp payment screenshot.</p>
+                <div className="p-10 text-center bg-[#f7f9fc] rounded-lg border border-[#e3e8ee] text-[12.5px] text-[#697386] space-y-2">
+                  <CreditCard className="w-7 h-7 text-[#a3acb9] mx-auto" />
+                  <p className="font-medium text-[#1a1f36]">No payment receipts or advances logged for this worker.</p>
+                  <p className="text-[#8792a2]">Click &quot;Record Advance&quot; or send a WhatsApp payment screenshot.</p>
                 </div>
               ) : (
-                <div className="space-y-2.5">
+                <div className="divide-y divide-[#e3e8ee] border border-[#e3e8ee] rounded-lg overflow-hidden">
                   {filteredPayments.map((p) => (
-                    <div
-                      key={p.id}
-                      className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-slate-300 transition-all"
-                    >
-                      <div className="flex items-start gap-3.5">
+                    <div key={p.id} className="p-4 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-[#f7f9fc] transition-colors">
+                      <div className="flex items-start gap-3">
                         {p.receiptPhotoUrl ? (
                           <button
                             onClick={() => setPreviewReceiptUrl(p.receiptPhotoUrl || null)}
-                            className="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 shadow-sm hover:opacity-90 relative group"
+                            className="w-11 h-11 rounded-md overflow-hidden border border-[#e3e8ee] bg-[#f7f9fc] shrink-0 hover:opacity-90 relative group"
                             title="Click to view full receipt screenshot"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={p.receiptPhotoUrl} alt="Receipt" className="w-full h-full object-cover" />
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                            <div className="absolute inset-0 bg-[#1a1f36]/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
                               <ExternalLink className="w-3.5 h-3.5" />
                             </div>
                           </button>
                         ) : (
-                          <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 font-extrabold text-xs shrink-0">
+                          <div className="w-11 h-11 rounded-md bg-[#fefaf0] border border-[#f5dfa6] flex items-center justify-center text-[#9c6500] font-semibold text-[13px] shrink-0">
                             ₹
                           </div>
                         )}
 
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-sm text-slate-900">
+                            <span className="font-semibold text-[14px] text-[#1a1f36] tabular-nums">
                               ₹{p.amount.toLocaleString('en-IN')}
                             </span>
-                            <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border ${p.category === 'advance' || p.category === 'kharcha'
-                              ? 'bg-amber-50 text-amber-800 border-amber-200'
-                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            <span className={`px-2 py-0.5 rounded text-[11px] font-medium uppercase border ${p.category === 'advance' || p.category === 'kharcha'
+                              ? 'bg-[#fefaf0] text-[#9c6500] border-[#f5dfa6]'
+                              : 'bg-[#eefcf6] text-[#00875a] border-[#bcead5]'
                               }`}>
                               {p.category}
                             </span>
-                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-200">
+                            <span className="px-2 py-0.5 rounded bg-[#f7f9fc] text-[#4f566b] text-[11px] font-medium border border-[#e3e8ee]">
                               {(p.paymentMethod || 'gpay').toUpperCase()}
                             </span>
                           </div>
 
-                          <div className="text-xs text-slate-500 mt-1 space-y-0.5 font-medium">
+                          <div className="text-[12px] text-[#697386] mt-1 space-y-0.5">
                             {p.paidTo && p.paidTo !== worker.name && (
-                              <p className="text-slate-700 font-bold">
-                                Paid to Account: <span className="text-blue-700">{p.paidTo}</span>
+                              <p className="text-[#3c4257] font-medium">
+                                Paid to Account: <span className="text-[#635bff]">{p.paidTo}</span>
                               </p>
                             )}
-                            {p.notes && <p className="text-slate-600 italic">&ldquo;{p.notes}&rdquo;</p>}
-                            <p className="text-[10px] text-slate-400">
-                              Logged via {p.recordedBy || 'WhatsApp AI OCR'}
-                            </p>
+                            {p.notes && <p className="text-[#4f566b]">&ldquo;{p.notes}&rdquo;</p>}
+                            <p className="text-[11px] text-[#8792a2]">Logged via {p.recordedBy || 'WhatsApp AI OCR'}</p>
                           </div>
                         </div>
                       </div>
 
                       <div className="text-left sm:text-right shrink-0">
-                        <span className="text-xs font-extrabold text-slate-800 block">
-                          {p.paymentDate}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-mono block">
-                          {p.paymentTime || 'Recorded'}
-                        </span>
+                        <span className="text-[12.5px] font-medium text-[#1a1f36] block tabular-nums">{p.paymentDate}</span>
+                        <span className="text-[11px] text-[#8792a2] font-mono block">{p.paymentTime || 'Recorded'}</span>
                       </div>
                     </div>
                   ))}
@@ -1075,48 +1008,43 @@ export default function WorkerProfileDossierModal({
               )}
             </div>
           ) : activeTab === 'attendance' ? (
-            /* TAB 3: ATTENDANCE HISTORY & INTERACTIVE MONTH CALENDAR */
-            <div className="space-y-6">
-              {/* Header Title */}
+            <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-extrabold text-slate-900 mb-0.5 flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-blue-600" />
-                    <span>Monthly Attendance Calendar & Verification</span>
+                  <h3 className="text-[14px] font-semibold text-[#1a1f36] mb-0.5 flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-[#635bff]" />
+                    <span>Monthly Attendance Calendar &amp; Verification</span>
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[12px] text-[#697386]">
                     Interactive calendar with present dates marked in green • Tap any date to view complete shift logs
                   </p>
                 </div>
               </div>
 
-              {/* 1. Interactive Month Calendar Card (Compact & Clean Circular Design) */}
-              <div className="max-w-xl mx-auto w-full p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
-                {/* Month Navigator Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="max-w-xl mx-auto w-full p-4 sm:p-5 rounded-lg bg-white border border-[#e3e8ee] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#e3e8ee]">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 shrink-0">
+                    <div className="p-2 rounded-md bg-[#f5f3ff] text-[#635bff] border border-[#e0dcff] shrink-0">
                       <CalendarDays className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-black text-slate-900 capitalize tracking-tight flex items-center gap-2">
+                      <h4 className="text-[14px] font-semibold text-[#1a1f36] capitalize flex items-center gap-2">
                         <span>{monthName}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black border border-emerald-200">
+                        <span className="px-2 py-0.5 rounded bg-[#eefcf6] text-[#00875a] text-[11px] font-medium border border-[#bcead5]">
                           {calendarMonthStats.uniqueDays} Days Present • {calendarMonthStats.totalHajri} Hajri
                         </span>
                       </h4>
-                      <p className="text-[11px] text-slate-400 font-medium">
-                        Monthly Earned: <span className="font-extrabold text-slate-700">₹{calendarMonthStats.totalEarnings.toLocaleString('en-IN')}</span>
+                      <p className="text-[11.5px] text-[#697386]">
+                        Monthly Earned: <span className="font-semibold text-[#1a1f36] tabular-nums">₹{calendarMonthStats.totalEarnings.toLocaleString('en-IN')}</span>
                       </p>
                     </div>
                   </div>
 
-                  {/* Navigation Controls */}
                   <div className="flex items-center gap-1.5 self-end sm:self-auto">
                     <button
                       type="button"
                       onClick={handlePrevMonth}
-                      className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shadow-2xs"
+                      className="p-1.5 rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#4f566b] transition-colors"
                       title="Previous Month"
                     >
                       <ChevronLeft className="w-4 h-4" />
@@ -1124,14 +1052,14 @@ export default function WorkerProfileDossierModal({
                     <button
                       type="button"
                       onClick={handleGoToCurrentMonth}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors shadow-2xs"
+                      className="px-2.5 py-1 rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#3c4257] text-[12px] font-medium transition-colors"
                     >
                       This Month
                     </button>
                     <button
                       type="button"
                       onClick={handleNextMonth}
-                      className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shadow-2xs"
+                      className="p-1.5 rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#4f566b] transition-colors"
                       title="Next Month"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -1139,11 +1067,9 @@ export default function WorkerProfileDossierModal({
                   </div>
                 </div>
 
-                {/* Calendar 7-Day Grid */}
                 <div className="w-full">
-                  {/* Weekday Names Header */}
-                  <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                    <span className="text-rose-400">Sun</span>
+                  <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] font-medium text-[#697386] mb-2">
+                    <span className="text-[#c53030]">Sun</span>
                     <span>Mon</span>
                     <span>Tue</span>
                     <span>Wed</span>
@@ -1152,7 +1078,6 @@ export default function WorkerProfileDossierModal({
                     <span>Sat</span>
                   </div>
 
-                  {/* Day Cells (No Boxes, Clean Circular Translucent Badges) */}
                   <div className="grid grid-cols-7 gap-y-2 gap-x-1 sm:gap-x-2 place-items-center">
                     {calendarDays.map((cell, idx) => {
                       if (!cell.dayNumber) {
@@ -1165,28 +1090,22 @@ export default function WorkerProfileDossierModal({
                         <button
                           key={cell.dateStr}
                           type="button"
-                          onClick={() => {
-                            if (selectedCalendarDate === cell.dateStr) {
-                              setSelectedCalendarDate(null);
-                            } else {
-                              setSelectedCalendarDate(cell.dateStr);
-                            }
-                          }}
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm transition-all cursor-pointer relative group ${isSelected
-                            ? 'ring-2 ring-blue-600 ring-offset-2 scale-110 font-black z-10 ' + (cell.isPresent ? 'bg-emerald-500/30 border border-emerald-500 text-emerald-950' : 'bg-blue-600 text-white shadow-xs')
+                          onClick={() => setSelectedCalendarDate(selectedCalendarDate === cell.dateStr ? null : cell.dateStr)}
+                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[12.5px] transition-colors cursor-pointer relative group tabular-nums ${isSelected
+                            ? 'ring-2 ring-[#635bff] ring-offset-1 font-semibold z-10 ' + (cell.isPresent ? 'bg-[#eefcf6] border border-[#00875a] text-[#00875a]' : 'bg-[#635bff] text-white')
                             : cell.isPresent
-                              ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-900 font-extrabold hover:bg-emerald-500/30 shadow-2xs'
+                              ? 'bg-[#eefcf6] border border-[#bcead5] text-[#00875a] font-semibold hover:bg-[#dcf7ec]'
                               : cell.isToday
-                                ? 'border border-blue-400 text-blue-600 font-bold hover:bg-blue-50'
+                                ? 'border border-[#635bff] text-[#635bff] font-semibold hover:bg-[#f5f3ff]'
                                 : cell.isFuture
-                                  ? 'text-slate-300 opacity-40 hover:bg-slate-50'
-                                  : 'text-slate-700 hover:bg-slate-100 font-medium'
+                                  ? 'text-[#a3acb9] hover:bg-[#f7f9fc]'
+                                  : 'text-[#3c4257] hover:bg-[#f7f9fc]'
                             }`}
                           title={`${cell.dateStr}${cell.isPresent ? ` • Present (${cell.totalHajri} Hajri)` : ''}`}
                         >
                           <span>{cell.dayNumber}</span>
                           {cell.isToday && !isSelected && (
-                            <span className="absolute -bottom-0.5 w-1 h-1 rounded-full bg-blue-600" />
+                            <span className="absolute -bottom-0.5 w-1 h-1 rounded-full bg-[#635bff]" />
                           )}
                         </button>
                       );
@@ -1194,13 +1113,12 @@ export default function WorkerProfileDossierModal({
                   </div>
                 </div>
 
-                {/* 2. Selected Day Inspection Box */}
                 {selectedDateDetails && (
-                  <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white shadow-lg space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="p-4 rounded-lg bg-[#f7f9fc] text-[#1a1f36] border border-[#e3e8ee] space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h5 className="text-sm font-black text-white">
+                          <h5 className="text-[13.5px] font-semibold text-[#1a1f36]">
                             {new Date(selectedDateDetails.date + 'T00:00:00').toLocaleDateString('en-IN', {
                               weekday: 'long',
                               day: 'numeric',
@@ -1208,14 +1126,14 @@ export default function WorkerProfileDossierModal({
                               year: 'numeric',
                             })}
                           </h5>
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${selectedDateDetails.isPresent
-                            ? 'bg-emerald-500 text-white shadow-xs'
-                            : 'bg-rose-500/80 text-white'
+                          <span className={`px-2 py-0.5 rounded text-[11px] font-medium border ${selectedDateDetails.isPresent
+                            ? 'bg-[#eefcf6] text-[#00875a] border-[#bcead5]'
+                            : 'bg-[#fff5f5] text-[#c53030] border-[#fed7d7]'
                             }`}>
                             {selectedDateDetails.isPresent ? `Present (${selectedDateDetails.totalHajri} Hajri)` : 'Absent / No Log'}
                           </span>
                         </div>
-                        <p className="text-xs text-blue-200 mt-0.5">
+                        <p className="text-[12px] text-[#4f566b] mt-0.5">
                           {selectedDateDetails.isPresent
                             ? `Daily Wages: ₹${selectedDateDetails.dayEarnings.toLocaleString('en-IN')} (${selectedDateDetails.totalHajri} Hajri × ₹${dailyRate})`
                             : 'No attendance was recorded on this date.'}
@@ -1225,128 +1143,74 @@ export default function WorkerProfileDossierModal({
                       <button
                         type="button"
                         onClick={() => setSelectedCalendarDate(null)}
-                        className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors"
+                        className="p-1 rounded-md text-[#697386] hover:text-[#1a1f36] hover:bg-[#e3e8ee]/60 transition-colors"
                         title="Close Inspector"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     </div>
 
-                    {/* Middle Section: Site Log + Quick Hajri Action Grid */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-white/10 text-xs">
-                      {/* Left Side: Attendance Details Log */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-[#e3e8ee] text-[12px]">
                       <div className="lg:col-span-5 space-y-1.5">
                         {selectedDateDetails.records.length > 0 ? (
                           selectedDateDetails.records.map((rec, i) => (
-                            <div key={rec.id || i} className="p-2.5 rounded-xl bg-white/10 space-y-1 h-full flex flex-col justify-between">
-                              <div className="flex items-center justify-between font-bold">
-                                <span className="text-emerald-300 flex items-center gap-1">
+                            <div key={rec.id || i} className="p-2.5 rounded-md bg-white border border-[#e3e8ee] space-y-1 h-full flex flex-col justify-between">
+                              <div className="flex items-center justify-between font-medium">
+                                <span className="text-[#00875a] flex items-center gap-1">
                                   <MapPin className="w-3.5 h-3.5" />
                                   <span>{siteMap.get(rec.siteId) || 'Site'}</span>
                                 </span>
-                                <span className="px-2 py-0.5 rounded bg-blue-500/30 text-blue-200 text-[10px] font-mono">
+                                <span className="px-2 py-0.5 rounded bg-[#f5f3ff] text-[#635bff] text-[11px] font-mono border border-[#e0dcff]">
                                   {rec.hajri || 1} Hajri ({rec.hajriLabel || 'Shift'})
                                 </span>
                               </div>
-                              <div className="text-[11px] text-slate-300 flex items-center gap-3">
-                                <span>Check-In: <strong>{formatTime(rec.checkInTime, '09:00 AM')}</strong></span>
-                                <span>Check-Out: <strong>{formatTime(rec.checkOutTime, '—')}</strong></span>
+                              <div className="text-[11.5px] text-[#4f566b] flex items-center gap-3">
+                                <span>In: <strong className="text-[#1a1f36]">{formatTime(rec.checkInTime, '09:00 AM')}</strong></span>
+                                <span>Out: <strong className="text-[#1a1f36]">{formatTime(rec.checkOutTime, '—')}</strong></span>
                               </div>
-                              <div className="text-[10px] text-slate-400">
+                              <div className="text-[11px] text-[#8792a2]">
                                 Method: {rec.method === 'face_recognition' ? 'AI Face Match' : (rec.method === 'worker_qr_whatsapp' ? '1-Tap QR' : (rec.method || 'Manual Admin'))}
                               </div>
                             </div>
                           ))
                         ) : (
-                          <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs flex items-center justify-center h-full min-h-[90px] text-center italic">
+                          <div className="p-3 rounded-md bg-white border border-[#e3e8ee] text-[#697386] text-[12px] flex items-center justify-center h-full min-h-[90px] text-center">
                             No attendance log recorded for this date yet.
                           </div>
                         )}
                       </div>
 
-                      {/* Right Side: Quick Hajri Action Grid (Matches Yellow Rectangles Area) */}
-                      <div className="lg:col-span-7 p-2.5 rounded-xl bg-white/10 space-y-2">
-                        <div className="flex items-center justify-between font-extrabold text-[11px] text-amber-300">
+                      <div className="lg:col-span-7 p-2.5 rounded-md bg-white border border-[#e3e8ee] space-y-2">
+                        <div className="flex items-center justify-between font-medium text-[11.5px] text-[#3c4257]">
                           <span className="flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                            <Sparkles className="w-3.5 h-3.5 text-[#635bff]" />
                             <span>1-Click Register / Overwrite Hajri:</span>
                           </span>
-                          {savingAttendance && <span className="text-amber-300 animate-pulse font-mono">Saving...</span>}
+                          {savingAttendance && <span className="text-[#635bff] font-mono">Saving...</span>}
                         </div>
 
-                        {/* 2-Row Grid of Transparent Grey Hajri Buttons (0.5 to 3 + 0 + Manual Box) */}
-                        <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5 text-xs font-black">
-                          <button
-                            type="button"
-                            disabled={savingAttendance}
-                            onClick={() => handleQuickSaveHajri(0.5)}
-                            className="py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-white shadow-xs transition-all flex items-center justify-center cursor-pointer disabled:opacity-50 text-center"
-                            title="0.5 Hajri (Half Day)"
-                          >
-                            0.5
-                          </button>
+                        <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5 text-[12px] font-medium">
+                          {[
+                            { val: 0.5, label: '0.5', title: '0.5 Hajri (Half Day)' },
+                            { val: 1.0, label: '1', title: '1.0 Hajri (Full Day)' },
+                            { val: 1.5, label: '1.5', title: '1.5 Hajri (Dedhi / OT)' },
+                            { val: 2.0, label: '2', title: '2.0 Hajri (Double Shift)' },
+                            { val: 2.5, label: '2.5', title: '2.5 Hajri (Dhai Shift)' },
+                            { val: 3.0, label: '3', title: '3.0 Hajri (Triple Shift)' },
+                            { val: 0.0, label: '0', title: '0 Hajri (Absent)' },
+                          ].map((btn) => (
+                            <button
+                              key={btn.label}
+                              type="button"
+                              disabled={savingAttendance}
+                              onClick={() => handleQuickSaveHajri(btn.val)}
+                              className="py-1.5 px-1 rounded bg-[#f7f9fc] hover:bg-[#f5f3ff] hover:text-[#635bff] hover:border-[#635bff] border border-[#d8dee4] text-[#1a1f36] transition-colors flex items-center justify-center cursor-pointer disabled:opacity-50 text-center tabular-nums"
+                              title={btn.title}
+                            >
+                              {btn.label}
+                            </button>
+                          ))}
 
-                          <button
-                            type="button"
-                            disabled={savingAttendance}
-                            onClick={() => handleQuickSaveHajri(1.0)}
-                            className="py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-white shadow-xs transition-all flex items-center justify-center cursor-pointer disabled:opacity-50 text-center"
-                            title="1.0 Hajri (Full Day)"
-                          >
-                            1
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={savingAttendance}
-                            onClick={() => handleQuickSaveHajri(1.5)}
-                            className="py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-white shadow-xs transition-all flex items-center justify-center cursor-pointer disabled:opacity-50 text-center"
-                            title="1.5 Hajri (Dedhi / OT)"
-                          >
-                            1.5
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={savingAttendance}
-                            onClick={() => handleQuickSaveHajri(2.0)}
-                            className="py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-white shadow-xs transition-all flex items-center justify-center cursor-pointer disabled:opacity-50 text-center"
-                            title="2.0 Hajri (Double Shift)"
-                          >
-                            2
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={savingAttendance}
-                            onClick={() => handleQuickSaveHajri(2.5)}
-                            className="py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-white shadow-xs transition-all flex items-center justify-center cursor-pointer disabled:opacity-50 text-center"
-                            title="2.5 Hajri (Dhai Shift)"
-                          >
-                            2.5
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={savingAttendance}
-                            onClick={() => handleQuickSaveHajri(3.0)}
-                            className="py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-white shadow-xs transition-all flex items-center justify-center cursor-pointer disabled:opacity-50 text-center"
-                            title="3.0 Hajri (Triple Shift)"
-                          >
-                            3
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={savingAttendance}
-                            onClick={() => handleQuickSaveHajri(0.0)}
-                            className="py-1.5 px-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-white shadow-xs transition-all flex items-center justify-center cursor-pointer disabled:opacity-50 text-center"
-                            title="0 Hajri (Absent)"
-                          >
-                            0
-                          </button>
-
-                          {/* Manual Entry Box for Hajri */}
                           <div className="col-span-2 sm:col-span-3 flex items-center gap-1">
                             <input
                               type="number"
@@ -1363,7 +1227,7 @@ export default function WorkerProfileDossierModal({
                                   if (!isNaN(val)) handleQuickSaveHajri(val);
                                 }
                               }}
-                              className="w-full px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-white font-extrabold text-xs focus:outline-none focus:border-amber-400 placeholder:text-slate-500"
+                              className="w-full px-2 py-1 rounded bg-white border border-[#d8dee4] text-[#1a1f36] text-[12px] focus:outline-none focus:border-[#635bff] placeholder:text-[#8792a2]"
                             />
                             <button
                               type="button"
@@ -1372,7 +1236,7 @@ export default function WorkerProfileDossierModal({
                                 const val = parseFloat(quickCustomHajri);
                                 if (!isNaN(val)) handleQuickSaveHajri(val);
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 border border-white/20 active:scale-95 text-white font-black text-xs shadow-xs transition-all disabled:opacity-40 cursor-pointer whitespace-nowrap"
+                              className="px-2.5 py-1 rounded bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[12px] transition-colors disabled:opacity-40 cursor-pointer whitespace-nowrap"
                             >
                               Save
                             </button>
@@ -1381,24 +1245,22 @@ export default function WorkerProfileDossierModal({
                       </div>
                     </div>
 
-                    {/* Existing Payments on Date */}
                     {datePayments.length > 0 && (
-                      <div className="pt-2 border-t border-white/10 space-y-1.5">
-                        <span className="text-[11px] font-extrabold text-amber-300 block">💵 Payments Logged on {selectedDateDetails.date}:</span>
-                        <div className="flex flex-wrap gap-2 text-xs">
+                      <div className="pt-2 border-t border-[#e3e8ee] space-y-1.5">
+                        <span className="text-[11.5px] font-medium text-[#3c4257] block">Payments Logged on {selectedDateDetails.date}:</span>
+                        <div className="flex flex-wrap gap-2 text-[12px]">
                           {datePayments.map((p) => (
-                            <div key={p.id} className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/30 flex items-center gap-2">
-                              <span className="font-extrabold">₹{p.amount.toLocaleString('en-IN')}</span>
-                              <span className="text-[10px] font-bold uppercase opacity-80">({p.category})</span>
-                              {p.notes && <span className="text-[10px] italic text-amber-100/70">&quot;{p.notes}&quot;</span>}
+                            <div key={p.id} className="px-2.5 py-1 rounded bg-[#fefaf0] text-[#9c6500] border border-[#f5dfa6] flex items-center gap-2">
+                              <span className="font-semibold tabular-nums">₹{p.amount.toLocaleString('en-IN')}</span>
+                              <span className="text-[10.5px] uppercase opacity-80">({p.category})</span>
+                              {p.notes && <span className="text-[11px] opacity-80">&quot;{p.notes}&quot;</span>}
                             </div>
                           ))}
                         </div>
                       </div>
                     )}
 
-                    {/* Quick Action Buttons */}
-                    <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+                    <div className="pt-2 border-t border-[#e3e8ee] flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -1413,10 +1275,10 @@ export default function WorkerProfileDossierModal({
                             setEditHajri(1.0);
                           }
                         }}
-                        className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5 active:scale-95"
+                        className="px-3 py-1.5 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[12px] transition-colors flex items-center gap-1.5"
                       >
-                        <Pencil className="w-3.5 h-3.5 text-blue-200" />
-                        <span>{editAttendanceMode ? 'Close Edit Form' : selectedDateDetails.isPresent ? '✏️ Detailed Overwrite Form' : '+ Add Attendance Form'}</span>
+                        <Pencil className="w-3 h-3" />
+                        <span>{editAttendanceMode ? 'Close Edit Form' : selectedDateDetails.isPresent ? 'Detailed Overwrite Form' : 'Add Attendance Form'}</span>
                       </button>
 
                       <button
@@ -1425,30 +1287,29 @@ export default function WorkerProfileDossierModal({
                           setAddPaymentDateMode((prev) => !prev);
                           setEditAttendanceMode(false);
                         }}
-                        className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5 active:scale-95"
+                        className="px-3 py-1.5 rounded-md bg-white hover:bg-[#eefcf6] text-[#00875a] border border-[#bcead5] font-medium text-[12px] transition-colors flex items-center gap-1.5"
                       >
-                        <Plus className="w-3.5 h-3.5 text-emerald-200" />
-                        <span>{addPaymentDateMode ? 'Close Payment Form' : '+ Record Payment for Date'}</span>
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{addPaymentDateMode ? 'Close Payment Form' : 'Record Payment for Date'}</span>
                       </button>
                     </div>
 
-                    {/* Inline Edit Attendance Form */}
                     {editAttendanceMode && (
-                      <div className="p-3.5 rounded-xl bg-white text-slate-900 border border-blue-200 shadow-md space-y-3 animate-in fade-in duration-150">
-                        <div className="flex items-center justify-between font-extrabold text-xs text-blue-950 border-b border-slate-100 pb-2">
-                          <span>✏️ {selectedDateDetails.isPresent ? 'Overwrite Existing Attendance' : 'Add New Attendance'} on {selectedDateDetails.date}</span>
-                          <button type="button" onClick={() => setEditAttendanceMode(false)} className="text-slate-400 hover:text-slate-600">
+                      <div className="p-3.5 rounded-md bg-white text-[#1a1f36] border border-[#e3e8ee] space-y-3">
+                        <div className="flex items-center justify-between font-semibold text-[12.5px] text-[#1a1f36] border-b border-[#e3e8ee] pb-2">
+                          <span>{selectedDateDetails.isPresent ? 'Overwrite Existing Attendance' : 'Add New Attendance'} on {selectedDateDetails.date}</span>
+                          <button type="button" onClick={() => setEditAttendanceMode(false)} className="text-[#697386] hover:text-[#1a1f36]">
                             <X className="w-4 h-4" />
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
                           <div>
-                            <label className="font-bold text-slate-700 block mb-1">Select Work Site</label>
+                            <label className="font-medium text-[#3c4257] block mb-1">Select Work Site</label>
                             <select
                               value={editSiteId}
                               onChange={(e) => setEditSiteId(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-medium text-slate-900 bg-slate-50 focus:outline-none focus:border-blue-600"
+                              className="w-full px-2.5 py-1.5 rounded-md border border-[#d8dee4] text-[#1a1f36] bg-white focus:outline-none focus:border-[#635bff]"
                             >
                               {sites.map((s) => (
                                 <option key={s.id} value={s.id}>{s.name}</option>
@@ -1457,11 +1318,11 @@ export default function WorkerProfileDossierModal({
                           </div>
 
                           <div>
-                            <label className="font-bold text-slate-700 block mb-1">Select Hajri / Shift Status</label>
+                            <label className="font-medium text-[#3c4257] block mb-1">Select Hajri / Shift Status</label>
                             <select
                               value={editHajri}
                               onChange={(e) => setEditHajri(parseFloat(e.target.value))}
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-extrabold text-slate-900 bg-slate-50 focus:outline-none focus:border-blue-600"
+                              className="w-full px-2.5 py-1.5 rounded-md border border-[#d8dee4] font-medium text-[#1a1f36] bg-white focus:outline-none focus:border-[#635bff]"
                             >
                               <option value={0}>0.0 Hajri (Absent / Short Shift)</option>
                               <option value={0.5}>0.5 Hajri (Half Day / 4 Hours)</option>
@@ -1475,13 +1336,13 @@ export default function WorkerProfileDossierModal({
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">Notes / Admin Overwrite Reason</label>
+                          <label className="font-medium text-[#3c4257] block mb-1">Notes / Admin Overwrite Reason</label>
                           <input
                             type="text"
                             placeholder="e.g. Manual correction, overtime approved by site engineer"
                             value={editNotes}
                             onChange={(e) => setEditNotes(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-900 bg-slate-50 focus:outline-none focus:border-blue-600"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-[#d8dee4] text-[12px] text-[#1a1f36] bg-white focus:outline-none focus:border-[#635bff]"
                           />
                         </div>
 
@@ -1490,14 +1351,14 @@ export default function WorkerProfileDossierModal({
                             type="button"
                             onClick={handleSaveCalendarAttendance}
                             disabled={savingAttendance}
-                            className="flex-1 py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm transition-all cursor-pointer"
+                            className="flex-1 py-1.5 px-3 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[12px] transition-colors cursor-pointer"
                           >
-                            {savingAttendance ? 'Saving Attendance...' : '💾 Save Attendance Record'}
+                            {savingAttendance ? 'Saving Attendance...' : 'Save Attendance Record'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditAttendanceMode(false)}
-                            className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                            className="px-3 py-1.5 rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#3c4257] font-medium text-[12px]"
                           >
                             Cancel
                           </button>
@@ -1505,34 +1366,33 @@ export default function WorkerProfileDossierModal({
                       </div>
                     )}
 
-                    {/* Inline Add Payment Form */}
                     {addPaymentDateMode && (
-                      <div className="p-3.5 rounded-xl bg-white text-slate-900 border border-emerald-200 shadow-md space-y-3 animate-in fade-in duration-150">
-                        <div className="flex items-center justify-between font-extrabold text-xs text-emerald-950 border-b border-slate-100 pb-2">
-                          <span>💵 Record Advance / Payment on {selectedDateDetails.date}</span>
-                          <button type="button" onClick={() => setAddPaymentDateMode(false)} className="text-slate-400 hover:text-slate-600">
+                      <div className="p-3.5 rounded-md bg-white text-[#1a1f36] border border-[#e3e8ee] space-y-3">
+                        <div className="flex items-center justify-between font-semibold text-[12.5px] text-[#1a1f36] border-b border-[#e3e8ee] pb-2">
+                          <span>Record Advance / Payment on {selectedDateDetails.date}</span>
+                          <button type="button" onClick={() => setAddPaymentDateMode(false)} className="text-[#697386] hover:text-[#1a1f36]">
                             <X className="w-4 h-4" />
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12px]">
                           <div>
-                            <label className="font-bold text-slate-700 block mb-1">Amount (₹)</label>
+                            <label className="font-medium text-[#3c4257] block mb-1">Amount (₹)</label>
                             <input
                               type="number"
                               placeholder="e.g. 500"
                               value={datePayAmount}
                               onChange={(e) => setDatePayAmount(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-extrabold text-slate-900 bg-slate-50 focus:outline-none focus:border-emerald-600"
+                              className="w-full px-2.5 py-1.5 rounded-md border border-[#d8dee4] font-medium text-[#1a1f36] bg-white tabular-nums focus:outline-none focus:border-[#635bff]"
                             />
                           </div>
 
                           <div>
-                            <label className="font-bold text-slate-700 block mb-1">Category</label>
+                            <label className="font-medium text-[#3c4257] block mb-1">Category</label>
                             <select
                               value={datePayCategory}
                               onChange={(e) => setDatePayCategory(e.target.value as any)}
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-900 bg-slate-50 focus:outline-none focus:border-emerald-600"
+                              className="w-full px-2.5 py-1.5 rounded-md border border-[#d8dee4] text-[#1a1f36] bg-white focus:outline-none focus:border-[#635bff]"
                             >
                               <option value="advance">Advance (Kharche / Cash)</option>
                               <option value="wage">Wage Settlement</option>
@@ -1541,11 +1401,11 @@ export default function WorkerProfileDossierModal({
                           </div>
 
                           <div>
-                            <label className="font-bold text-slate-700 block mb-1">Payment Method</label>
+                            <label className="font-medium text-[#3c4257] block mb-1">Payment Method</label>
                             <select
                               value={datePayMethod}
                               onChange={(e) => setDatePayMethod(e.target.value as any)}
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-900 bg-slate-50 focus:outline-none focus:border-emerald-600"
+                              className="w-full px-2.5 py-1.5 rounded-md border border-[#d8dee4] text-[#1a1f36] bg-white focus:outline-none focus:border-[#635bff]"
                             >
                               <option value="gpay">Google Pay</option>
                               <option value="phonepe">PhonePe</option>
@@ -1557,13 +1417,13 @@ export default function WorkerProfileDossierModal({
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">Notes / Remarks</label>
+                          <label className="font-medium text-[#3c4257] block mb-1">Notes / Remarks</label>
                           <input
                             type="text"
                             placeholder="e.g. Site advance paid by supervisor"
                             value={datePayNotes}
                             onChange={(e) => setDatePayNotes(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-900 bg-slate-50 focus:outline-none focus:border-emerald-600"
+                            className="w-full px-2.5 py-1.5 rounded-md border border-[#d8dee4] text-[12px] text-[#1a1f36] bg-white focus:outline-none focus:border-[#635bff]"
                           />
                         </div>
 
@@ -1572,14 +1432,14 @@ export default function WorkerProfileDossierModal({
                             type="button"
                             onClick={handleSaveCalendarPayment}
                             disabled={savingDatePayment}
-                            className="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all cursor-pointer"
+                            className="flex-1 py-1.5 px-3 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[12px] transition-colors cursor-pointer"
                           >
-                            {savingDatePayment ? 'Saving Payment...' : '💾 Save Payment Record'}
+                            {savingDatePayment ? 'Saving Payment...' : 'Save Payment Record'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setAddPaymentDateMode(false)}
-                            className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                            className="px-3 py-1.5 rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#3c4257] font-medium text-[12px]"
                           >
                             Cancel
                           </button>
@@ -1590,18 +1450,17 @@ export default function WorkerProfileDossierModal({
                 )}
               </div>
 
-              {/* 3. Detailed Attendance Logs Timeline List */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-blue-600" />
+                  <h4 className="text-[13px] font-semibold text-[#1a1f36] flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#635bff]" />
                     <span>Attendance Records List ({displayedAttendance.length})</span>
                   </h4>
                   {selectedCalendarDate && (
                     <button
                       type="button"
                       onClick={() => setSelectedCalendarDate(null)}
-                      className="text-xs font-bold text-blue-600 hover:underline"
+                      className="text-[12px] font-medium text-[#635bff] hover:underline"
                     >
                       Showing {selectedCalendarDate} • View All Logs
                     </button>
@@ -1609,51 +1468,48 @@ export default function WorkerProfileDossierModal({
                 </div>
 
                 {displayedAttendance.length === 0 ? (
-                  <div className="p-10 text-center bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500">
+                  <div className="p-8 text-center bg-[#f7f9fc] rounded-lg border border-[#e3e8ee] text-[12.5px] text-[#697386]">
                     No attendance records found for {selectedCalendarDate ? selectedCalendarDate : 'the selected period'}.
                   </div>
                 ) : (
-                  <div className="space-y-2.5">
+                  <div className="divide-y divide-[#e3e8ee] border border-[#e3e8ee] rounded-lg overflow-hidden">
                     {displayedAttendance
                       .slice()
                       .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
                       .map((r) => (
-                        <div
-                          key={r.id}
-                          className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-4 text-xs hover:border-blue-300 transition-all"
-                        >
+                        <div key={r.id} className="p-4 bg-white flex items-center justify-between gap-4 text-[12.5px] hover:bg-[#f7f9fc] transition-colors">
                           <div className="flex items-center gap-3.5">
-                            <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 shrink-0">
+                            <div className="p-2 rounded-md bg-[#f5f3ff] text-[#635bff] border border-[#e0dcff] shrink-0">
                               <Clock className="w-4 h-4" />
                             </div>
 
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-extrabold text-slate-900 text-sm">{r.date}</span>
-                                <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-black border border-blue-200">
+                                <span className="font-semibold text-[#1a1f36] tabular-nums">{r.date}</span>
+                                <span className="px-2 py-0.5 rounded bg-[#f5f3ff] text-[#635bff] text-[11px] font-medium border border-[#e0dcff] tabular-nums">
                                   {typeof r.hajri === 'number' ? r.hajri : 0} Hajri
                                 </span>
-                                <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-extrabold border border-emerald-200">
+                                <span className="px-2 py-0.5 rounded bg-[#eefcf6] text-[#00875a] text-[11px] font-medium border border-[#bcead5] tabular-nums">
                                   ₹{Math.round((typeof r.hajri === 'number' ? r.hajri : 0) * dailyRate).toLocaleString('en-IN')}
                                 </span>
                               </div>
-                              <p className="text-slate-500 text-xs font-medium mt-0.5">
-                                Site: <span className="font-bold text-slate-700">{siteMap.get(r.siteId) || 'Construction Site'}</span>
+                              <p className="text-[#697386] text-[12px] mt-0.5">
+                                Site: <span className="font-medium text-[#1a1f36]">{siteMap.get(r.siteId) || 'Construction Site'}</span>
                               </p>
-                              <div className="flex items-center gap-3 text-[11px] text-slate-500 mt-0.5">
+                              <div className="flex items-center gap-3 text-[11.5px] text-[#4f566b] mt-0.5">
                                 <span>In: <strong>{formatTime(r.checkInTime, '10:00 AM')}</strong></span>
                                 <span>Out: <strong>{formatTime(r.checkOutTime, '—')}</strong></span>
                                 {r.workedHours && <span>({r.workedHours} hrs)</span>}
                               </div>
-                              <p className="text-[10px] text-slate-400 mt-0.5">
+                              <p className="text-[11px] text-[#8792a2] mt-0.5">
                                 Method: {r.method === 'face_recognition' ? 'SFace Neural AI Match' : (r.method === 'worker_qr_whatsapp' ? '1-Tap QR Checkin' : (r.method || 'Manual Log'))}
                               </p>
                             </div>
                           </div>
 
                           <div className="text-right shrink-0">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-[10px] uppercase">
-                              <CheckCircle className="w-3 h-3 text-emerald-600" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#eefcf6] text-[#00875a] border border-[#bcead5] font-medium text-[11px]">
+                              <CheckCircle className="w-3 h-3" />
                               <span>Present</span>
                             </span>
                           </div>
@@ -1664,32 +1520,31 @@ export default function WorkerProfileDossierModal({
               </div>
             </div>
           ) : (
-            /* TAB 4: PHOTOS & AI BIOMETRICS */
             <div className="space-y-4">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-blue-600" />
+                <h3 className="text-[14px] font-semibold text-[#1a1f36] mb-0.5 flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[#635bff]" />
                   <span>SFace Reference Neural AI Face Vectors</span>
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Worker reference photos stored in Supabase & 128D neural vector embeddings in Firestore:
+                <p className="text-[12px] text-[#697386]">
+                  Worker reference photos stored in Supabase &amp; 128D neural vector embeddings in Firestore:
                 </p>
               </div>
 
               {photos.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500 space-y-2">
-                  <Camera className="w-8 h-8 text-slate-400 mx-auto" />
-                  <p className="font-bold text-slate-700">No standalone reference photos uploaded yet.</p>
-                  <p className="text-slate-400">Use &quot;Photos & AI&quot; on the workers tab to upload reference angles.</p>
+                <div className="p-8 text-center bg-[#f7f9fc] rounded-lg border border-[#e3e8ee] text-[12.5px] text-[#697386] space-y-2">
+                  <Camera className="w-7 h-7 text-[#a3acb9] mx-auto" />
+                  <p className="font-medium text-[#1a1f36]">No standalone reference photos uploaded yet.</p>
+                  <p className="text-[#8792a2]">Use &quot;Photos &amp; AI&quot; on the workers tab to upload reference angles.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {photos.map((ph) => (
-                    <div key={ph.id} className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100 relative group aspect-square">
+                    <div key={ph.id} className="rounded-lg overflow-hidden border border-[#e3e8ee] bg-[#f7f9fc] relative group aspect-square">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={ph.photoUrl} alt="Worker Face Angle" className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white text-xs font-bold transition-opacity p-2 text-center">
-                        <ShieldCheck className="w-5 h-5 text-emerald-400 mb-1" />
+                      <div className="absolute inset-0 bg-[#1a1f36]/65 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white text-[12px] font-medium transition-opacity p-2 text-center">
+                        <ShieldCheck className="w-5 h-5 text-[#4fd1c5] mb-1" />
                         <span>SFace 128D Vector Active</span>
                       </div>
                     </div>
@@ -1700,12 +1555,10 @@ export default function WorkerProfileDossierModal({
           )}
         </div>
 
-        {/* =====================================================================
-            FOOTER STATUS BAR
-            ===================================================================== */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div className="text-slate-500 text-[11px] font-medium text-center sm:text-left">
-            <span>Worker ID: <code className="font-mono text-slate-700">{worker.id}</code></span>
+        {/* FOOTER STATUS BAR */}
+        <div className={`p-4 bg-[#f7f9fc] border-t border-[#e3e8ee] shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] ${isFullPage ? 'rounded-b-lg border border-[#e3e8ee]' : ''}`}>
+          <div className="text-[#697386] text-[11.5px] text-center sm:text-left">
+            <span>Worker ID: <code className="font-mono text-[#1a1f36]">{worker.id}</code></span>
             <span className="mx-2">•</span>
             <span>Created: {worker.createdAt && typeof (worker.createdAt as any).toDate === 'function' ? (worker.createdAt as any).toDate().toLocaleDateString('en-IN') : new Date(worker.createdAt ? String(worker.createdAt) : Date.now()).toLocaleDateString('en-IN')}</span>
           </div>
@@ -1714,7 +1567,7 @@ export default function WorkerProfileDossierModal({
             {!isFullPage && onClose && (
               <button
                 onClick={onClose}
-                className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow transition-all active:scale-95"
+                className="px-4 py-1.5 rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#1a1f36] font-medium text-[12.5px] transition-colors"
               >
                 Close Profile
               </button>
@@ -1724,48 +1577,46 @@ export default function WorkerProfileDossierModal({
 
       </div>
 
-      {/* =====================================================================
-          MODAL: QUICK RECORD ADVANCE / PAYMENT
-          ===================================================================== */}
+      {/* MODAL: QUICK RECORD ADVANCE / PAYMENT */}
       {showAddPaymentModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 bg-[#0a2540]/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-white rounded-lg p-6 shadow-lg border border-[#e3e8ee] space-y-4">
+            <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-3">
               <div>
-                <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-blue-600" />
+                <h3 className="text-[16px] font-semibold text-[#1a1f36] flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-[#635bff]" />
                   <span>Give Advance / Kharcha</span>
                 </h3>
-                <p className="text-xs text-slate-500">Directly record payment to {worker.name}&apos;s Khata</p>
+                <p className="text-[12px] text-[#697386]">Directly record payment to {worker.name}&apos;s Khata</p>
               </div>
               <button
                 onClick={() => setShowAddPaymentModal(false)}
-                className="text-slate-400 hover:text-slate-700 text-xs font-bold"
+                className="p-1.5 rounded-md text-[#697386] hover:text-[#1a1f36] hover:bg-[#f7f9fc]"
               >
-                Cancel
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleRecordPayment} className="space-y-3.5 text-xs font-semibold">
+            <form onSubmit={handleRecordPayment} className="space-y-3.5 text-[12.5px]">
               <div>
-                <label className="text-slate-700 block mb-1">Amount (₹) *</label>
+                <label className="text-[#3c4257] font-medium block mb-1">Amount (₹) *</label>
                 <input
                   type="number"
                   required
                   placeholder="e.g. 2000"
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-extrabold text-slate-900 focus:outline-none focus:border-blue-600"
+                  className="w-full px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13.5px] font-medium text-[#1a1f36] tabular-nums focus:outline-none focus:border-[#635bff]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-slate-700 block mb-1">Category</label>
+                  <label className="text-[#3c4257] font-medium block mb-1">Category</label>
                   <select
                     value={payCategory}
                     onChange={(e: any) => setPayCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
                     <option value="advance">Worker Advance (Kharcha)</option>
                     <option value="wage">Final Wage Payout</option>
@@ -1773,30 +1624,30 @@ export default function WorkerProfileDossierModal({
                 </div>
 
                 <div>
-                  <label className="text-slate-700 block mb-1">Payment Method</label>
+                  <label className="text-[#3c4257] font-medium block mb-1">Payment Method</label>
                   <select
                     value={payMethod}
                     onChange={(e: any) => setPayMethod(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
                     <option value="gpay">GPay / Google Pay</option>
                     <option value="phonepe">PhonePe</option>
                     <option value="paytm">Paytm</option>
                     <option value="cash">Cash (Nagad)</option>
                     <option value="bank_transfer">Bank Transfer</option>
-                    <option value="razorpayx">⚡ RazorpayX Instant Payout</option>
+                    <option value="razorpayx">RazorpayX Instant Payout</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="text-slate-700 block mb-1">Notes / Remarks</label>
+                <label className="text-[#3c4257] font-medium block mb-1">Notes / Remarks</label>
                 <input
                   type="text"
                   placeholder="e.g. Paid to worker's wife / Diwali kharcha"
                   value={payNotes}
                   onChange={(e) => setPayNotes(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-blue-600"
+                  className="w-full px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                 />
               </div>
 
@@ -1804,7 +1655,7 @@ export default function WorkerProfileDossierModal({
                 <button
                   type="submit"
                   disabled={paySubmitting}
-                  className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg transition-all active:scale-95 disabled:opacity-50"
+                  className="w-full py-2 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[13px] transition-colors disabled:opacity-50"
                 >
                   {paySubmitting ? 'Saving to Khata...' : 'Confirm & Save Advance to Ledger'}
                 </button>
@@ -1814,22 +1665,20 @@ export default function WorkerProfileDossierModal({
         </div>
       )}
 
-      {/* =====================================================================
-          MODAL: RECEIPT SCREENSHOT ZOOM
-          ===================================================================== */}
+      {/* MODAL: RECEIPT SCREENSHOT ZOOM */}
       {previewReceiptUrl && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="max-w-lg w-full bg-white rounded-3xl p-4 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900">Payment Screenshot Proof</span>
+        <div className="fixed inset-0 z-50 bg-[#0a2540]/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <div className="max-w-lg w-full bg-white rounded-lg p-4 shadow-lg border border-[#e3e8ee] space-y-3">
+            <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-2">
+              <span className="text-[13px] font-semibold text-[#1a1f36]">Payment Screenshot Proof</span>
               <button
                 onClick={() => setPreviewReceiptUrl(null)}
-                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600"
+                className="p-1 rounded-md text-[#697386] hover:text-[#1a1f36] hover:bg-[#f7f9fc]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="rounded-2xl overflow-hidden max-h-[70vh] bg-slate-100 flex items-center justify-center">
+            <div className="rounded-md overflow-hidden max-h-[70vh] bg-[#f7f9fc] border border-[#e3e8ee] flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={previewReceiptUrl} alt="Receipt Screenshot" className="max-h-[70vh] object-contain w-full" />
             </div>

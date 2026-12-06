@@ -48,7 +48,7 @@ export const MobileNav: React.FC = () => {
   ];
 
   const secondaryItems: NavItem[] = [
-    { href: '/broadcast', label: 'Broadcast 📢', icon: Megaphone, desc: '1-Click WhatsApp announcements & notices' },
+    { href: '/broadcast', label: 'Broadcast', icon: Megaphone, desc: '1-Click WhatsApp announcements & notices' },
     { href: '/vendors', label: 'Vendors', icon: Store, desc: 'Material suppliers & payment ledger' },
     { href: '/supervisors', label: 'Supervisors', icon: UserCheck, desc: 'Manage site supervisors & WhatsApp' },
     { href: '/profile', label: 'My Profile', icon: User, desc: 'Registered contractor profile & settings' },
@@ -65,59 +65,56 @@ export const MobileNav: React.FC = () => {
     <>
       {/* Slide-Up "More Menu" Drawer for Mobile */}
       {showMoreMenu && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-slate-900 border-t border-slate-800 rounded-t-3xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white">
-                  <HardHat className="w-4 h-4" />
-                </div>
-                <span className="font-extrabold text-sm text-white">All Navigation Tabs</span>
-              </div>
-              <button
-                onClick={() => setShowMoreMenu(false)}
-                className="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 py-1">
-              {allItems.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setShowMoreMenu(false)}
-                    className={`flex items-center justify-between p-3 rounded-2xl transition-all ${
-                      isActive
-                        ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-600/30'
-                        : 'bg-slate-800/60 text-slate-300 hover:bg-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-xl ${isActive ? 'bg-white/20' : 'bg-slate-700/60 text-blue-400'}`}>
-                        <Icon className="w-5 h-5" />
+              <div className="fixed inset-0 z-50 flex flex-col justify-end bg-[#1a1f36]/40 backdrop-blur-[2px]">
+                <div className="bg-white border-t border-[#e3e8ee] rounded-t-xl p-5 space-y-4 shadow-xl max-h-[85vh] overflow-y-auto">
+                  <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-3">
+                    <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-md bg-[#1a1f36] flex items-center justify-center text-white">
+                          <HardHat className="w-4 h-4" />
+                        </div>
+                        <span className="font-semibold text-[14px] text-[#1a1f36]">Navigation</span>
                       </div>
-                      <div>
-                        <p className="text-xs font-bold">{item.label}</p>
-                        {item.desc && <p className="text-[10px] text-slate-400 font-normal">{item.desc}</p>}
-                      </div>
+                      <button
+                        onClick={() => setShowMoreMenu(false)}
+                        className="p-1.5 rounded-md text-[#697386] hover:text-[#1a1f36] hover:bg-[#f7f9fc]"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
                     </div>
-                    <ChevronRight className="w-4 h-4 opacity-60" />
-                  </Link>
-                );
-              })}
+
+                      <div className="grid grid-cols-1 gap-1.5 py-1">
+                  {allItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive =
+                      pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setShowMoreMenu(false)}
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-md transition-colors ${isActive
+                          ? 'bg-[#f7f9fc] text-[#635bff] font-medium border border-[#e3e8ee]'
+                          : 'text-[#3c4257] hover:bg-[#f7f9fc] hover:text-[#1a1f36]'
+                          }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Icon className={`w-4 h-4 ${isActive ? 'text-[#635bff]' : 'text-[#697386]'}`} />
+                          <div>
+                            <p className="text-[13px] font-medium">{item.label}</p>
+                            {item.desc && <p className="text-[11px] text-[#697386]">{item.desc}</p>}
+                          </div>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-[#8792a2]" />
+                      </Link>
+                    );
+                  })}
             </div>
           </div>
         </div>
       )}
 
-      {/* Mobile Bottom Navigation Bar with Horizontal Scroll & Quick More Button */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800/80 px-2 py-1.5 shadow-2xl">
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#e3e8ee] px-2 py-1.5">
         <div className="max-w-lg mx-auto flex items-center justify-between gap-1">
           {/* Scrollable Main Items */}
           <div
@@ -133,31 +130,30 @@ export const MobileNav: React.FC = () => {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex flex-col items-center justify-center gap-1 min-w-[62px] px-2 py-1.5 rounded-xl transition-all flex-shrink-0 ${
-                    isActive
-                      ? 'text-blue-400 bg-blue-500/15 font-extrabold border border-blue-500/30'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
+                            className = {`flex flex-col items-center justify-center gap-1 min-w-[60px] px-2 py-1 rounded-md transition-colors flex-shrink-0 ${isActive
+                                  ? 'text-[#635bff] bg-[#f7f9fc] font-medium'
+                                  : 'text-[#697386] hover:text-[#1a1f36]'
+                              }`
+                          }
                 >
                   <Icon className="w-4 h-4" />
-                  <span className="text-[10px] tracking-tight whitespace-nowrap">{item.label}</span>
+                  <span className="text-[10px] whitespace-nowrap">{item.label}</span>
                 </Link>
-              );
+                      );
             })}
-          </div>
+                    </div>
 
           {/* Quick "More" Trigger Button */}
           <button
             onClick={() => setShowMoreMenu(true)}
-            className={`flex flex-col items-center justify-center gap-1 min-w-[54px] px-2 py-1.5 rounded-xl transition-all flex-shrink-0 border border-slate-800 ${
-              isSecondaryActive || showMoreMenu
-                ? 'text-blue-400 bg-blue-500/15 font-bold border-blue-500/30'
-                : 'text-slate-400 bg-slate-800/60 hover:text-white'
-            }`}
+            className={`flex flex-col items-center justify-center gap-1 min-w-[52px] px-2 py-1 rounded-md transition-colors flex-shrink-0 ${showMoreMenu || isSecondaryActive
+              ? 'text-[#635bff] font-medium'
+              : 'text-[#697386] hover:text-[#1a1f36]'
+              }`}
             title="More Options"
           >
             <MoreHorizontal className="w-4 h-4" />
-            <span className="text-[10px] tracking-tight font-bold">More</span>
+            <span className="text-[10px]">More</span>
           </button>
         </div>
       </nav>

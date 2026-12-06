@@ -149,337 +149,334 @@ export default function SupervisorsPage() {
   });
 
   return (
-    <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Top Header - Razorpay Style */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-            Site Contacts & Leads
-          </span>
-          <h1 className="text-2xl font-extrabold text-slate-900">Supervisors ({supervisors.length})</h1>
-        </div>
+        <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 space-y-6">
+          {/* Top Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e3e8ee] pb-4">
+            <div>
+              <h1 className="text-2xl font-semibold text-[#1a1f36] tracking-tight">Supervisors ({supervisors.length})</h1>
+              <p className="text-[13px] text-[#4f566b] mt-0.5">Site contacts and WhatsApp attendance leads</p>
+            </div>
 
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition-all active:scale-95"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Supervisor</span>
-        </button>
-      </div>
-
-      {/* Search Input */}
-      <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-        <input
-          type="text"
-          placeholder="Search by supervisor name or phone..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-blue-600 shadow-sm"
-        />
-      </div>
-
-      {/* Content Grid */}
-      {loading ? (
-        <div className="py-12 text-center text-xs text-slate-500 animate-pulse font-medium">
-          Loading site supervisors...
-        </div>
-      ) : filteredSupervisors.length === 0 ? (
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-12 text-center space-y-3 shadow-sm">
-          <UserCheck className="w-10 h-10 text-slate-400 mx-auto" />
-          <p className="text-sm font-bold text-slate-800">No supervisors found</p>
-          <p className="text-xs text-slate-500">
-            Supervisors receive and send group selfie photos on WhatsApp for site attendance.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredSupervisors.map((s) => (
-            <div
-              key={s.id}
-              className={`bg-white border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 ${
-                s.active
-                  ? 'border-slate-200/80 shadow-sm hover:shadow-md hover:border-slate-300'
-                  : 'border-slate-200 bg-slate-50/60 opacity-70'
-              }`}
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[13px] transition-colors w-fit"
             >
+              <Plus className="w-4 h-4" />
+              <span>Add Supervisor</span>
+            </button>
+          </div>
+
+          {/* Search Input */}
+            <div className="relative max-w-sm">
+              <Search className="w-4 h-4 text-[#8792a2] absolute left-3 top-2.5" />
+              <input
+                type="text"
+                placeholder="Search by supervisor name or phone..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-9 pr-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] placeholder-[#8792a2] text-[13px] focus:outline-none focus:border-[#635bff] focus:ring-2 focus:ring-[#635bff]/15"
+              />
+            </div>
+
+            {/* Content Grid */}
+            {loading ? (
+                <div className="py-12 text-center text-[13px] text-[#697386]">
+                  Loading site supervisors...
+                </div>
+                ) : filteredSupervisors.length === 0 ? (
+                    <div className="bg-white border border-[#e3e8ee] rounded-lg p-12 text-center space-y-2">
+                      <UserCheck className="w-8 h-8 text-[#8792a2] mx-auto" />
+                      <p className="text-[14px] font-semibold text-[#1a1f36]">No supervisors found</p>
+                      <p className="text-[13px] text-[#697386]">
+                        Supervisors receive and send group selfie photos on WhatsApp for site attendance.
+                      </p>
+                    </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {filteredSupervisors.map((s) => (
+                          <div
+                            key={s.id}
+                            className={`bg-white border rounded-lg p-5 transition-colors flex flex-col justify-between gap-4 ${s.active
+                              ? 'border-[#e3e8ee] hover:border-[#cbd5e1]'
+                              : 'border-[#e3e8ee] bg-[#f7f9fc] opacity-75'
+                              }`}
+                          >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1">
-                    <h3 className="text-base font-extrabold text-slate-900 tracking-tight">{s.name}</h3>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
-                      s.active
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-slate-100 text-slate-600 border-slate-200'
-                    }">
-                      {s.active ? '● Active' : '○ Inactive'}
+                  <div className="space-y-1 min-w-0">
+                    <h3 className="text-[15px] font-semibold text-[#1a1f36] tracking-tight truncate">{s.name}</h3>
+                    <div
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium ${
+                          s.active
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-[#f7f9fc] text-[#697386] border border-[#e3e8ee]'
+                        }`}
+                    >
+                      {s.active ? 'Active' : 'Inactive'}
                     </div>
                   </div>
 
                   {/* Card Action Controls (Edit & Delete) */}
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       onClick={() => handleOpenEditModal(s)}
-                      className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors"
+                      className="p-1.5 rounded-md bg-white hover:bg-[#f7f9fc] text-[#4f566b] border border-[#d8dee4] transition-colors"
                       title="Edit Supervisor Details"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleToggleActive(s.id, s.active)}
-                      className={`p-1.5 rounded-lg border transition-colors ${
-                        s.active
-                          ? 'text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100'
-                          : 'text-slate-500 border-slate-200 bg-slate-100 hover:bg-slate-200'
+                          className={`p-1.5 rounded-md border transition-colors ${s.active
+                              ? 'text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100'
+                          : 'text-[#697386] border-[#d8dee4] bg-[#f7f9fc] hover:bg-[#edf1f7]'
                       }`}
-                      title={s.active ? 'Deactivate Supervisor' : 'Activate Supervisor'}
+                        title={s.active ? 'Deactivate Supervisor' : 'Activate Supervisor'}
                     >
-                      {s.active ? <CheckCircle className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
-                    </button>
-                    <button
-                      onClick={() => handleDeleteSupervisor(s.id, s.name)}
-                      className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors"
-                      title="Delete Supervisor"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                        {s.active ? <CheckCircle className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                      </button>
+                      <button
+                        onClick={() => handleDeleteSupervisor(s.id, s.name)}
+                        className="p-1.5 rounded-md bg-white hover:bg-rose-50 text-[#697386] hover:text-rose-600 border border-[#d8dee4] transition-colors"
+                        title="Delete Supervisor"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                 </div>
 
-                <div className="space-y-1.5 text-xs border-t border-slate-100 pt-3">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold w-full truncate">
-                    <MessageSquare className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span className="truncate">WhatsApp: {s.whatsappNumber}</span>
-                  </div>
+                    <div className="space-y-1.5 text-[12.5px] border-t border-[#e3e8ee] pt-3">
+                      <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#f7f9fc] border border-[#e3e8ee] text-[#3c4257] font-medium w-full truncate">
+                        <MessageSquare className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span className="truncate font-mono text-[12px]">WhatsApp: {s.whatsappNumber}</span>
+                      </div>
 
-                  {s.phone && s.phone !== s.whatsappNumber && (
-                    <div className="flex items-center gap-2 text-slate-600 px-1 pt-0.5">
-                      <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>Alt: {s.phone}</span>
-                    </div>
+                      {s.phone && s.phone !== s.whatsappNumber && (
+                          <div className="flex items-center gap-2 text-[#4f566b] px-1 pt-0.5">
+                            <Phone className="w-3.5 h-3.5 text-[#8792a2] shrink-0" />
+                            <span className="font-mono text-[12px]">Alt: {s.phone}</span>
+                          </div>
                   )}
 
-                  {s.email && (
-                    <div className="flex items-center gap-2 text-slate-500 px-1">
-                      <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{s.email}</span>
-                    </div>
+                          {s.email && (
+                              <div className="flex items-center gap-2 text-[#697386] px-1">
+                                <Mail className="w-3.5 h-3.5 text-[#8792a2] shrink-0" />
+                                <span className="truncate">{s.email}</span>
+                              </div>
                   )}
-                </div>
+                            </div>
               </div>
 
               {/* Bottom Quick Edit Trigger */}
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[10px] text-slate-400 font-medium">Supervisor Contact</span>
-                <button
-                  onClick={() => handleOpenEditModal(s)}
-                  className="text-xs font-extrabold text-blue-600 hover:text-blue-700 flex items-center gap-1"
-                >
-                  <Pencil className="w-3 h-3" />
-                  <span>Edit Details</span>
-                </button>
-              </div>
-            </div>
+                        <div className="pt-2.5 border-t border-[#e3e8ee] flex items-center justify-between">
+                          <span className="text-[11.5px] text-[#697386]">Supervisor contact</span>
+                          <button
+                            onClick={() => handleOpenEditModal(s)}
+                            className="text-[12.5px] font-medium text-[#635bff] hover:text-[#5469d4] flex items-center gap-1"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            <span>Edit details</span>
+                          </button>
+                        </div>
+                      </div>
           ))}
-        </div>
+                    </div>
       )}
 
-      {/* Add Supervisor Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-2xl text-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-lg font-extrabold text-slate-900">Register Site Supervisor</h2>
-              <button onClick={() => setShowAddModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+                    {/* Add Supervisor Modal */}
+                    {showAddModal && (
+                              <div className="fixed inset-0 z-50 bg-[#1a1f36]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+                                <div className="max-w-md w-full bg-white border border-[#e3e8ee] rounded-lg p-6 space-y-4 shadow-[0_15px_35px_rgba(60,66,87,0.12),0_5px_15px_rgba(0,0,0,0.06)] text-[#1a1f36]">
+                                  <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-3">
+                                    <h2 className="text-base font-semibold text-[#1a1f36]">Register Site Supervisor</h2>
+                                    <button onClick={() => setShowAddModal(false)} className="p-1 rounded-md text-[#697386] hover:text-[#1a1f36]">
+                                      <X className="w-4 h-4" />
+                                    </button>
+                                  </div>
 
-            {errorMsg && (
-              <p className="text-xs p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold">
-                {errorMsg}
-              </p>
+                                  {errorMsg && (
+                                      <p className="text-[12.5px] p-2.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                                        {errorMsg}
+                                      </p>
             )}
 
-            <form onSubmit={handleCreateSupervisor} className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Supervisor Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Ramesh Supervisor"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
-                />
-              </div>
+                                        <form onSubmit={handleCreateSupervisor} className="space-y-3.5">
+                                          <div>
+                                              <label className="text-[12.5px] font-medium text-[#3c4257] block mb-1">
+                                                Supervisor Full Name *
+                                              </label>
+                                              <input
+                                                type="text"
+                                                required
+                                                placeholder="e.g. Ramesh Supervisor"
+                                                value={name}
+                                                onChange={(e) => setName(e.target.value)}
+                                                className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                                              />
+                                          </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  WhatsApp Number (For Bot Messages) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. +91 98765 43210"
-                  value={whatsappNumber}
-                  onChange={(e) => setWhatsappNumber(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
-                />
-              </div>
+                                          <div>
+                                              <label className="text-[12.5px] font-medium text-[#3c4257] block mb-1">
+                                                WhatsApp Number (For Bot Messages) *
+                                              </label>
+                                              <input
+                                                type="text"
+                                                required
+                                                placeholder="e.g. +91 98765 43210"
+                                                value={whatsappNumber}
+                                                onChange={(e) => setWhatsappNumber(e.target.value)}
+                                                className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                                              />
+                                          </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Alternate Phone (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. +91 91234 56789"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
-                />
-              </div>
+                                          <div>
+                                              <label className="text-[12.5px] font-medium text-[#3c4257] block mb-1">
+                                                Alternate Phone (Optional)
+                                              </label>
+                                              <input
+                                                type="text"
+                                                placeholder="e.g. +91 91234 56789"
+                                                value={phone}
+                                                onChange={(e) => setPhone(e.target.value)}
+                                                className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                                              />
+                                          </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Email Address (Optional)
-                </label>
-                <input
-                  type="email"
-                  placeholder="e.g. supervisor@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
-                />
-              </div>
+                                          <div>
+                                              <label className="text-[12.5px] font-medium text-[#3c4257] block mb-1">
+                                                Email Address (Optional)
+                                              </label>
+                                              <input
+                                                type="email"
+                                                placeholder="e.g. supervisor@company.com"
+                                                value={email}
+                                                onChange={(e) => setEmail(e.target.value)}
+                                                className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                                              />
+                                          </div>
 
-              <div className="flex items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition-all"
-                >
-                  {submitting ? 'Registering...' : 'Register Supervisor'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                                            <div className="flex items-center gap-2 pt-3 border-t border-[#e3e8ee]">
+                                              <button
+                                                type="button"
+                                                onClick={() => setShowAddModal(false)}
+                                                className="flex-1 py-2 rounded-md bg-white hover:bg-[#f7f9fc] border border-[#d8dee4] text-[#3c4257] font-medium text-[13px] transition-colors"
+                                              >
+                                                Cancel
+                                              </button>
+                                              <button
+                                                type="submit"
+                                                disabled={submitting}
+                                                className="flex-1 py-2 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[13px] transition-colors"
+                                              >
+                                                {submitting ? 'Registering...' : 'Register Supervisor'}
+                                              </button>
+                                            </div>
+                                        </form>
+                                      </div>
+                                    </div>
+                                  )}
 
-      {/* Edit Supervisor Modal */}
-      {editingSupervisor && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-2xl text-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                <Pencil className="w-5 h-5 text-blue-600" />
-                <span>Edit Supervisor Details</span>
-              </h2>
-              <button
-                onClick={() => setEditingSupervisor(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+                                  {/* Edit Supervisor Modal */}
+                                  {editingSupervisor && (
+                                            <div className="fixed inset-0 z-50 bg-[#1a1f36]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+                                              <div className="max-w-md w-full bg-white border border-[#e3e8ee] rounded-lg p-6 space-y-4 shadow-[0_15px_35px_rgba(60,66,87,0.12),0_5px_15px_rgba(0,0,0,0.06)] text-[#1a1f36]">
+                                                <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-3">
+                                                  <h2 className="text-base font-semibold text-[#1a1f36] flex items-center gap-2">
+                                                    <Pencil className="w-4 h-4 text-[#635bff]" />
+                                                    <span>Edit Supervisor Details</span>
+                                                  </h2>
+                                                  <button
+                                                    onClick={() => setEditingSupervisor(null)}
+                                                    className="p-1 rounded-md text-[#697386] hover:text-[#1a1f36]"
+                                                  >
+                                                    <X className="w-4 h-4" />
+                                                  </button>
+                                                </div>
 
-            {editErrorMsg && (
-              <p className="text-xs p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold">
-                {editErrorMsg}
-              </p>
+                                                {editErrorMsg && (
+                                                    <p className="text-[12.5px] p-2.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                                                      {editErrorMsg}
+                                                    </p>
             )}
 
-            <form onSubmit={handleUpdateSupervisor} className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Supervisor Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600"
-                />
-              </div>
+                                                      <form onSubmit={handleUpdateSupervisor} className="space-y-3.5">
+                                                        <div>
+                                                            <label className="text-[12.5px] font-medium text-[#3c4257] block mb-1">
+                                                              Supervisor Full Name *
+                                                            </label>
+                                                            <input
+                                                              type="text"
+                                                              required
+                                                              value={editName}
+                                                              onChange={(e) => setEditName(e.target.value)}
+                                                              className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                                                            />
+                                                        </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  WhatsApp Number *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editWhatsappNumber}
-                  onChange={(e) => setEditWhatsappNumber(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
-                />
-              </div>
+                                                        <div>
+                                                            <label className="text-[12.5px] font-medium text-[#3c4257] block mb-1">
+                                                              WhatsApp Number *
+                                                            </label>
+                                                            <input
+                                                              type="text"
+                                                              required
+                                                              value={editWhatsappNumber}
+                                                              onChange={(e) => setEditWhatsappNumber(e.target.value)}
+                                                              className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                                                            />
+                                                        </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Alternate Phone Number
-                </label>
-                <input
-                  type="text"
-                  value={editPhone}
-                  onChange={(e) => setEditPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
-                />
-              </div>
+                                                        <div>
+                                                            <label className="text-[12.5px] font-medium text-[#3c4257] block mb-1">
+                                                              Alternate Phone Number
+                                                            </label>
+                                                            <input
+                                                              type="text"
+                                                              value={editPhone}
+                                                              onChange={(e) => setEditPhone(e.target.value)}
+                                                              className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                                                            />
+                                                        </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  value={editEmail}
-                  onChange={(e) => setEditEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600"
-                />
-              </div>
+                                                        <div>
+                                                            <label className="text-[12.5px] font-medium text-[#3c4257] block mb-1">
+                                                              Email Address
+                                                            </label>
+                                                            <input
+                                                              type="email"
+                                                              value={editEmail}
+                                                              onChange={(e) => setEditEmail(e.target.value)}
+                                                              className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                                                            />
+                                                        </div>
 
-              {/* Active Toggle */}
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xs font-bold text-slate-700">Supervisor Active Status</span>
-                <button
-                  type="button"
-                  onClick={() => setEditActive(!editActive)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold border transition-all ${
-                    editActive
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                      : 'bg-slate-200 text-slate-700 border-slate-300'
-                  }`}
-                >
-                  {editActive ? '✓ Active' : '○ Inactive'}
+                                                        {/* Active Toggle */}
+                                                          <div className="flex items-center justify-between p-3 rounded-md bg-[#f7f9fc] border border-[#e3e8ee]">
+                                                            <span className="text-[12.5px] font-medium text-[#3c4257]">Supervisor Active Status</span>
+                                                            <button
+                                                              type="button"
+                                                              onClick={() => setEditActive(!editActive)}
+                                                              className={`px-3 py-1 rounded-md text-[12px] font-medium border transition-colors ${editActive
+                                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                                : 'bg-white text-[#697386] border-[#d8dee4]'
+                                                                }`}
+                                                            >
+                  {editActive ? 'Active' : 'Inactive'}
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
+              <div className="flex items-center gap-2 pt-3 border-t border-[#e3e8ee]">
                 <button
                   type="button"
                   onClick={() => setEditingSupervisor(null)}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
+                  className="flex-1 py-2 rounded-md bg-white hover:bg-[#f7f9fc] border border-[#d8dee4] text-[#3c4257] font-medium text-[13px] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={editSubmitting}
-                  className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition-all"
+                  className="flex-1 py-2 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium text-[13px] transition-colors"
                 >
                   {editSubmitting ? 'Saving...' : 'Save Changes'}
                 </button>

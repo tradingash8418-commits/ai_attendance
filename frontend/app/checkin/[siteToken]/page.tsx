@@ -125,105 +125,105 @@ export default function WorkerCheckInPage() {
   }, [startVerification]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 selection:bg-amber-500 selection:text-slate-950 font-sans">
-      <div className="w-full max-w-sm bg-slate-900/90 border border-slate-800 backdrop-blur-xl rounded-3xl p-6 shadow-2xl space-y-6 text-center">
-        {/* Branding Header */}
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] font-extrabold uppercase tracking-wider">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Site Check-In</span>
-          </div>
-          <h1 className="text-xl font-extrabold text-white tracking-tight">Contractor AI</h1>
-          <p className="text-xs text-slate-400">Worker Attendance via Site QR</p>
-        </div>
-
-        {/* Dynamic State Panels */}
-
-        {/* 1. Requesting / Verifying State */}
-        {(step === 'idle' || step === 'requesting_location' || step === 'verifying') && (
-          <div className="py-8 space-y-4">
-            <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-4 border-amber-500/20 border-t-amber-500 animate-spin" />
-              <Navigation className="w-8 h-8 text-amber-400 animate-pulse" />
-            </div>
-
+        <div className="min-h-screen bg-[#f7f9fc] text-[#1a1f36] flex flex-col items-center justify-center p-4 selection:bg-[#635bff] selection:text-white font-sans">
+          <div className="w-full max-w-sm bg-white border border-[#e3e8ee] rounded-lg p-6 shadow-[0_15px_35px_rgba(60,66,87,0.08),0_5px_15px_rgba(0,0,0,0.04)] space-y-6 text-center">
+            {/* Branding Header */}
             <div className="space-y-1">
-              <h2 className="text-base font-bold text-white">
-                {step === 'requesting_location'
-                  ? 'Requesting GPS Location...'
-                  : 'Verifying Site Geofence...'}
-              </h2>
-              <p className="text-xs text-slate-400 max-w-[240px] mx-auto">
-                {step === 'requesting_location'
-                  ? 'Please allow location permission when prompted by your phone browser.'
-                  : 'Matching your physical location with the site boundary.'}
-              </p>
-            </div>
-          </div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#f7f9fc] border border-[#e3e8ee] text-[#4f566b] text-[11px] font-medium">
+                  <Building2 className="w-3.5 h-3.5 text-[#635bff]" />
+                  <span>Site Check-In</span>
+                </div>
+                <h1 className="text-lg font-semibold text-[#1a1f36] tracking-tight pt-1">Contractor AI</h1>
+                <p className="text-[12.5px] text-[#697386]">Worker Attendance via Site QR</p>
+              </div>
+
+              {/* Dynamic State Panels */}
+
+              {/* 1. Requesting / Verifying State */}
+              {(step === 'idle' || step === 'requesting_location' || step === 'verifying') && (
+                <div className="py-8 space-y-4">
+                    <div className="relative w-14 h-14 mx-auto flex items-center justify-center">
+                      <div className="absolute inset-0 rounded-full border-2 border-[#e3e8ee] border-t-[#635bff] animate-spin" />
+                      <Navigation className="w-5 h-5 text-[#635bff]" />
+                    </div>
+
+                    <div className="space-y-1">
+                        <h2 className="text-[15px] font-semibold text-[#1a1f36]">
+                          {step === 'requesting_location'
+                            ? 'Requesting GPS Location...'
+                            : 'Verifying Site Geofence...'}
+                        </h2>
+                          <p className="text-[12.5px] text-[#697386] max-w-[240px] mx-auto">
+                            {step === 'requesting_location'
+                              ? 'Please allow location permission when prompted by your phone browser.'
+                              : 'Matching your physical location with the site boundary.'}
+                          </p>
+                        </div>
+                    </div>
         )}
 
-        {/* 2. Verified State */}
-        {step === 'verified' && result && (
-          <div className="py-6 space-y-5 animate-in fade-in zoom-in duration-300">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/10">
-              <ShieldCheck className="w-9 h-9" />
-            </div>
+                    {/* 2. Verified State */}
+                    {step === 'verified' && result && (
+                          <div className="py-6 space-y-4">
+                            <div className="w-12 h-12 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                              <ShieldCheck className="w-6 h-6" />
+                            </div>
 
-            <div className="space-y-1">
-              <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
-                Location Verified ✅
-              </span>
-              <h2 className="text-lg font-extrabold text-white">{result.siteName}</h2>
-              {result.siteAddress && (
-                <p className="text-xs text-slate-400 flex items-center justify-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                            <div className="space-y-1">
+                                <span className="text-[11.5px] font-medium text-emerald-700">
+                                  Location Verified
+                                </span>
+                                <h2 className="text-base font-semibold text-[#1a1f36]">{result.siteName}</h2>
+                                {result.siteAddress && (
+                <p className="text-[12.5px] text-[#697386] flex items-center justify-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#8792a2] shrink-0" />
                   <span>{result.siteAddress}</span>
                 </p>
               )}
             </div>
 
-            <div className="rounded-2xl bg-slate-950/60 border border-slate-800/80 p-3.5 text-xs text-slate-300 space-y-1">
-              <p className="font-semibold text-emerald-300">Opening WhatsApp automatically...</p>
-              <p className="text-[11px] text-slate-400">Send your selfie on WhatsApp to finish check-in</p>
+            <div className="rounded-md bg-[#f7f9fc] border border-[#e3e8ee] p-3 text-[12.5px] text-[#3c4257] space-y-0.5">
+              <p className="font-medium text-emerald-700">Opening WhatsApp automatically...</p>
+              <p className="text-[11.5px] text-[#697386]">Send your selfie on WhatsApp to finish check-in</p>
             </div>
 
             <a
               href={result.whatsappUrl}
-              className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-sm shadow-xl shadow-emerald-600/30 transition-all"
+              className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[13.5px] transition-colors"
             >
-              <MessageCircle className="w-5 h-5" />
+              <MessageCircle className="w-4 h-4" />
               <span>Tap to Open WhatsApp</span>
             </a>
           </div>
+                                )}
+
+                                {/* 3. Error State */}
+                                {step === 'error' && (
+                                      <div className="py-6 space-y-4">
+                                        <div className="w-12 h-12 mx-auto rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+                                          <AlertTriangle className="w-6 h-6" />
+                                        </div>
+
+                                          <div className="space-y-1">
+                                            <h2 className="text-[15px] font-semibold text-rose-700">{errorMessage}</h2>
+                                            {errorDetails && <p className="text-[12.5px] text-[#697386]">{errorDetails}</p>}
+                                          </div>
+
+                                          <button
+                                            onClick={startVerification}
+                                            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-md bg-white hover:bg-[#f7f9fc] text-[#3c4257] font-medium text-[13px] border border-[#d8dee4] transition-colors"
+                                          >
+                                            <RefreshCw className="w-4 h-4 text-[#697386]" />
+                                            <span>Try Again</span>
+                                          </button>
+                                        </div>
         )}
 
-        {/* 3. Error State */}
-        {step === 'error' && (
-          <div className="py-6 space-y-4 animate-in fade-in duration-200">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shadow-lg shadow-rose-500/10">
-              <AlertTriangle className="w-8 h-8" />
-            </div>
-
-            <div className="space-y-1.5">
-              <h2 className="text-base font-bold text-rose-400">{errorMessage}</h2>
-              {errorDetails && <p className="text-xs text-slate-400">{errorDetails}</p>}
-            </div>
-
-            <button
-              onClick={startVerification}
-              className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-white font-bold text-xs border border-slate-700 transition-all"
-            >
-              <RefreshCw className="w-4 h-4" />
-              <span>Try Again</span>
-            </button>
-          </div>
-        )}
-
-        {/* Footer info */}
-        <div className="pt-2 border-t border-slate-800/80 text-[10px] text-slate-500">
-          Target UX: Scan QR → Allow Location → Send Selfie → Done
-        </div>
-      </div>
-    </div>
-  );
+                                        {/* Footer info */}
+                                          <div className="pt-3 border-t border-[#e3e8ee] text-[11px] text-[#8792a2]">
+                                            Scan QR → Allow Location → Send Selfie → Done
+                                          </div>
+                                        </div>
+                                      </div>
+                                      );
 }

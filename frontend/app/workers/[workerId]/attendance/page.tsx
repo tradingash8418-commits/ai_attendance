@@ -33,47 +33,47 @@ export default function WorkerAttendancePage() {
   }, [loadWorker]);
 
   return (
-    <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {/* Top Navigation */}
-      <div className="flex items-center justify-between">
-        <Link
-          href="/workers"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 hover:text-blue-600 hover:border-blue-300 shadow-sm transition-all"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Workers Directory</span>
-        </Link>
-      </div>
-
-      {loading ? (
-        <div className="py-24 text-center text-xs text-slate-500 animate-pulse font-medium">
-          Loading worker 360° profile intelligence...
-        </div>
-      ) : !worker ? (
-        <div className="razorpay-card p-12 text-center space-y-3">
-          <Users className="w-10 h-10 text-slate-400 mx-auto" />
-          <p className="text-base font-extrabold text-slate-800">Worker record not found</p>
-          <p className="text-xs text-slate-500">
-            The requested worker profile could not be found or has been deleted.
-          </p>
+      <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+        {/* Top Navigation */}
+        <div className="flex items-center justify-between">
           <Link
             href="/workers"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[12.5px] font-medium text-[#3c4257] hover:text-[#1a1f36] hover:bg-[#f7f9fc] transition-colors"
           >
-            <span>Go to Workers Directory</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Workers Directory</span>
           </Link>
         </div>
-      ) : (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <WorkerProfileDossierModal
-            worker={worker}
-            isFullPage={true}
-            defaultTab="attendance"
-            onWorkerUpdated={() => loadWorker(true)}
-          />
-        </div>
+
+        {loading ? (
+            <div className="py-24 text-center text-[13px] text-[#697386]">
+              Loading worker attendance history...
+            </div>
+            ) : !worker ? (
+                <div className="border border-[#e3e8ee] rounded-lg bg-white p-12 text-center space-y-3">
+                  <Users className="w-8 h-8 text-[#8792a2] mx-auto" />
+                  <p className="text-[15px] font-semibold text-[#1a1f36]">Worker record not found</p>
+                  <p className="text-[13px] text-[#697386]">
+                    The requested worker profile could not be found or has been deleted.
+                  </p>
+                  <Link
+                    href="/workers"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white text-[13px] font-medium transition-colors"
+                  >
+                    <span>Go to Workers Directory</span>
+                  </Link>
+                </div>
+                ) : (
+                  <div className="bg-white rounded-lg border border-[#e3e8ee] overflow-hidden">
+                    <WorkerProfileDossierModal
+                      worker={worker}
+                      isFullPage={true}
+                      defaultTab="attendance"
+                      onWorkerUpdated={() => loadWorker(true)}
+                    />
+                  </div>
       )}
-    </div>
-  );
+                </div>
+                );
 }
 
