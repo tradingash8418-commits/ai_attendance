@@ -96,4 +96,25 @@ export class OrgContextService {
 
     return orgSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
   }
+
+  /**
+   * Fetches the display name of an organization from organizations/{orgId}.
+   */
+  public static async getOrganizationName(
+    orgId: string = this.getOrgId(),
+    customDb: Firestore = db
+  ): Promise<string> {
+    if (!orgId) return '';
+    try {
+      const orgRef = doc(customDb, 'organizations', orgId);
+      const orgSnap = await getDoc(orgRef);
+      if (orgSnap.exists()) {
+        const name = orgSnap.data()?.name;
+        return typeof name === 'string' ? name.trim() : '';
+      }
+    } catch (err) {
+      console.warn('[OrgContextService] Could not resolve organization name:', err);
+    }
+    return '';
+  }
 }

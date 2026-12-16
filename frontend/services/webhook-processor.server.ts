@@ -60,6 +60,14 @@ export class WebhookProcessorServer {
       const supervisor = await SupervisorsService.getSupervisorByWhatsAppNumber(normalizedSender);
       const resolvedOrgId = (supervisor as any)?.organizationId || (supervisor as any)?.orgId || OrgContextService.getOrgId();
 
+      let cachedOrgName: string | null = null;
+      const getOrgFooter = async (): Promise<string> => {
+        if (cachedOrgName === null) {
+          cachedOrgName = await OrgContextService.getOrganizationName(resolvedOrgId);
+        }
+        return cachedOrgName ? `\n🏢 *Organization:* ${cachedOrgName}` : '';
+      };
+
       console.log(
         `[WebhookProcessor] Incoming message ID: ${rawMessageId}, Sender: ${normalizedSender}, ` +
         `Type: ${messageType}, OrgId: ${resolvedOrgId}, Timestamp: ${new Date(messageTimestampMs).toISOString()}`
@@ -307,7 +315,8 @@ export class WebhookProcessorServer {
             confirmationMsg +=
               `\n💰 *Total Distributed:* ₹${splitTotal.toLocaleString('en-IN')}\n` +
               `📅 *Date:* ${recentPayment.paymentDate}\n\n` +
-              `Sabhi workers ke individual khate mein advance update ho gaya hai! 📊`;
+              `Sabhi workers ke individual khate mein advance update ho gaya hai! 📊` +
+              (await getOrgFooter());
 
             await WhatsAppService.sendMessage(normalizedSender, confirmationMsg);
 
@@ -386,7 +395,8 @@ export class WebhookProcessorServer {
               `💵 *Amount:* ₹${recentPayment.amount.toFixed(2)}\n` +
               `📒 *Khata Category:* ${typeLabel}\n` +
               `📅 *Date:* ${recentPayment.paymentDate}\n\n` +
-              `Ledger & Khata have been updated with your remark! 📊`;
+              `Ledger & Khata have been updated with your remark! 📊` +
+              (await getOrgFooter());
 
             await WhatsAppService.sendMessage(normalizedSender, confirmationMsg);
 
@@ -439,7 +449,8 @@ export class WebhookProcessorServer {
               `💳 *Payment Mode:* 💵 CASH (Direct Entry)\n` +
               `📒 *Khata Category:* Worker Advance / Kharcha\n` +
               `📅 *Date:* ${today}\n\n` +
-              `Worker balance updated in Khata! 📊`;
+              `Worker balance updated in Khata! 📊` +
+              (await getOrgFooter());
 
             await WhatsAppService.sendMessage(normalizedSender, confirmationMsg);
 
@@ -480,7 +491,8 @@ export class WebhookProcessorServer {
               `💳 *Payment Mode:* 💵 CASH (Direct Entry)\n` +
               `📒 *Ledger Category:* ${label}\n` +
               `📅 *Date:* ${today}\n\n` +
-              `Expense registered in accounting ledger! 📊`;
+              `Expense registered in accounting ledger! 📊` +
+              (await getOrgFooter());
 
             await WhatsAppService.sendMessage(normalizedSender, confirmationMsg);
 
@@ -632,7 +644,8 @@ export class WebhookProcessorServer {
           `💳 *Method / App:* ${paymentData.paymentMethod.toUpperCase()}\n` +
           `📱 *UPI / Ref:* ${paymentData.upiId || 'Direct UPI'}\n` +
           `📅 *Date:* ${dateDisplay}\n\n` +
-          `Sabhi workers ke individual khate mein advance credit/record ho chuka hai! 📊`;
+          `Sabhi workers ke individual khate mein advance credit/record ho chuka hai! 📊` +
+          (await getOrgFooter());
 
         await WhatsAppService.sendMessage(normalizedSender, confirmationMsg);
 
@@ -754,7 +767,8 @@ export class WebhookProcessorServer {
           `💳 *Method / App:* ${paymentData.paymentMethod.toUpperCase()}\n` +
           `📱 *UPI / Ref:* ${paymentData.upiId || 'Direct UPI'}\n` +
           `📅 *Date:* ${dateDisplay}\n\n` +
-          `Ledger & Khata balance have been successfully updated! 📊`;
+          `Ledger & Khata balance have been successfully updated! 📊` +
+          (await getOrgFooter());
 
         await WhatsAppService.sendMessage(normalizedSender, confirmationMsg);
       } else {
@@ -763,7 +777,8 @@ export class WebhookProcessorServer {
           `📸 *Payment Screenshot Saved in Ledger!*\n\n` +
           `👤 *Paid To:* ${displayName}\n` +
           `📅 *Date:* ${today}\n\n` +
-          `Aapka receipt save ho gaya hai aur Khata / Payments page par live dikh raha hai! 📊`
+          `Aapka receipt save ho gaya hai aur Khata / Payments page par live dikh raha hai! 📊` +
+          (await getOrgFooter())
         );
       }
 
