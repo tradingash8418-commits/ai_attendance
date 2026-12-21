@@ -223,7 +223,7 @@ export class PaymentLedgerService {
       );
 
       const totalAdvancesPaid = workerPayments
-        .filter((p) => p.category === 'advance' || p.category === 'kharcha')
+        .filter((p) => p.category === 'advance' || p.category === 'kharcha' || p.category === 'travelling')
         .reduce((sum, p) => sum + p.amount, 0);
 
       const totalWagesPaid = workerPayments
@@ -256,7 +256,7 @@ export class PaymentLedgerService {
     const registeredWorkerCodes = new Set(workers.map((w) => w.workerCode).filter(Boolean));
 
     const unlinkedWorkerPayments = payments.filter((p) => {
-      if (p.category !== 'advance' && p.category !== 'kharcha' && p.category !== 'wage') return false;
+      if (p.category !== 'advance' && p.category !== 'kharcha' && p.category !== 'travelling' && p.category !== 'wage') return false;
       const isLinkedToRegistered =
         (p.workerId && registeredWorkerIds.has(p.workerId)) ||
         (p.workerCode && registeredWorkerCodes.has(p.workerCode));
@@ -272,7 +272,7 @@ export class PaymentLedgerService {
 
     for (const [tempName, tempPayments] of Object.entries(unlinkedGrouped)) {
       const totalAdvancesPaid = tempPayments
-        .filter((p) => p.category === 'advance' || p.category === 'kharcha')
+        .filter((p) => p.category === 'advance' || p.category === 'kharcha' || p.category === 'travelling')
         .reduce((sum, p) => sum + p.amount, 0);
 
       const totalWagesPaid = tempPayments

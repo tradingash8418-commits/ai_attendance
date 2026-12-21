@@ -256,9 +256,9 @@ export default function SiteBudgetAnalysis() {
         .filter((p) => p.category === 'equipment' || p.category === 'other')
         .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 
-      // 6. Site Petty & Debris (Kharcha / Miscellaneous)
+      // 6. Site Petty & Debris (Kharcha / Travelling / Miscellaneous)
       const pettySpent = sitePayments
-        .filter((p) => p.category === 'kharcha' || p.category === 'deduction')
+        .filter((p) => p.category === 'kharcha' || p.category === 'travelling' || p.category === 'deduction')
         .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 
       // 7. Totals & Net Financial Position
@@ -452,6 +452,7 @@ export default function SiteBudgetAnalysis() {
             p.category === 'equipment' ||
             p.category === 'other' ||
             p.category === 'kharcha' ||
+            p.category === 'travelling' ||
             p.category === 'deduction'
         )
         .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);

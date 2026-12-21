@@ -28,6 +28,7 @@ import {
   Package,
 } from 'lucide-react';
 import SiteBudgetAnalysis from '@/components/SiteBudgetAnalysis';
+import { generateKhataLedgerPdf } from '@/lib/khata-pdf';
 import { PaymentLedgerService, isClientMilestoneReceipt, sortPaymentsLatestFirst, type WorkerKhataSummary } from '@/services/payment-ledger.service';
 import { PaymentOcrService } from '@/services/payment-ocr.service';
 import { WorkersService } from '@/services/workers.service';
@@ -500,7 +501,7 @@ export default function PaymentsPage() {
     setMigrationPayment(payment);
     const target =
       targetType ||
-      (payment.category === 'advance' || payment.category === 'kharcha' || payment.category === 'wage'
+      (payment.category === 'advance' || payment.category === 'kharcha' || payment.category === 'travelling' || payment.category === 'wage'
         ? 'vendor'
         : 'worker');
 
@@ -1085,10 +1086,10 @@ export default function PaymentsPage() {
     );
   }).sort(compareWorkerCodes);
 
-  // 2. Worker Payments Done (All advance and wage payments processed for workers via WhatsApp/OCR/Manual)
+  // 2. Worker Payments Done (All advance, travelling, and wage payments processed for workers via WhatsApp/OCR/Manual)
   const workerPayments = sortPaymentsLatestFirst(
     payments.filter(
-      (p) => p.category === 'advance' || p.category === 'kharcha' || p.category === 'wage'
+      (p) => p.category === 'advance' || p.category === 'kharcha' || p.category === 'travelling' || p.category === 'wage'
     )
   );
   const totalWorkerPaymentsDone = workerPayments.reduce((sum, p) => sum + p.amount, 0);
@@ -1194,6 +1195,45 @@ export default function PaymentsPage() {
 
   const totalCalculatedWages = summaries.reduce((sum, s) => sum + s.totalEarnedAmount, 0);
   const totalNetBalance = totalCalculatedWages - totalAdvances;
+
+  const activeKhataPeriodLabel =
+    periodFilter === 'all'
+      ? 'All Time'
+      : periodFilter === 'this_month'
+        ? 'This Month'
+        : periodFilter === 'last_month'
+          ? 'Last Month'
+          : periodFilter === 'this_week'
+            ? 'This Week (7 Days)'
+            : `${customStartDate || 'Start'} to ${customEndDate || getTodayDateString()}`;
+
+  const handleExportKhataPdf = (
+    mode: 'download' | 'print',
+    overrideType?: 'attendance' | 'worker_payments' | 'consolidated' | 'vendors' | 'ledger'
+  ) => {
+    const targetType =
+      overrideType ||
+      (activeTab === 'ocr' || activeTab === 'site_budget' ? 'ledger' : activeTab);
+
+    generateKhataLedgerPdf({
+      reportType: targetType,
+      periodLabel: activeKhataPeriodLabel,
+      searchQuery,
+      attendanceSummaries: filteredAttendanceSummaries,
+      consolidatedSummaries: summaries,
+      workerPayments: filteredWorkerPayments,
+      vendorSummaries: vendorList,
+      ledgerPayments: filteredPayments,
+      totals: {
+        workerAdvancesPaid: totalAdvances,
+        vendorMaterialPaid: totalVendorExpense,
+        totalHajriWages: totalCalculatedWages,
+        totalHajriDays: totalHajri,
+        netLabourBalance: totalNetBalance,
+      },
+      mode,
+    });
+  };
 
   // Helper to render Main Payee Name in bold with Grey Subtext for AI extracted A/C beneficiary
   const renderPayeeCell = (p: PaymentLedgerEntry, isVendor: boolean = false) => {
@@ -1308,6 +1348,18 @@ export default function PaymentsPage() {
                   <Plus className="w-4 h-4" />
                   <span>Record Payment</span>
                 </button>
+
+                {activeTab !== 'site_budget' && activeTab !== 'ocr' && (
+                  <button
+                    onClick={() => handleExportKhataPdf('print')}
+                    disabled={loading}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[12.5px] font-medium text-[#3c4257] hover:bg-[#f7f9fc] transition-colors disabled:opacity-50"
+                    title="Open clean Excel-style PDF for active Khata tab to print or save (no webpage UI)"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-[#697386]" />
+                    <span>Print PDF</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1889,12 +1941,13 @@ export default function PaymentsPage() {
                                       </button>
 
                                       <button
-                                        onClick={() => window.print()}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[#3c4257] hover:bg-[#edf1f7] text-[12.5px] font-medium transition-colors"
-                                        title="Print physical payroll signature sheet"
+                                        onClick={() => handleExportKhataPdf('print', 'consolidated')}
+                                        disabled={loading}
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[#3c4257] hover:bg-[#edf1f7] text-[12.5px] font-medium transition-colors disabled:opacity-50"
+                                        title="Open clean Excel-style PDF payroll sheet to print or save (no webpage UI)"
                                       >
                                         <Printer className="w-3.5 h-3.5 text-[#697386]" />
-                                        <span>Print Sheet</span>
+                                        <span>Print PDF</span>
                                       </button>
                                     </div>
                                   </div>
@@ -2372,6 +2425,7 @@ export default function PaymentsPage() {
               >
                 <option value="all">All Categories</option>
                 <option value="advance">Worker Advance</option>
+                <option value="travelling">Travelling</option>
                 <option value="vendor">Vendor / Supplier</option>
                 <option value="material">Material Expense</option>
                 <option value="equipment">Machinery / Equipment</option>
@@ -2386,7 +2440,7 @@ export default function PaymentsPage() {
             const selectedTotal = selectedItems.reduce((sum, p) => sum + p.amount, 0);
             const migrationEligible = selectedItems.filter((p) => !isClientMilestoneReceipt(p));
             const inwardEligible = selectedItems.filter(
-              (p) => !isClientMilestoneReceipt(p) && p.category !== 'advance' && p.category !== 'wage'
+              (p) => !isClientMilestoneReceipt(p) && p.category !== 'advance' && p.category !== 'travelling' && p.category !== 'wage'
             );
             return (
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-lg bg-[#f5f3ff] border border-[#e0dcff] text-[12.5px]">
@@ -2506,13 +2560,13 @@ export default function PaymentsPage() {
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            {renderPayeeCell(p, p.category !== 'advance')}
+                            {renderPayeeCell(p, p.category !== 'advance' && p.category !== 'travelling')}
                           </td>
                           <td className="py-3 px-4">
                             <span className={`px-2 py-0.5 rounded font-medium text-[11px] ${
                               isClientMilestoneReceipt(p)
                                 ? 'bg-[#eefcf6] text-[#00875a] border border-[#bcead5]'
-                                : p.category === 'advance'
+                                : p.category === 'advance' || p.category === 'travelling'
                                   ? 'bg-[#f7f9fc] text-[#3c4257] border border-[#e3e8ee]'
                                   : 'bg-amber-50 text-amber-800'
                             }`}>
@@ -2520,7 +2574,9 @@ export default function PaymentsPage() {
                                 ? 'CLIENT RECEIPT'
                                 : p.category === 'advance'
                                   ? 'Worker Advance'
-                                  : p.category.toUpperCase()}
+                                  : p.category === 'travelling'
+                                    ? 'Travelling'
+                                    : p.category.toUpperCase()}
                             </span>
                           </td>
                           <td className="py-3 px-4 text-[#4f566b] capitalize">
@@ -2556,7 +2612,7 @@ export default function PaymentsPage() {
                           </td>
                           <td className="py-3 px-4 text-center">
                             <div className="flex items-center justify-center gap-1.5">
-                              {!isClientMilestoneReceipt(p) && p.category !== 'advance' && p.category !== 'wage' && (
+                              {!isClientMilestoneReceipt(p) && p.category !== 'advance' && p.category !== 'travelling' && p.category !== 'wage' && (
                                 <button
                                   onClick={() => {
                                     const dummyVendor: VendorSummary = {
@@ -2579,7 +2635,11 @@ export default function PaymentsPage() {
                                 <button
                                   onClick={() => handleOpenMigration(p)}
                                   className="p-1.5 text-[#697386] hover:text-[#635bff] hover:bg-[#f7f9fc] rounded-md transition-colors"
-                                  title={p.category === 'advance' ? "Migrate to Vendor / Material Expense" : "Migrate to Worker Advance"}
+                                  title={
+                                    p.category === 'advance' || p.category === 'kharcha' || p.category === 'travelling' || p.category === 'wage'
+                                      ? "Migrate to Vendor / Material Expense"
+                                      : "Migrate to Worker Advance"
+                                  }
                                 >
                                   <ArrowLeftRight className="w-4 h-4" />
                                 </button>
@@ -3274,6 +3334,7 @@ export default function PaymentsPage() {
                     className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
                     <option value="advance">Worker Advance / Kharcha</option>
+                    <option value="travelling">Travelling</option>
                     <option value="wage">Wage Settlement</option>
                     <option value="vendor">Vendor / Supplier</option>
                     <option value="material">Material Expense</option>

@@ -52,6 +52,8 @@ const formatCategoryLabel = (p: PaymentLedgerEntry): string => {
       return 'Contractor / Equip.';
     case 'kharcha':
       return 'Site Petty';
+    case 'travelling':
+      return 'Travelling';
     case 'deduction':
       return 'Deduction / Adj.';
     case 'other':
