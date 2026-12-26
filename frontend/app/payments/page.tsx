@@ -38,7 +38,7 @@ import RecycleBinModal from '@/components/RecycleBinModal';
 import WorkerProfileDossierModal from '@/components/WorkerProfileDossierModal';
 import RazorpayXPayoutModal from '@/components/RazorpayXPayoutModal';
 import { compressImageClient } from '@/lib/image-compress';
-import { getTodayDateString, compareWorkerCodes } from '@/lib/formatters';
+import { getTodayDateString, compareWorkerCodes, UNIFIED_PAYMENT_METHOD_OPTIONS, normalizePaymentMethodForSelect, formatPaymentMethodLabel } from '@/lib/formatters';
 import type { PaymentLedgerEntry, PaymentCategory, PaymentMethod, ExtractedPaymentData } from '@/types/payment';
 import type { Worker } from '@/types/worker';
 import type { Site } from '@/types/site';
@@ -90,7 +90,7 @@ export default function PaymentsPage() {
   const [formSiteId, setFormSiteId] = useState<string>('');
   const [formAmount, setFormAmount] = useState<string>('');
   const [formCategory, setFormCategory] = useState<PaymentCategory>('advance');
-  const [formMethod, setFormMethod] = useState<PaymentMethod>('gpay');
+  const [formMethod, setFormMethod] = useState<PaymentMethod>('upi');
   const [formDate, setFormDate] = useState<string>(getTodayDateString());
   const [formNotes, setFormNotes] = useState<string>('');
   const [formUpiId, setFormUpiId] = useState<string>('');
@@ -171,7 +171,7 @@ export default function PaymentsPage() {
     setEditAmount(String(p.amount || ''));
     setEditPaidTo(p.paidTo || p.workerName || '');
     setEditCategory(p.category || 'advance');
-    setEditMethod(p.paymentMethod || 'gpay');
+    setEditMethod(normalizePaymentMethodForSelect(p.paymentMethod));
     setEditDate(p.paymentDate || getTodayDateString());
     setEditNotes(p.notes || '');
     setEditUpiId(p.upiId || '');
@@ -287,6 +287,7 @@ export default function PaymentsPage() {
       setTotalHajri(khataRes.totalHajriAll);
       setPayments(paymentList);
       setWorkers(workerList);
+      setSelectedDossierWorker((prev) => (prev ? workerList.find((w) => w.id === prev.id) || prev : null));
       setSites(siteList);
       setMaterialInwards(materialInwardList);
       setSelectedWorkerPaymentIds([]);
@@ -382,7 +383,7 @@ export default function PaymentsPage() {
 
     setFormSiteId(sites[0]?.id ?? '');
     setFormAmount('');
-    setFormMethod('gpay');
+    setFormMethod('upi');
     setFormDate(getTodayDateString());
     setFormNotes('');
     setFormUpiId('');
@@ -1777,8 +1778,8 @@ export default function PaymentsPage() {
                               {p.category === 'advance' ? 'Advance / Kharcha' : p.category.toUpperCase()}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-[#4f566b] capitalize">
-                            {p.paymentMethod}
+                          <td className="py-3 px-4 text-[#4f566b]">
+                            {formatPaymentMethodLabel(p.paymentMethod)}
                           </td>
                           <td className="py-3 px-4 text-right font-semibold text-[#1a1f36] tabular-nums">
                             <div className="flex items-center justify-end gap-1.5">
@@ -2579,8 +2580,8 @@ export default function PaymentsPage() {
                                     : p.category.toUpperCase()}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-[#4f566b] capitalize">
-                            {p.paymentMethod}
+                          <td className="py-3 px-4 text-[#4f566b]">
+                            {formatPaymentMethodLabel(p.paymentMethod)}
                             {p.upiId && <span className="block text-[11px] text-[#697386] font-mono">{p.upiId}</span>}
                           </td>
                           <td className={`py-3 px-4 font-semibold tabular-nums ${isClientMilestoneReceipt(p) ? 'text-[#00875a]' : 'text-[#1a1f36]'}`}>
@@ -3030,12 +3031,9 @@ export default function PaymentsPage() {
                       onChange={(e) => setFormMethod(e.target.value as PaymentMethod)}
                       className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                     >
-                      <option value="gpay">Google Pay</option>
-                      <option value="phonepe">PhonePe</option>
-                      <option value="paytm">Paytm</option>
-                      <option value="upi">Direct UPI</option>
-                      <option value="bank_transfer">Bank Transfer / NEFT</option>
-                      <option value="cash">Cash</option>
+                      {UNIFIED_PAYMENT_METHOD_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -3348,13 +3346,11 @@ export default function PaymentsPage() {
                   <select
                     value={editMethod}
                     onChange={(e) => setEditMethod(e.target.value as PaymentMethod)}
-                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff] uppercase"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
-                    <option value="gpay">GPay</option>
-                    <option value="phonepe">PhonePe</option>
-                    <option value="paytm">Paytm</option>
-                    <option value="cash">Cash Handout</option>
-                    <option value="bank">Bank Transfer</option>
+                    {UNIFIED_PAYMENT_METHOD_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
                   </select>
                 </div>
               </div>

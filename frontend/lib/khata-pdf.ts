@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { isClientMilestoneReceipt, type WorkerKhataSummary } from '@/services/payment-ledger.service';
-import { formatTime, getTodayDateString, getWorkerDisplayName } from '@/lib/formatters';
+import { formatTime, getTodayDateString, getWorkerDisplayName, getAttendanceRecordWage, formatPaymentMethodLabel } from '@/lib/formatters';
 import type { Worker } from '@/types/worker';
 import type { AttendanceRecord } from '@/types/attendance';
 import type { PaymentLedgerEntry } from '@/types/payment';
@@ -71,9 +71,23 @@ const formatPaymentCategoryPdf = (p: PaymentLedgerEntry): string => {
   }
 };
 
+export interface WorkerLedgerEntryRow {
+  date: string;
+  entryType: 'WAGE_CREDIT' | 'ADVANCE' | 'TRAVELLING' | 'WAGE_PAID';
+  particulars: string;
+  siteOrMethod: string;
+  credit: number;
+  debit: number;
+  runningBalance: number;
+  isOverwritten?: boolean;
+  overrideRemark?: string;
+  originalAmount?: number;
+}
+
 export interface WorkerSalarySlipPdfOptions {
   worker: Worker;
   periodLabel: string;
+  periodStartDate?: string | null;
   dailyRate: number;
   attendanceRecords: AttendanceRecord[];
   payments: PaymentLedgerEntry[];
@@ -90,7 +104,10 @@ export interface WorkerSalarySlipPdfOptions {
   grossEarnings: number;
   totalAdvancesPaid: number;
   totalWagesPaid: number;
+  openingBalance?: number;
+  closingBalance?: number;
   netPayableBalance: number;
+  ledgerRows?: WorkerLedgerEntryRow[];
   organizationName?: string;
   mode?: PdfOutputMode;
 }
@@ -104,6 +121,7 @@ export function generateWorkerSalarySlipPdf(options: WorkerSalarySlipPdfOptions)
   const {
     worker,
     periodLabel,
+    periodStartDate = null,
     dailyRate,
     attendanceRecords,
     payments,
@@ -113,10 +131,16 @@ export function generateWorkerSalarySlipPdf(options: WorkerSalarySlipPdfOptions)
     grossEarnings,
     totalAdvancesPaid,
     totalWagesPaid,
+    openingBalance = 0,
+    closingBalance,
     netPayableBalance,
+    ledgerRows = [],
     organizationName,
     mode = 'download',
   } = options;
+
+  const finalClosingBalance =
+    typeof closingBalance === 'number' ? closingBalance : netPayableBalance;
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -155,9 +179,9 @@ export function generateWorkerSalarySlipPdf(options: WorkerSalarySlipPdfOptions)
   doc.text(`Rate: ${formatInrPdf(dailyRate)} / day`, pageWidth - margin - 4, 24.5, { align: 'right' });
 
   const statusText =
-    netPayableBalance > 0
+    finalClosingBalance > 0
       ? 'Payable to Worker'
-      : netPayableBalance === 0
+      : finalClosingBalance === 0
         ? 'Settled'
         : 'Advance Excess (Recoverable)';
 
@@ -181,21 +205,21 @@ export function generateWorkerSalarySlipPdf(options: WorkerSalarySlipPdfOptions)
       3: { cellWidth: 46, halign: 'right', fontStyle: 'bold' },
     },
     body: [
-      ['Worker Name / Code', workerTitle, 'Period Total Hajri', `${totalHajri.toFixed(1)} Hajri (${attendanceRecords.length} shifts)`],
-      ['Phone / Role', `${worker.phone || 'N/A'} | ${worker.role || 'General Worker'}`, 'Gross Wages Earned', formatInrPdf(grossEarnings)],
-      ['Daily Wage Rate', `${formatInrPdf(dailyRate)} / day`, 'Advances / Travelling Paid', `- ${formatInrPdf(totalAdvancesPaid)}`],
-      ['Selected Period', periodLabel, 'Wages Settled Paid', `- ${formatInrPdf(totalWagesPaid)}`],
-      ['Settlement Status', statusText, 'Net Payable Balance', formatInrPdf(netPayableBalance)],
+      ['Worker Name / Code', workerTitle, 'Opening Balance (B/F)', formatInrPdf(openingBalance)],
+      ['Phone / Role', `${worker.phone || 'N/A'} | ${worker.role || 'General Worker'}`, `(+) Period Earned (${totalHajri.toFixed(1)} Hajri)`, formatInrPdf(grossEarnings)],
+      ['Daily Wage Rate', `${formatInrPdf(dailyRate)} / day`, '(-) Advances / Travelling Paid', `- ${formatInrPdf(totalAdvancesPaid)}`],
+      ['Selected Period', periodLabel, '(-) Wages Settled Paid', `- ${formatInrPdf(totalWagesPaid)}`],
+      ['Settlement Status', statusText, '(=) Closing Balance (C/F)', formatInrPdf(finalClosingBalance)],
     ],
     didParseCell: (data) => {
-      if (data.row.index === 1 && data.column.index === 3) {
-        data.cell.styles.textColor = [26, 31, 54];
+      if (data.row.index === 0 && data.column.index === 3) {
+        data.cell.styles.textColor = openingBalance >= 0 ? [26, 31, 54] : [185, 28, 28];
       }
       if ((data.row.index === 2 || data.row.index === 3) && data.column.index === 3) {
         data.cell.styles.textColor = [185, 28, 28];
       }
       if (data.row.index === 4 && data.column.index === 3) {
-        data.cell.styles.textColor = netPayableBalance >= 0 ? [0, 135, 90] : [185, 28, 28];
+        data.cell.styles.textColor = finalClosingBalance >= 0 ? [0, 135, 90] : [185, 28, 28];
       }
     },
   });
@@ -293,8 +317,11 @@ export function generateWorkerSalarySlipPdf(options: WorkerSalarySlipPdfOptions)
     sortedAtt.length > 0
       ? sortedAtt.map((r, idx) => {
           const hVal = typeof r.hajri === 'number' ? r.hajri : 0;
-          const wage = Math.round(hVal * dailyRate);
-          const sName = siteMap.get(r.siteId) || (r.siteId ? `Site #${r.siteId.slice(0, 6)}` : 'Unassigned Site');
+          const wage = getAttendanceRecordWage(r, dailyRate);
+          const baseSiteName = siteMap.get(r.siteId) || (r.siteId ? `Site #${r.siteId.slice(0, 6)}` : 'Unassigned Site');
+          const sName = r.isLedgerOverwritten
+            ? `${baseSiteName} [OVERWRITTEN${r.ledgerOverrideRemark ? `: ${r.ledgerOverrideRemark}` : ''}]`
+            : baseSiteName;
           return [
             String(idx + 1),
             r.date || '-',
@@ -385,7 +412,7 @@ export function generateWorkerSalarySlipPdf(options: WorkerSalarySlipPdfOptions)
           String(idx + 1),
           p.paymentDate || '-',
           formatPaymentCategoryPdf(p),
-          (p.paymentMethod || 'gpay').replace(/_/g, ' ').toUpperCase(),
+          formatPaymentMethodLabel(p.paymentMethod),
           p.paidTo || worker.name || '-',
           p.notes || p.recordedBy || '-',
           formatInrPdf(p.amount),
@@ -439,7 +466,7 @@ export function generateWorkerSalarySlipPdf(options: WorkerSalarySlipPdfOptions)
       '',
       '',
       'TOTAL DISBURSED',
-      `Net Payable: ${formatInrPdf(netPayableBalance)}`,
+      `Closing Bal: ${formatInrPdf(finalClosingBalance)}`,
       formatInrPdf(totalPaidAll),
     ]],
     didParseCell: (data) => {
@@ -451,6 +478,110 @@ export function generateWorkerSalarySlipPdf(options: WorkerSalarySlipPdfOptions)
       }
     },
   });
+
+  // 5B. Chronological Running Ledger Statement (Opening -> Credits/Debits -> Closing Carry-Forward)
+  if (ledgerRows.length > 0 || openingBalance !== 0 || periodStartDate) {
+    currentY = ((doc as any).lastAutoTable?.finalY || 200) + 7;
+    if (currentY > 245) {
+      doc.addPage();
+      currentY = 16;
+    }
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.2);
+    doc.setTextColor(26, 31, 54);
+    doc.text('ACCOUNT LEDGER STATEMENT (OPENING TO CLOSING BALANCE)', margin, currentY);
+
+    const statementBody: string[][] = [
+      [
+        '-',
+        periodStartDate || '-',
+        periodStartDate ? `Opening Balance B/F (Before ${periodStartDate})` : 'Opening Balance B/F',
+        'Carry Fwd',
+        openingBalance > 0 ? formatInrPdf(openingBalance) : '-',
+        openingBalance < 0 ? formatInrPdf(Math.abs(openingBalance)) : '-',
+        formatInrPdf(openingBalance),
+      ],
+      ...ledgerRows.map((row, idx) => [
+        String(idx + 1),
+        row.date || '-',
+        row.isOverwritten
+          ? `[OVERWRITTEN] ${row.particulars}${row.overrideRemark ? ` | Remark: ${row.overrideRemark}` : ''}`
+          : row.particulars,
+        row.siteOrMethod,
+        row.credit > 0 ? formatInrPdf(row.credit) : '-',
+        row.debit > 0 ? formatInrPdf(row.debit) : '-',
+        formatInrPdf(row.runningBalance),
+      ]),
+    ];
+
+    autoTable(doc, {
+      startY: currentY + 2.5,
+      margin: { left: margin, right: margin, bottom: 20 },
+      theme: 'grid',
+      headStyles: {
+        fillColor: [30, 41, 59],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        fontSize: 7.7,
+        lineColor: [148, 163, 184],
+        lineWidth: 0.2,
+      },
+      footStyles: {
+        fillColor: [241, 245, 249],
+        textColor: [15, 23, 42],
+        fontStyle: 'bold',
+        fontSize: 8,
+        lineColor: [148, 163, 184],
+        lineWidth: 0.25,
+      },
+      styles: {
+        font: 'helvetica',
+        fontSize: 7.6,
+        cellPadding: 1.9,
+        lineColor: [203, 213, 225],
+        lineWidth: 0.2,
+        textColor: [30, 41, 59],
+        overflow: 'linebreak',
+      },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      columnStyles: {
+        0: { cellWidth: 9, halign: 'center' },
+        1: { cellWidth: 20 },
+        2: { cellWidth: 53 },
+        3: { cellWidth: 28 },
+        4: { cellWidth: 24, halign: 'right' },
+        5: { cellWidth: 24, halign: 'right' },
+        6: { cellWidth: 24, halign: 'right', fontStyle: 'bold' },
+      },
+      head: [['#', 'Date', 'Particulars', 'Site / Mode', 'Amount (+)', 'Paid (-)', 'Balance']],
+      body: statementBody,
+      foot: [[
+        '',
+        '',
+        'CLOSING BALANCE (CARRIED FORWARD)',
+        '',
+        formatInrPdf(grossEarnings),
+        formatInrPdf(totalPaidAll),
+        formatInrPdf(finalClosingBalance),
+      ]],
+      didParseCell: (data) => {
+        if ((data.section === 'head' || data.section === 'foot') && data.column.index >= 4) {
+          data.cell.styles.halign = 'right';
+        }
+        if (data.section === 'body' && data.column.index === 4 && data.cell.raw !== '-') {
+          data.cell.styles.textColor = [0, 135, 90];
+        }
+        if (data.section === 'body' && data.column.index === 5 && data.cell.raw !== '-') {
+          data.cell.styles.textColor = [185, 28, 28];
+        }
+        if (data.section === 'body' && data.column.index === 6) {
+          const val = data.row.index === 0 ? openingBalance : (ledgerRows[data.row.index - 1]?.runningBalance ?? 0);
+          data.cell.styles.textColor = val >= 0 ? [0, 135, 90] : [185, 28, 28];
+        }
+      },
+    });
+  }
 
   // 6. Signature Block
   let sigY = ((doc as any).lastAutoTable?.finalY || 220) + 14;

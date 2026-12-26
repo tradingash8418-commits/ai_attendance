@@ -245,6 +245,32 @@ export class AttendanceService {
   }
 
   /**
+   * Accountant Ledger Override: adjusts the payable amount for an attendance entry
+   * (e.g. extra dedhi/double proof or out-of-pocket site expense) WITHOUT changing Hajri/attendance logs.
+   */
+  public static async updateLedgerAmountOverride(
+    attendanceId: string,
+    data: {
+      isLedgerOverwritten: boolean;
+      ledgerAmountOverride: number | null;
+      ledgerOriginalAmount?: number | null;
+      ledgerOverrideRemark?: string;
+    },
+    orgId?: string
+  ): Promise<void> {
+    const docRes = await OrgContextService.getDocWithFallback(COLLECTION_NAME, attendanceId, orgId);
+    const now = serverTimestamp();
+    await updateDoc(docRes.ref, {
+      isLedgerOverwritten: data.isLedgerOverwritten,
+      ledgerAmountOverride: data.isLedgerOverwritten ? data.ledgerAmountOverride : null,
+      ledgerOriginalAmount: data.isLedgerOverwritten ? (data.ledgerOriginalAmount ?? null) : null,
+      ledgerOverrideRemark: data.isLedgerOverwritten ? (data.ledgerOverrideRemark || '') : '',
+      ledgerOverwrittenAt: data.isLedgerOverwritten ? now : null,
+      updatedAt: now,
+    });
+  }
+
+  /**
    * Overwrites or creates a manual attendance record for a specific worker and date from calendar/admin interface.
    */
   public static async saveManualAttendanceRecord(

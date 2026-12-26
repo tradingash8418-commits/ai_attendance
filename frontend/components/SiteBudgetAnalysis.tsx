@@ -28,7 +28,7 @@ import { AttendanceService } from '@/services/attendance.service';
 import { WorkersService } from '@/services/workers.service';
 import { SiteMaterialsService } from '@/services/site-materials.service';
 import { generateSiteTransactionsPdf } from '@/lib/site-transactions-pdf';
-import { getTodayDateString } from '@/lib/formatters';
+import { getTodayDateString, getAttendanceRecordWage } from '@/lib/formatters';
 import type { Site } from '@/types/site';
 import type { PaymentLedgerEntry, PaymentCategory, PaymentMethod } from '@/types/payment';
 import type { AttendanceRecord } from '@/types/attendance';
@@ -241,8 +241,7 @@ export default function SiteBudgetAnalysis() {
 
       const attendanceLabourWages = siteAttendance.reduce((sum, a) => {
         const rate = workerRateMap.get(a.workerId) || 0;
-        const hajri = typeof a.hajri === 'number' ? a.hajri : 0;
-        return sum + Math.round(hajri * rate);
+        return sum + getAttendanceRecordWage(a, rate);
       }, 0);
 
       const paymentLabourWages = sitePayments
@@ -438,8 +437,7 @@ export default function SiteBudgetAnalysis() {
         .filter((a) => isInWindow(a.date))
         .reduce((sum, a) => {
           const rate = workerRateMap.get(a.workerId) || 0;
-          const hajri = typeof a.hajri === 'number' ? a.hajri : 0;
-          return sum + Math.round(hajri * rate);
+          return sum + getAttendanceRecordWage(a, rate);
         }, 0);
       const windowPaymentWages = windowPayments
         .filter((p) => p.category === 'wage' || p.category === 'advance')

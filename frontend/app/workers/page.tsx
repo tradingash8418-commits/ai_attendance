@@ -12,10 +12,7 @@ import {
   Search,
   Cpu,
   UserCheck,
-  Edit2,
   Phone,
-  Save,
-  X,
   Smartphone,
   Eye,
 } from 'lucide-react';
@@ -46,16 +43,6 @@ export default function WorkersPage() {
   const [dailyRate, setDailyRate] = useState<string>('0');
   const [selectedPhotoFile, setSelectedPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
-
-  // Edit Worker Form State
-  const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
-  const [editName, setEditName] = useState<string>('');
-  const [editPhone, setEditPhone] = useState<string>('');
-  const [editWorkerCode, setEditWorkerCode] = useState<string>('');
-  const [editRole, setEditRole] = useState<string>('');
-  const [editDailyRate, setEditDailyRate] = useState<string>('0');
-  const [editSubmitting, setEditSubmitting] = useState<boolean>(false);
-  const [editError, setEditError] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -167,62 +154,6 @@ export default function WorkersPage() {
       setErrorMsg(err?.message || 'Failed to create worker.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleOpenEditModal = (worker: Worker) => {
-    setEditingWorker(worker);
-    setEditName(worker.name);
-    setEditPhone(worker.phone || '');
-    setEditWorkerCode(worker.workerCode || '');
-    setEditRole(worker.role || 'General Worker');
-    setEditDailyRate(typeof worker.dailyRate === 'number' ? worker.dailyRate.toString() : '0');
-    setEditError(null);
-  };
-
-  const handleSaveEditWorker = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingWorker) return;
-    if (!editName.trim()) {
-      setEditError('Worker name is required.');
-      return;
-    }
-
-    const rateNum = parseFloat(editDailyRate);
-    if (isNaN(rateNum) || rateNum < 0) {
-      setEditError('Please enter a valid daily rate of 0 or greater.');
-      return;
-    }
-
-    const trimmedCode = editWorkerCode.trim();
-    if (trimmedCode) {
-      const normCode = normalizeWorkerCode(trimmedCode);
-      if (WorkersService.isWorkerCodeTaken(normCode, workers, editingWorker.id)) {
-        setEditError(`Worker Code "${normCode}" is already assigned to another worker. Please choose a unique Worker Code.`);
-        return;
-      }
-    }
-
-    setEditSubmitting(true);
-    setEditError(null);
-
-    try {
-      await WorkersService.updateWorker(editingWorker.id, {
-        name: editName.trim(),
-        phone: editPhone.trim(),
-        workerCode: trimmedCode ? normalizeWorkerCode(trimmedCode) : '',
-        role: editRole.trim(),
-        dailyRate: rateNum,
-      });
-
-      setSuccessNotice(`Worker ${editName.trim()} updated successfully in Firestore!`);
-      setEditingWorker(null);
-      await loadWorkers();
-    } catch (err: any) {
-      console.error('Error updating worker:', err);
-      setEditError(err?.message || 'Failed to update worker in Firestore.');
-    } finally {
-      setEditSubmitting(false);
     }
   };
 
@@ -447,26 +378,19 @@ export default function WorkersPage() {
                                                                             <span>{worker.phone}</span>
                                                                           </span>
                                                                           ) : (
-                                                                          <button
-                                                                            onClick={() => handleOpenEditModal(worker)}
+                                                                          <Link
+                                                                            href={`/workers/${worker.id}`}
                                                                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[11px] font-medium hover:bg-amber-100 transition-colors"
                                                                           >
                                                                             <Smartphone className="w-2.5 h-2.5" />
                                                                             <span>Link Phone</span>
-                                                                          </button>
+                                                                          </Link>
                         )}
                                                                         </div>
                     </div>
                                                                 </div>
 
                                                                   <div className="flex items-center gap-1 shrink-0">
-                                                                    <button
-                                                                      onClick={() => handleOpenEditModal(worker)}
-                                                                      className="p-1.5 rounded-md border border-[#d8dee4] bg-white text-[#697386] hover:text-[#1a1f36] hover:bg-[#f7f9fc] transition-colors"
-                                                                      title="Edit Worker Info"
-                                                                    >
-                                                                      <Edit2 className="w-3.5 h-3.5" />
-                                                                    </button>
                     <button
                       onClick={() => handleToggleActive(worker.id, worker.active)}
                       className={`p-1.5 rounded-md border transition-colors ${worker.active
@@ -533,14 +457,6 @@ export default function WorkersPage() {
                                                                                       >
                                                                                         <Camera className="w-3.5 h-3.5 text-[#697386]" />
                                                                                         <span>Photos &amp; AI</span>
-                                                                                      </button>
-
-                                                                                      <button
-                                                                                        onClick={() => handleOpenEditModal(worker)}
-                                                                                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-md bg-white hover:bg-[#f7f9fc] text-[#3c4257] border border-[#d8dee4] transition-colors text-[12px]"
-                                                                                      >
-                                                                                        <Edit2 className="w-3.5 h-3.5 text-[#697386]" />
-                                                                                        <span>Edit Info</span>
                                                                                       </button>
                                                                                     </div>
                                                                                   </div>
@@ -758,132 +674,6 @@ export default function WorkersPage() {
                                                                                                                           </div>
                                                                                                                         </div>
                                                                                                                       )}
-
-                                                                                                                      {/* Edit Worker Details Modal */}
-                                                                                                                      {editingWorker && (
-                                                                                                                              <div className="fixed inset-0 z-50 bg-[#1a1f36]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-                                                                                                                                <div className="max-w-md w-full bg-white rounded-lg p-6 space-y-4 shadow-[0_15px_35px_rgba(60,66,87,0.12),0_5px_15px_rgba(0,0,0,0.06)] border border-[#e3e8ee]">
-                                                                                                                                  <div className="flex items-center justify-between border-b border-[#e3e8ee] pb-3">
-                                                                                                                                    <div>
-                                                                                                                                        <h2 className="text-[15px] font-semibold text-[#1a1f36] flex items-center gap-2">
-                                                                                                                                          <Edit2 className="w-4 h-4 text-[#635bff]" />
-                                                                                                                                          <span>Edit Worker Details</span>
-                                                                                                                                        </h2>
-                                                                                                                                          <p className="text-[12px] text-[#697386]">
-                                                                                                                                            Update worker profile and link WhatsApp mobile number in Firestore
-                                                                                                                                          </p>
-                                                                                                                                        </div>
-                                                                                                                                        <button
-                                                                                                                                          onClick={() => setEditingWorker(null)}
-                                                                                                                                          className="text-[#697386] hover:text-[#1a1f36] p-1"
-                                                                                                                                        >
-                                                                                                                                          <X className="w-4 h-4" />
-                                                                                                                                        </button>
-                                                                                                                                    </div>
-
-                                                                                                                                    {editError && (
-                                                                                                                                        <p className="text-[12.5px] text-rose-700 font-medium p-2.5 rounded-md bg-rose-50 border border-rose-200">
-                                                                                                                                          {editError}
-                                                                                                                                        </p>
-            )}
-
-                                                                                                                                          <form onSubmit={handleSaveEditWorker} className="space-y-3.5 text-[13px]">
-                                                                                                                                            <div>
-                                                                                                                                                <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
-                                                                                                                                                  Worker Full Name *
-                                                                                                                                                </label>
-                                                                                                                                                <input
-                                                                                                                                                  type="text"
-                                                                                                                                                  required
-                                                                                                                                                  placeholder="e.g. Ramesh Kumar"
-                                                                                                                                                  value={editName}
-                                                                                                                                                  onChange={(e) => setEditName(e.target.value)}
-                                                                                                                                                  className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
-                                                                                                                                                />
-                                                                                                                                            </div>
-
-                                                                                                                                            <div>
-                                                                                                                                                <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1 flex items-center justify-between">
-                                                                                                                                                  <span>WhatsApp Mobile Number</span>
-                                                                                                                                                  <span className="text-[11px] text-emerald-700 font-medium">Enables 1-Tap QR &amp; GPay</span>
-                                                                                                                                                </label>
-                                                                                                                                                <input
-                                                                                                                                                  type="text"
-                                                                                                                                                  placeholder="e.g. +91 9876543210 or 9876543210"
-                                                                                                                                                  value={editPhone}
-                                                                                                                                                  onChange={(e) => setEditPhone(e.target.value)}
-                                                                                                                                                  className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
-                                                                                                                                                />
-                                                                                                                                                  <p className="text-[11px] text-[#697386] mt-1">
-                                                                                                                                                    Jab worker QR code scan karke WhatsApp message bhejega, isi number se uska name automatically attendence mein record hoga.
-                                                                                                                                                  </p>
-                                                                                                                                                </div>
-
-                                                                                                                                                <div className="grid grid-cols-2 gap-3">
-                                                                                                                                                  <div>
-                                                                                                                                                      <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
-                                                                                                                                                        Worker Code / ID
-                                                                                                                                                      </label>
-                                                                                                                                                      <input
-                                                                                                                                                        type="text"
-                                                                                                                                                        value={editWorkerCode}
-                                                                                                                                                        onChange={(e) => setEditWorkerCode(e.target.value)}
-                                                                                                                                                        placeholder="e.g. WRK-006"
-                                                                                                                                                        className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
-                                                                                                                                                      />
-                                                                                                                                                  </div>
-
-                                                                                                                                                  <div>
-                                                                                                                                                      <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
-                                                                                                                                                        Role / Trade
-                                                                                                                                                      </label>
-                                                                                                                                                      <input
-                                                                                                                                                        type="text"
-                                                                                                                                                        value={editRole}
-                                                                                                                                                        onChange={(e) => setEditRole(e.target.value)}
-                                                                                                                                                        placeholder="e.g. Mason, Welder"
-                                                                                                                                                        className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
-                                                                                                                                                      />
-                                                                                                                                                  </div>
-                                                                                                                                                </div>
-
-                                                                                                                                                <div>
-                                                                                                                                                    <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1 flex items-center justify-between">
-                                                                                                                                                      <span>Daily Wage Rate (₹ / Day) *</span>
-                                                                                                                                                      <span className="text-[11px] text-[#697386]">Hajri Base Rate</span>
-                                                                                                                                                    </label>
-                                                                                                                                                    <input
-                                                                                                                                                      type="number"
-                                                                                                                                                      step="any"
-                                                                                                                                                      required
-                                                                                                                                                      value={editDailyRate}
-                                                                                                                                                      onChange={(e) => setEditDailyRate(e.target.value)}
-                                                                                                                                                      placeholder="e.g. 500"
-                                                                                                                                                      className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff] tabular-nums"
-                                                                                                                                                    />
-                                                                                                                                                </div>
-
-                                                                                                                                                  <div className="flex items-center gap-2 pt-3 border-t border-[#e3e8ee]">
-                                                                                                                                                    <button
-                                                                                                                                                      type="button"
-                                                                                                                                                      onClick={() => setEditingWorker(null)}
-                                                                                                                                                      className="flex-1 py-2 rounded-md bg-white border border-[#d8dee4] text-[#3c4257] font-medium hover:bg-[#f7f9fc] transition-colors"
-                                                                                                                                                    >
-                                                                                                                                                      Cancel
-                                                                                                                                                    </button>
-                                                                                                                                                    <button
-                                                                                                                                                      type="submit"
-                                                                                                                                                      disabled={editSubmitting}
-                                                                                                                                                      className="flex-1 py-2 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white font-medium flex items-center justify-center gap-1.5 transition-colors"
-                                                                                                                                                    >
-                                                                                                                                                      <Save className="w-4 h-4" />
-                                                                                                                                                      <span>{editSubmitting ? 'Saving...' : 'Save Changes'}</span>
-                                                                                                                                                    </button>
-                                                                                                                                                  </div>
-                                                                                                                                                </form>
-                                                                                                                                            </div>
-                                                                                                                                          </div>
-      )}
                                                                                                                                         </div>
                                                                                                                                         );
 }

@@ -10,7 +10,7 @@ import { WorkersService } from './workers.service';
 import { AttendanceService } from './attendance.service';
 import { OrgContextService } from './org-context.service';
 import { RecycleBinService } from './recycle-bin.service';
-import { compareWorkerCodes } from '@/lib/formatters';
+import { compareWorkerCodes, getAttendanceRecordWage } from '@/lib/formatters';
 import type { PaymentLedgerEntry, PaymentCategory, PaymentMethod } from '@/types/payment';
 
 const COLLECTION_NAME = 'paymentLedger';
@@ -231,7 +231,10 @@ export class PaymentLedgerService {
         .reduce((sum, p) => sum + p.amount, 0);
 
       const workerDailyRate = typeof worker.dailyRate === 'number' && worker.dailyRate >= 0 ? worker.dailyRate : defaultDailyRate;
-      const totalEarnedAmount = totalHajriEarned * workerDailyRate;
+      const totalEarnedAmount = workerRecords.reduce(
+        (sum, r) => sum + getAttendanceRecordWage(r, workerDailyRate),
+        0
+      );
       const netPayableBalance = totalEarnedAmount - totalAdvancesPaid - totalWagesPaid;
 
       totalAdvancesPaidAll += totalAdvancesPaid;

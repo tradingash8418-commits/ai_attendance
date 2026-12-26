@@ -209,3 +209,55 @@ export const getTodayDateString = (date?: Date): string => {
   const day = String(d.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 };
+
+/**
+ * Returns the ledger wage amount for an attendance record.
+ * If the accountant overrode the ledger amount (e.g. Dedhi/Double proof or out-of-pocket expense),
+ * returns ledgerAmountOverride without altering the underlying attendance Hajri count.
+ */
+export const getAttendanceRecordWage = (
+  record: { hajri?: number | null; isLedgerOverwritten?: boolean; ledgerAmountOverride?: number | null },
+  dailyRate: number
+): number => {
+  if (
+    record.isLedgerOverwritten &&
+    typeof record.ledgerAmountOverride === 'number' &&
+    !isNaN(record.ledgerAmountOverride) &&
+    record.ledgerAmountOverride >= 0
+  ) {
+    return Math.round(record.ledgerAmountOverride);
+  }
+  const hajri = typeof record.hajri === 'number' && !isNaN(record.hajri) ? record.hajri : 0;
+  return Math.round(hajri * (dailyRate > 0 ? dailyRate : 0));
+};
+
+export type UnifiedPaymentMethod = 'upi' | 'bank_transfer' | 'cash';
+
+export const UNIFIED_PAYMENT_METHOD_OPTIONS: Array<{ value: UnifiedPaymentMethod; label: string }> = [
+  { value: 'upi', label: 'GPay / PhonePe / Paytm / UPI' },
+  { value: 'bank_transfer', label: 'Bank' },
+  { value: 'cash', label: 'Cash' },
+];
+
+/**
+ * Maps legacy/WhatsApp OCR payment methods (gpay, phonepe, paytm, upi, bank, bank_transfer, cash)
+ * into the 3 unified dropdown options: 'upi' | 'bank_transfer' | 'cash'.
+ */
+export const normalizePaymentMethodForSelect = (method?: string | null): UnifiedPaymentMethod => {
+  const m = (method || '').trim().toLowerCase();
+  if (m === 'cash') return 'cash';
+  if (m === 'bank_transfer' || m === 'bank' || m === 'neft' || m === 'imps' || m === 'rtgs' || m === 'razorpayx') {
+    return 'bank_transfer';
+  }
+  return 'upi';
+};
+
+/**
+ * Formats any stored paymentMethod into a clean display label.
+ */
+export const formatPaymentMethodLabel = (method?: string | null): string => {
+  const normalized = normalizePaymentMethodForSelect(method);
+  if (normalized === 'cash') return 'Cash';
+  if (normalized === 'bank_transfer') return 'Bank';
+  return 'UPI (GPay/PhonePe/Paytm)';
+};

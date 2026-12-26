@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { PaymentLedgerService } from '@/services/payment-ledger.service';
 import { getTodayDateString } from '@/lib/formatters';
+import type { PaymentMethod } from '@/types/payment';
 import type { VendorSummary } from '@/services/vendors.service';
 
 interface VendorProfileDossierProps {
@@ -31,7 +32,7 @@ export default function VendorProfileDossier({
   // Quick Record Payment Modal
   const [showAddPaymentModal, setShowAddPaymentModal] = useState<boolean>(false);
   const [payAmount, setPayAmount] = useState<string>('');
-  const [payMethod, setPayMethod] = useState<'gpay' | 'phonepe' | 'paytm' | 'cash' | 'bank_transfer'>('gpay');
+  const [payMethod, setPayMethod] = useState<PaymentMethod>('upi');
   const [payNotes, setPayNotes] = useState<string>('');
   const [payUpi, setPayUpi] = useState<string>(vendor.upiId || '');
   const [paySubmitting, setPaySubmitting] = useState<boolean>(false);
@@ -545,11 +546,9 @@ export default function VendorProfileDossier({
                                                                                                                   onChange={(e: any) => setPayMethod(e.target.value)}
                                                                                                                   className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                                                                                                                 >
-                                                                                                                  <option value="gpay">GPay / Google Pay</option>
-                                                                                                                  <option value="phonepe">PhonePe</option>
-                                                                                                                  <option value="paytm">Paytm</option>
-                                                                                                                  <option value="bank_transfer">Bank Transfer</option>
-                                                                                                                  <option value="cash">Cash (Nagad)</option>
+                                                                                                                  <option value="upi">GPay / PhonePe / Paytm / UPI</option>
+                                                                                                                  <option value="bank_transfer">Bank</option>
+                                                                                                                  <option value="cash">Cash</option>
                                                                                                                 </select>
                                                                                                               </div>
 

@@ -48,6 +48,12 @@ export interface AttendanceRecord {
   verificationStatus: AttendanceVerificationStatus;
   attendancePhotoUrl?: string;
   submittedBy?: string;
+  // Accountant Ledger Amount Override (adjusts Khata amount without modifying Hajri count)
+  ledgerAmountOverride?: number | null;
+  ledgerOriginalAmount?: number | null;
+  ledgerOverrideRemark?: string;
+  isLedgerOverwritten?: boolean;
+  ledgerOverwrittenAt?: Timestamp | string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

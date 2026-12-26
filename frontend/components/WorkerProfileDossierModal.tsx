@@ -27,35 +27,59 @@ import {
   CalendarDays,
   MapPin,
   Pencil,
+  BookOpen,
+  Save,
+  RotateCcw,
 } from 'lucide-react';
 import { AttendanceService } from '@/services/attendance.service';
 import { PaymentLedgerService } from '@/services/payment-ledger.service';
 import { SitesService } from '@/services/sites.service';
+import { WorkersService } from '@/services/workers.service';
 import { WorkerPhotosService } from '@/services/workerPhotos.service';
-import { generateWorkerSalarySlipPdf } from '@/lib/khata-pdf';
-import { getWorkerDisplayName, getTodayDateString, formatTime } from '@/lib/formatters';
+import { generateWorkerSalarySlipPdf, type WorkerLedgerEntryRow } from '@/lib/khata-pdf';
+import {
+  getWorkerDisplayName,
+  getTodayDateString,
+  formatTime,
+  normalizeWorkerCode,
+  getAttendanceRecordWage,
+  UNIFIED_PAYMENT_METHOD_OPTIONS,
+  normalizePaymentMethodForSelect,
+  formatPaymentMethodLabel,
+} from '@/lib/formatters';
 import type { Worker, WorkerPhoto } from '@/types/worker';
 import type { AttendanceRecord } from '@/types/attendance';
 import type { PaymentLedgerEntry, PaymentCategory, PaymentMethod } from '@/types/payment';
 import type { Site } from '@/types/site';
+
+const isWorkerPayoutCategory = (cat?: string): boolean =>
+  cat === 'advance' || cat === 'kharcha' || cat === 'travelling' || cat === 'wage';
+
+const toLocalYyyyMmDd = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 interface WorkerProfileDossierModalProps {
   worker: Worker;
   onClose?: () => void;
   onWorkerUpdated?: () => void;
   isFullPage?: boolean;
-  defaultTab?: 'overview' | 'payments' | 'attendance' | 'photos';
+  defaultTab?: 'overview' | 'ledger' | 'payments' | 'attendance' | 'photos';
 }
 
 export default function WorkerProfileDossierModal({
-  worker,
+  worker: workerProp,
   onClose,
   onWorkerUpdated,
   isFullPage = false,
   defaultTab,
 }: WorkerProfileDossierModalProps) {
+  const [worker, setWorker] = useState<Worker>(workerProp);
+  useEffect(() => {
+    setWorker(workerProp);
+  }, [workerProp]);
+
   const today = getTodayDateString();
-  const [activeTab, setActiveTab] = useState<'overview' | 'payments' | 'attendance' | 'photos'>(defaultTab || 'overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'ledger' | 'payments' | 'attendance' | 'photos'>(defaultTab || 'overview');
   const [periodFilter, setPeriodFilter] = useState<'all' | 'this_month' | 'last_month' | 'this_week' | 'custom'>('all');
   const [customStartDate, setCustomStartDate] = useState<string>(() => {
     const t = getTodayDateString();
@@ -69,12 +93,24 @@ export default function WorkerProfileDossierModal({
   const [photos, setPhotos] = useState<WorkerPhoto[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
+  // Edit Worker Profile & Rate Modal State (inside Worker Profile)
+  const [showEditWorkerModal, setShowEditWorkerModal] = useState<boolean>(false);
+  const [editWorkerName, setEditWorkerName] = useState<string>(workerProp.name || '');
+  const [editWorkerPhone, setEditWorkerPhone] = useState<string>(workerProp.phone || '');
+  const [editWorkerCode, setEditWorkerCode] = useState<string>(workerProp.workerCode || '');
+  const [editWorkerRole, setEditWorkerRole] = useState<string>(workerProp.role || 'General Worker');
+  const [editWorkerDailyRate, setEditWorkerDailyRate] = useState<string>(
+    typeof workerProp.dailyRate === 'number' ? String(workerProp.dailyRate) : '0'
+  );
+  const [editWorkerSubmitting, setEditWorkerSubmitting] = useState<boolean>(false);
+  const [editWorkerError, setEditWorkerError] = useState<string | null>(null);
+
   // Quick Advance Modal State inside profile
   const [showAddPaymentModal, setShowAddPaymentModal] = useState<boolean>(false);
   const [payAmount, setPayAmount] = useState<string>('');
   const [payDate, setPayDate] = useState<string>(getTodayDateString());
   const [payCategory, setPayCategory] = useState<'advance' | 'wage' | 'kharcha' | 'travelling'>('advance');
-  const [payMethod, setPayMethod] = useState<'gpay' | 'bank_transfer' | 'cash'>('gpay');
+  const [payMethod, setPayMethod] = useState<PaymentMethod>('upi');
   const [payNotes, setPayNotes] = useState<string>('');
   const [paySubmitting, setPaySubmitting] = useState<boolean>(false);
 
@@ -83,11 +119,19 @@ export default function WorkerProfileDossierModal({
   const [editPayAmount, setEditPayAmount] = useState<string>('');
   const [editPayPaidTo, setEditPayPaidTo] = useState<string>('');
   const [editPayCategory, setEditPayCategory] = useState<PaymentCategory>('advance');
-  const [editPayMethod, setEditPayMethod] = useState<PaymentMethod>('gpay');
+  const [editPayMethod, setEditPayMethod] = useState<PaymentMethod>('upi');
   const [editPayDate, setEditPayDate] = useState<string>('');
   const [editPayNotes, setEditPayNotes] = useState<string>('');
   const [editPayUpiId, setEditPayUpiId] = useState<string>('');
   const [editPaySubmitting, setEditPaySubmitting] = useState<boolean>(false);
+
+  // Accountant Ledger Earning Override Modal State (adjusts Amount without changing Attendance Hajri)
+  const [editingLedgerAttendance, setEditingLedgerAttendance] = useState<AttendanceRecord | null>(null);
+  const [overrideAmountInput, setOverrideAmountInput] = useState<string>('');
+  const [overrideExtraInput, setOverrideExtraInput] = useState<string>('');
+  const [overrideRemarkInput, setOverrideRemarkInput] = useState<string>('');
+  const [overrideError, setOverrideError] = useState<string | null>(null);
+  const [overrideSubmitting, setOverrideSubmitting] = useState<boolean>(false);
 
   // Image zoom modal
   const [previewReceiptUrl, setPreviewReceiptUrl] = useState<string | null>(null);
@@ -113,7 +157,7 @@ export default function WorkerProfileDossierModal({
   const [addPaymentDateMode, setAddPaymentDateMode] = useState<boolean>(false);
   const [datePayAmount, setDatePayAmount] = useState<string>('');
   const [datePayCategory, setDatePayCategory] = useState<'advance' | 'wage' | 'kharcha' | 'travelling'>('advance');
-  const [datePayMethod, setDatePayMethod] = useState<'gpay' | 'bank_transfer' | 'cash'>('gpay');
+  const [datePayMethod, setDatePayMethod] = useState<PaymentMethod>('upi');
   const [datePayNotes, setDatePayNotes] = useState<string>('');
   const [savingDatePayment, setSavingDatePayment] = useState<boolean>(false);
 
@@ -292,43 +336,56 @@ export default function WorkerProfileDossierModal({
     return attendanceRecords.find((r) => r.date === today);
   }, [attendanceRecords, today]);
 
+  const periodBounds = useMemo((): { startDate: string | null; endDate: string | null } => {
+    if (periodFilter === 'all') {
+      return { startDate: null, endDate: null };
+    }
+    if (periodFilter === 'custom') {
+      return {
+        startDate: customStartDate || null,
+        endDate: customEndDate || null,
+      };
+    }
+
+    const [ty, tm, td] = today.split('-').map((n) => parseInt(n, 10));
+    const currentYear = ty || new Date().getFullYear();
+    const currentMonthIdx = (tm || new Date().getMonth() + 1) - 1;
+    const currentDay = td || new Date().getDate();
+
+    if (periodFilter === 'this_month') {
+      const startDate = `${currentYear}-${String(currentMonthIdx + 1).padStart(2, '0')}-01`;
+      const endDate = toLocalYyyyMmDd(new Date(currentYear, currentMonthIdx + 1, 0));
+      return { startDate, endDate };
+    }
+
+    if (periodFilter === 'last_month') {
+      const prevStart = new Date(currentYear, currentMonthIdx - 1, 1);
+      const prevEnd = new Date(currentYear, currentMonthIdx, 0);
+      return {
+        startDate: toLocalYyyyMmDd(prevStart),
+        endDate: toLocalYyyyMmDd(prevEnd),
+      };
+    }
+
+    // this_week (Last 7 days in local time)
+    const weekAgo = new Date(currentYear, currentMonthIdx, currentDay);
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    return {
+      startDate: toLocalYyyyMmDd(weekAgo),
+      endDate: null,
+    };
+  }, [periodFilter, customStartDate, customEndDate, today]);
+
   const matchesPeriodFilter = useCallback(
     (dateStr?: string): boolean => {
       if (periodFilter === 'all') return true;
       const d = dateStr || '';
       if (!d) return false;
-
-      if (periodFilter === 'custom') {
-        if (customStartDate && d < customStartDate) return false;
-        if (customEndDate && d > customEndDate) return false;
-        return true;
-      }
-
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth(); // 0-indexed
-
-      if (periodFilter === 'this_month') {
-        const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-        return d.startsWith(monthPrefix);
-      }
-
-      if (periodFilter === 'last_month') {
-        const prevDate = new Date(currentYear, currentMonth - 1, 1);
-        const prevMonthPrefix = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
-        return d.startsWith(prevMonthPrefix);
-      }
-
-      if (periodFilter === 'this_week') {
-        const oneWeekAgo = new Date();
-        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-        const cutoffStr = oneWeekAgo.toISOString().split('T')[0] || '';
-        return d >= cutoffStr;
-      }
-
+      if (periodBounds.startDate && d < periodBounds.startDate) return false;
+      if (periodBounds.endDate && d > periodBounds.endDate) return false;
       return true;
     },
-    [periodFilter, customStartDate, customEndDate]
+    [periodFilter, periodBounds]
   );
 
   // Filter records by period
@@ -361,7 +418,9 @@ export default function WorkerProfileDossierModal({
     return filteredAttendance.filter((r) => (typeof r.hajri === 'number' ? r.hajri : 0) > 1.0).length;
   }, [filteredAttendance]);
 
-  const grossEarnings = Math.round(totalHajri * dailyRate);
+  const grossEarnings = useMemo(() => {
+    return filteredAttendance.reduce((sum, r) => sum + getAttendanceRecordWage(r, dailyRate), 0);
+  }, [filteredAttendance, dailyRate]);
 
   const totalAdvancesPaid = useMemo(() => {
     return filteredPayments
@@ -376,22 +435,196 @@ export default function WorkerProfileDossierModal({
   }, [filteredPayments]);
 
   const totalPaidAll = totalAdvancesPaid + totalWagesPaid;
-  const netPayableBalance = grossEarnings - totalPaidAll;
+
+  // Carry-Forward Opening Balance (all earned wages minus all payouts strictly BEFORE periodBounds.startDate)
+  const { openingBalance, openingEarned, openingPaid } = useMemo(() => {
+    if (!periodBounds.startDate) {
+      return { openingBalance: 0, openingEarned: 0, openingPaid: 0 };
+    }
+    const cutoff = periodBounds.startDate;
+    const priorEarned = attendanceRecords
+      .filter((r) => Boolean(r.date) && r.date < cutoff)
+      .reduce((sum, r) => sum + getAttendanceRecordWage(r, dailyRate), 0);
+    const priorPaid = payments
+      .filter((p) => Boolean(p.paymentDate) && p.paymentDate < cutoff && isWorkerPayoutCategory(p.category))
+      .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    return {
+      openingBalance: priorEarned - priorPaid,
+      openingEarned: priorEarned,
+      openingPaid: priorPaid,
+    };
+  }, [periodBounds.startDate, attendanceRecords, payments, dailyRate]);
+
+  // Closing Balance = Opening Balance + Period Wages Earned - Period Paid
+  const closingBalance = openingBalance + grossEarnings - totalPaidAll;
+
+  // Accountant Engine: Chronological Running Ledger + Month-Wise Carry-Forward Table
+  interface LedgerUiRow extends WorkerLedgerEntryRow {
+    id: string;
+    paymentRef?: PaymentLedgerEntry;
+    attendanceRef?: AttendanceRecord;
+  }
+
+  const runningLedgerRows = useMemo((): LedgerUiRow[] => {
+    const rawEntries: Array<{
+      id: string;
+      date: string;
+      sortOrder: number;
+      entryType: WorkerLedgerEntryRow['entryType'];
+      particulars: string;
+      siteOrMethod: string;
+      credit: number;
+      debit: number;
+      isOverwritten?: boolean;
+      overrideRemark?: string;
+      originalAmount?: number;
+      paymentRef?: PaymentLedgerEntry;
+      attendanceRef?: AttendanceRecord;
+    }> = [];
+
+    filteredAttendance.forEach((r) => {
+      const hVal = typeof r.hajri === 'number' ? r.hajri : 0;
+      const baseAutoWage = Math.round(hVal * dailyRate);
+      const wage = getAttendanceRecordWage(r, dailyRate);
+      const sName = siteMap.get(r.siteId) || (r.siteId ? `Site #${r.siteId.slice(0, 6)}` : 'Site Work');
+      rawEntries.push({
+        id: `att_${r.id}`,
+        date: r.date || '',
+        sortOrder: 0,
+        entryType: 'WAGE_CREDIT',
+        particulars: `Daily Hajri Earned (${hVal.toFixed(1)} Hajri @ ₹${dailyRate})`,
+        siteOrMethod: sName,
+        credit: wage,
+        debit: 0,
+        isOverwritten: Boolean(r.isLedgerOverwritten),
+        overrideRemark: r.ledgerOverrideRemark || '',
+        originalAmount: typeof r.ledgerOriginalAmount === 'number' ? r.ledgerOriginalAmount : baseAutoWage,
+        attendanceRef: r,
+      });
+    });
+
+    filteredPayments.forEach((p) => {
+      if (!isWorkerPayoutCategory(p.category)) return;
+      const eType: WorkerLedgerEntryRow['entryType'] =
+        p.category === 'travelling' ? 'TRAVELLING' : p.category === 'wage' ? 'WAGE_PAID' : 'ADVANCE';
+      const methodLabel = formatPaymentMethodLabel(p.paymentMethod);
+      const extraDesc = p.notes ? ` - ${p.notes}` : '';
+      rawEntries.push({
+        id: `pay_${p.id}`,
+        date: p.paymentDate || '',
+        sortOrder: 1,
+        entryType: eType,
+        particulars: `${p.category === 'wage' ? 'Wage Settlement' : p.category === 'travelling' ? 'Travelling Allowance' : 'Advance / Kharcha'}${extraDesc}`,
+        siteOrMethod: methodLabel,
+        credit: 0,
+        debit: Number(p.amount) || 0,
+        paymentRef: p,
+      });
+    });
+
+    rawEntries.sort((a, b) => {
+      const dateDiff = (a.date || '').localeCompare(b.date || '');
+      if (dateDiff !== 0) return dateDiff;
+      return a.sortOrder - b.sortOrder;
+    });
+
+    let running = openingBalance;
+    return rawEntries.map((item) => {
+      running = running + item.credit - item.debit;
+      return {
+        id: item.id,
+        date: item.date,
+        entryType: item.entryType,
+        particulars: item.particulars,
+        siteOrMethod: item.siteOrMethod,
+        credit: item.credit,
+        debit: item.debit,
+        runningBalance: running,
+        isOverwritten: item.isOverwritten,
+        overrideRemark: item.overrideRemark,
+        originalAmount: item.originalAmount,
+        paymentRef: item.paymentRef,
+        attendanceRef: item.attendanceRef,
+      };
+    });
+  }, [filteredAttendance, filteredPayments, dailyRate, siteMap, openingBalance]);
+
+  const monthlyCarryForward = useMemo(() => {
+    const monthTotals = new Map<string, { hajri: number; earned: number; paid: number; paymentCount: number }>();
+
+    const ensureMonth = (ym: string) => {
+      if (!monthTotals.has(ym)) {
+        monthTotals.set(ym, { hajri: 0, earned: 0, paid: 0, paymentCount: 0 });
+      }
+      return monthTotals.get(ym)!;
+    };
+
+    // Always include active current month so accountant sees current carry-forward balance even before entries
+    ensureMonth(today.slice(0, 7));
+
+    attendanceRecords.forEach((r) => {
+      if (!r.date || r.date.length < 7) return;
+      const ym = r.date.slice(0, 7);
+      const h = typeof r.hajri === 'number' ? r.hajri : 0;
+      const slot = ensureMonth(ym);
+      slot.hajri += h;
+      slot.earned += getAttendanceRecordWage(r, dailyRate);
+    });
+
+    payments.forEach((p) => {
+      if (!p.paymentDate || p.paymentDate.length < 7 || !isWorkerPayoutCategory(p.category)) return;
+      const ym = p.paymentDate.slice(0, 7);
+      const slot = ensureMonth(ym);
+      slot.paid += Number(p.amount) || 0;
+      slot.paymentCount += 1;
+    });
+
+    const sortedMonths = Array.from(monthTotals.keys()).sort();
+    let carry = 0;
+    const rows = sortedMonths.map((ym) => {
+      const m = monthTotals.get(ym)!;
+      const opening = carry;
+      const closing = opening + m.earned - m.paid;
+      carry = closing;
+
+      const [yy, mm] = ym.split('-').map((n) => parseInt(n, 10));
+      const dObj = new Date(yy || 2026, (mm || 1) - 1, 1);
+      const label = dObj.toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+      const monthStart = `${ym}-01`;
+      const monthEnd = toLocalYyyyMmDd(new Date(yy || 2026, mm || 1, 0));
+
+      return {
+        ym,
+        label,
+        monthStart,
+        monthEnd,
+        opening,
+        hajri: Number(m.hajri.toFixed(1)),
+        earned: m.earned,
+        paid: m.paid,
+        paymentCount: m.paymentCount,
+        closing,
+      };
+    });
+
+    return rows;
+  }, [attendanceRecords, payments, dailyRate, today]);
 
   // Site-wise breakdown
   const siteBreakdown = useMemo(() => {
-    const siteStatsMap: Record<string, { hajri: number; shifts: number }> = {};
+    const siteStatsMap: Record<string, { hajri: number; shifts: number; earned: number }> = {};
     filteredAttendance.forEach((r) => {
       const sId = r.siteId || 'unassigned';
       const hajriVal = typeof r.hajri === 'number' ? r.hajri : 0;
-      if (!siteStatsMap[sId]) siteStatsMap[sId] = { hajri: 0, shifts: 0 };
+      if (!siteStatsMap[sId]) siteStatsMap[sId] = { hajri: 0, shifts: 0, earned: 0 };
       siteStatsMap[sId]!.hajri += hajriVal;
       siteStatsMap[sId]!.shifts += 1;
+      siteStatsMap[sId]!.earned += getAttendanceRecordWage(r, dailyRate);
     });
 
     return Object.entries(siteStatsMap).map(([sId, stat]) => {
       const siteName = siteMap.get(sId) || (sId === 'unassigned' ? 'Headquarters / General Site' : `Site #${sId.slice(0, 6)}`);
-      const siteEarnings = Math.round(stat.hajri * dailyRate);
+      const siteEarnings = stat.earned;
       const pct = totalHajri > 0 ? Math.round((stat.hajri / totalHajri) * 100) : 0;
       return {
         siteId: sId,
@@ -470,7 +703,7 @@ export default function WorkerProfileDossierModal({
     const monthRecords = attendanceRecords.filter((r) => r.date && r.date.startsWith(monthPrefix));
     const uniqueDays = new Set(monthRecords.map((r) => r.date)).size;
     const totalHajri = monthRecords.reduce((sum, r) => sum + (typeof r.hajri === 'number' ? r.hajri : 0), 0);
-    const totalEarnings = Math.round(totalHajri * dailyRate);
+    const totalEarnings = monthRecords.reduce((sum, r) => sum + getAttendanceRecordWage(r, dailyRate), 0);
     return { uniqueDays, totalHajri: Number(totalHajri.toFixed(1)), totalEarnings };
   }, [calendarYear, calendarMonth, attendanceRecords, dailyRate]);
 
@@ -480,7 +713,7 @@ export default function WorkerProfileDossierModal({
     const records = attendanceRecords.filter((r) => r.date === selectedCalendarDate);
     const isPresent = records.length > 0;
     const totalHajri = records.reduce((sum, r) => sum + (typeof r.hajri === 'number' ? r.hajri : 0), 0);
-    const dayEarnings = Math.round(totalHajri * dailyRate);
+    const dayEarnings = records.reduce((sum, r) => sum + getAttendanceRecordWage(r, dailyRate), 0);
     return {
       date: selectedCalendarDate,
       records,
@@ -543,10 +776,141 @@ export default function WorkerProfileDossierModal({
     setEditPayAmount(String(p.amount || ''));
     setEditPayPaidTo(p.paidTo || p.workerName || worker.name || '');
     setEditPayCategory(p.category || 'advance');
-    setEditPayMethod(p.paymentMethod || 'gpay');
+    setEditPayMethod(normalizePaymentMethodForSelect(p.paymentMethod));
     setEditPayDate(p.paymentDate || today);
     setEditPayNotes(p.notes || '');
     setEditPayUpiId(p.upiId || '');
+  };
+
+  // Handle Open & Save Edit Worker Profile & Rate Modal (Moved inside Worker Profile)
+  const handleOpenEditWorkerProfileModal = () => {
+    setEditWorkerName(worker.name || '');
+    setEditWorkerPhone(worker.phone || '');
+    setEditWorkerCode(worker.workerCode || '');
+    setEditWorkerRole(worker.role || 'General Worker');
+    setEditWorkerDailyRate(typeof worker.dailyRate === 'number' ? String(worker.dailyRate) : '0');
+    setEditWorkerError(null);
+    setShowEditWorkerModal(true);
+  };
+
+  const handleSaveEditWorkerProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editWorkerName.trim()) {
+      setEditWorkerError('Worker name is required.');
+      return;
+    }
+    const rateNum = parseFloat(editWorkerDailyRate);
+    if (isNaN(rateNum) || rateNum < 0) {
+      setEditWorkerError('Please enter a valid daily rate of 0 or greater.');
+      return;
+    }
+    const trimmedCode = editWorkerCode.trim();
+    const normalizedCode = trimmedCode ? normalizeWorkerCode(trimmedCode) : '';
+
+    setEditWorkerSubmitting(true);
+    setEditWorkerError(null);
+    try {
+      if (normalizedCode) {
+        const allWorkers = await WorkersService.getWorkers();
+        if (WorkersService.isWorkerCodeTaken(normalizedCode, allWorkers, worker.id)) {
+          setEditWorkerError(`Worker Code "${normalizedCode}" is already assigned to another worker.`);
+          setEditWorkerSubmitting(false);
+          return;
+        }
+      }
+
+      const updatedFields = {
+        name: editWorkerName.trim(),
+        phone: editWorkerPhone.trim(),
+        workerCode: normalizedCode,
+        role: editWorkerRole.trim() || 'General Worker',
+        dailyRate: rateNum,
+      };
+      await WorkersService.updateWorker(worker.id, updatedFields);
+      setWorker((prev) => ({ ...prev, ...updatedFields }));
+      setShowEditWorkerModal(false);
+      await loadData();
+      if (onWorkerUpdated) onWorkerUpdated();
+    } catch (err: any) {
+      console.error('Error updating worker profile:', err);
+      setEditWorkerError(err?.message || 'Failed to update worker profile.');
+    } finally {
+      setEditWorkerSubmitting(false);
+    }
+  };
+
+  // Handle Open & Save Accountant Ledger Earning Override Modal (without modifying attendance Hajri)
+  const handleOpenLedgerOverrideModal = (rec: AttendanceRecord) => {
+    const hVal = typeof rec.hajri === 'number' ? rec.hajri : 0;
+    const baseAutoWage = Math.round(hVal * dailyRate);
+    const currentAmount = getAttendanceRecordWage(rec, dailyRate);
+    setEditingLedgerAttendance(rec);
+    setOverrideAmountInput(String(currentAmount));
+    setOverrideExtraInput(
+      rec.isLedgerOverwritten && currentAmount > baseAutoWage ? String(currentAmount - baseAutoWage) : ''
+    );
+    setOverrideRemarkInput(rec.ledgerOverrideRemark || '');
+    setOverrideError(null);
+  };
+
+  const handleSaveLedgerOverride = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingLedgerAttendance) return;
+
+    const finalAmt = parseFloat(overrideAmountInput);
+    if (isNaN(finalAmt) || finalAmt < 0) {
+      setOverrideError('Please enter a valid ledger amount (0 or greater).');
+      return;
+    }
+    const remark = overrideRemarkInput.trim();
+    if (!remark) {
+      setOverrideError('Remark / proof reason is required for overwritten ledger amounts.');
+      return;
+    }
+
+    const hVal = typeof editingLedgerAttendance.hajri === 'number' ? editingLedgerAttendance.hajri : 0;
+    const baseAutoWage = Math.round(hVal * dailyRate);
+
+    setOverrideSubmitting(true);
+    setOverrideError(null);
+    try {
+      await AttendanceService.updateLedgerAmountOverride(editingLedgerAttendance.id, {
+        isLedgerOverwritten: true,
+        ledgerAmountOverride: Math.round(finalAmt),
+        ledgerOriginalAmount: baseAutoWage,
+        ledgerOverrideRemark: remark,
+      });
+      setEditingLedgerAttendance(null);
+      await loadData();
+      if (onWorkerUpdated) onWorkerUpdated();
+    } catch (err: any) {
+      console.error('Failed to update ledger amount override:', err);
+      setOverrideError(err?.message || 'Failed to save ledger override.');
+    } finally {
+      setOverrideSubmitting(false);
+    }
+  };
+
+  const handleResetLedgerOverride = async () => {
+    if (!editingLedgerAttendance) return;
+    setOverrideSubmitting(true);
+    setOverrideError(null);
+    try {
+      await AttendanceService.updateLedgerAmountOverride(editingLedgerAttendance.id, {
+        isLedgerOverwritten: false,
+        ledgerAmountOverride: null,
+        ledgerOriginalAmount: null,
+        ledgerOverrideRemark: '',
+      });
+      setEditingLedgerAttendance(null);
+      await loadData();
+      if (onWorkerUpdated) onWorkerUpdated();
+    } catch (err: any) {
+      console.error('Failed to reset ledger override:', err);
+      setOverrideError(err?.message || 'Failed to reset ledger override.');
+    } finally {
+      setOverrideSubmitting(false);
+    }
   };
 
   const handleSaveEditPaymentSubmit = async (e: React.FormEvent) => {
@@ -601,6 +965,7 @@ export default function WorkerProfileDossierModal({
     generateWorkerSalarySlipPdf({
       worker,
       periodLabel: activePeriodLabel,
+      periodStartDate: periodBounds.startDate,
       dailyRate,
       attendanceRecords: filteredAttendance,
       payments: filteredPayments,
@@ -610,7 +975,10 @@ export default function WorkerProfileDossierModal({
       grossEarnings,
       totalAdvancesPaid,
       totalWagesPaid,
-      netPayableBalance,
+      openingBalance,
+      closingBalance,
+      netPayableBalance: closingBalance,
+      ledgerRows: runningLedgerRows,
       mode,
     });
   };
@@ -645,11 +1013,12 @@ export default function WorkerProfileDossierModal({
 
     // 2. Financial Summary KPI
     lines.push(`"FINANCIAL SUMMARY"`);
+    lines.push(`"Opening Balance (Carried Forward)","₹${openingBalance}"`);
     lines.push(`"Total Hajri Units","${totalHajri.toFixed(1)} Hajri"`);
-    lines.push(`"Total Gross Wages Earned","₹${grossEarnings}"`);
-    lines.push(`"Total Advances / Payments Received","₹${totalPaidAll}"`);
-    lines.push(`"Net Balance (Payable / Due)","₹${netPayableBalance}"`);
-    lines.push(`"Status","${netPayableBalance > 0 ? 'Payment Due' : netPayableBalance === 0 ? 'Settled' : 'Advance Excess'}"`);
+    lines.push(`"Period Gross Wages Earned","₹${grossEarnings}"`);
+    lines.push(`"Period Advances / Payments Received","₹${totalPaidAll}"`);
+    lines.push(`"Closing Balance (Carried Forward)","₹${closingBalance}"`);
+    lines.push(`"Status","${closingBalance > 0 ? 'Payment Due' : closingBalance === 0 ? 'Settled' : 'Advance Excess'}"`);
     lines.push(``);
 
     // 3. Site-Wise Hajri Distribution
@@ -669,11 +1038,14 @@ export default function WorkerProfileDossierModal({
       .forEach((r) => {
         const sName = siteMap.get(r.siteId) || 'Site';
         const hVal = typeof r.hajri === 'number' ? r.hajri : 0;
-        const dayEarn = Math.round(hVal * dailyRate);
+        const dayEarn = getAttendanceRecordWage(r, dailyRate);
         const inTime = formatTime(r.checkInTime, '10:00 AM');
         const outTime = formatTime(r.checkOutTime, '-');
+        const noteTag = r.isLedgerOverwritten
+          ? `OVERWRITTEN${r.ledgerOverrideRemark ? `: ${r.ledgerOverrideRemark}` : ''}`
+          : (r.status || 'present');
         lines.push(
-          `"${r.date}","${sName.replace(/"/g, '""')}","${inTime}","${outTime}","${r.workedHours || '-'}","${hVal} Hajri","₹${dayEarn}","${r.status || 'present'}"`
+          `"${r.date}","${sName.replace(/"/g, '""')}","${inTime}","${outTime}","${r.workedHours || '-'}","${hVal} Hajri","₹${dayEarn}","${noteTag.replace(/"/g, '""')}"`
         );
       });
     lines.push(``);
@@ -744,9 +1116,15 @@ export default function WorkerProfileDossierModal({
                   <span className="px-2 py-0.5 rounded bg-[#f5f3ff] text-[#635bff] font-mono text-[11.5px] font-medium border border-[#e0dcff]">
                     {worker.workerCode || `#WRK-${worker.id.slice(0, 4)}`}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-[#eefcf6] text-[#00875a] text-[11.5px] font-medium border border-[#bcead5] tabular-nums">
-                    ₹{dailyRate}/day
-                  </span>
+                  <button
+                    type="button"
+                    onClick={handleOpenEditWorkerProfileModal}
+                    className="px-2 py-0.5 rounded bg-[#eefcf6] hover:bg-[#dcf7ec] text-[#00875a] text-[11.5px] font-medium border border-[#bcead5] tabular-nums inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    title="Click to edit daily wage rate & worker info"
+                  >
+                    <span>₹{dailyRate}/day</span>
+                    <Pencil className="w-2.5 h-2.5" />
+                  </button>
                 </div>
 
                 <p className="text-[12.5px] text-[#4f566b] flex flex-wrap items-center gap-3">
@@ -776,6 +1154,16 @@ export default function WorkerProfileDossierModal({
             </div>
 
             <div className={`flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-end ${!isFullPage && onClose ? 'pr-8 sm:pr-8' : ''}`}>
+              <button
+                type="button"
+                onClick={handleOpenEditWorkerProfileModal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-[#f7f9fc] text-[#3c4257] text-[12.5px] font-medium border border-[#d8dee4] transition-colors"
+                title="Edit worker name, WhatsApp number, code, role & daily wage rate"
+              >
+                <Pencil className="w-3.5 h-3.5 text-[#635bff]" />
+                <span>Edit Profile &amp; Rate</span>
+              </button>
+
               <button
                 onClick={() => {
                   setPayDate(today);
@@ -896,23 +1284,54 @@ export default function WorkerProfileDossierModal({
 
             <div className="p-4">
               <div className="flex items-center justify-between text-[12px] font-medium">
-                <span className="text-[#697386]">Net Balance Due</span>
-                <DollarSign className={`w-4 h-4 ${netPayableBalance > 0 ? 'text-[#00875a]' : netPayableBalance < 0 ? 'text-[#c53030]' : 'text-[#697386]'}`} />
+                <span className="text-[#697386]">
+                  {periodBounds.startDate ? 'Closing Balance (C/F)' : 'Net Balance Due'}
+                </span>
+                <DollarSign className={`w-4 h-4 ${closingBalance > 0 ? 'text-[#00875a]' : closingBalance < 0 ? 'text-[#c53030]' : 'text-[#697386]'}`} />
               </div>
               <div className="mt-1.5 flex items-baseline gap-1">
-                <span className={`text-[20px] font-semibold tabular-nums ${netPayableBalance > 0 ? 'text-[#00875a]' : netPayableBalance < 0 ? 'text-[#c53030]' : 'text-[#1a1f36]'}`}>
-                  ₹{Math.abs(netPayableBalance).toLocaleString('en-IN')}
+                <span className={`text-[20px] font-semibold tabular-nums ${closingBalance > 0 ? 'text-[#00875a]' : closingBalance < 0 ? 'text-[#c53030]' : 'text-[#1a1f36]'}`}>
+                  {closingBalance < 0 ? `-₹${Math.abs(closingBalance).toLocaleString('en-IN')}` : `₹${closingBalance.toLocaleString('en-IN')}`}
                 </span>
               </div>
-              <p className={`mt-0.5 text-[11px] font-medium ${netPayableBalance > 0 ? 'text-[#00875a]' : netPayableBalance < 0 ? 'text-[#c53030]' : 'text-[#8792a2]'}`}>
-                {netPayableBalance > 0
-                  ? 'To be paid to worker'
-                  : netPayableBalance < 0
-                    ? 'Worker has excess advance'
-                    : 'Settled & Cleared (₹0)'}
+              <p className={`mt-0.5 text-[11px] font-medium ${closingBalance > 0 ? 'text-[#00875a]' : closingBalance < 0 ? 'text-[#c53030]' : 'text-[#8792a2]'}`}>
+                {periodBounds.startDate && openingBalance !== 0
+                  ? `Incl. Opening B/F: ${openingBalance < 0 ? '-' : '+'}₹${Math.abs(openingBalance).toLocaleString('en-IN')}`
+                  : closingBalance > 0
+                    ? 'To be paid to worker'
+                    : closingBalance < 0
+                      ? 'Worker has excess advance'
+                      : 'Settled & Cleared (₹0)'}
               </p>
             </div>
           </div>
+
+          {periodBounds.startDate && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] text-[12px] tabular-nums">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-[#697386]">
+                  Opening B/F ({periodBounds.startDate}):{' '}
+                  <strong className={openingBalance >= 0 ? 'text-[#1a1f36]' : 'text-[#c53030]'}>
+                    {openingBalance < 0 ? `-₹${Math.abs(openingBalance).toLocaleString('en-IN')}` : `₹${openingBalance.toLocaleString('en-IN')}`}
+                  </strong>
+                </span>
+                <span className="text-[#8792a2]">+</span>
+                <span className="text-[#697386]">
+                  Period Earned: <strong className="text-[#00875a]">₹{grossEarnings.toLocaleString('en-IN')}</strong>
+                </span>
+                <span className="text-[#8792a2]">−</span>
+                <span className="text-[#697386]">
+                  Period Paid: <strong className="text-[#c53030]">₹{totalPaidAll.toLocaleString('en-IN')}</strong>
+                </span>
+              </div>
+              <div className="font-semibold text-[#1a1f36]">
+                = Closing Balance (C/F):{' '}
+                <span className={closingBalance >= 0 ? 'text-[#00875a]' : 'text-[#c53030]'}>
+                  {closingBalance < 0 ? `-₹${Math.abs(closingBalance).toLocaleString('en-IN')}` : `₹${closingBalance.toLocaleString('en-IN')}`}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 3. INTERACTIVE TABS & CONTENT */}
@@ -927,6 +1346,17 @@ export default function WorkerProfileDossierModal({
             >
               <Building2 className="w-3.5 h-3.5" />
               <span>Overview &amp; Sites ({siteBreakdown.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('ledger')}
+              className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 shrink-0 ${activeTab === 'ledger'
+                ? 'border-[#635bff] text-[#635bff] font-semibold'
+                : 'border-transparent text-[#697386] hover:text-[#1a1f36]'
+                }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Account Ledger</span>
             </button>
 
             <button
@@ -1020,7 +1450,17 @@ export default function WorkerProfileDossierModal({
                   <span className="text-[11.5px] font-mono text-[#697386]">Period: {periodFilter.toUpperCase()}</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px] pt-1">
+                <div className={`grid grid-cols-1 gap-3 text-[12.5px] pt-1 ${periodBounds.startDate ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
+                  {periodBounds.startDate && (
+                    <div className="p-3 rounded-md bg-white border border-[#e3e8ee]">
+                      <span className="text-[#697386] block text-[11.5px]">0. Opening B/F</span>
+                      <span className={`text-[16px] font-semibold tabular-nums block mt-0.5 ${openingBalance >= 0 ? 'text-[#1a1f36]' : 'text-[#c53030]'}`}>
+                        {openingBalance < 0 ? `-₹${Math.abs(openingBalance).toLocaleString('en-IN')}` : `₹${openingBalance.toLocaleString('en-IN')}`}
+                      </span>
+                      <span className="block text-[11px] text-[#8792a2]">Before {periodBounds.startDate}</span>
+                    </div>
+                  )}
+
                   <div className="p-3 rounded-md bg-white border border-[#e3e8ee]">
                     <span className="text-[#697386] block text-[11.5px]">1. Total Wages</span>
                     <span className="text-[16px] font-semibold text-[#00875a] tabular-nums block mt-0.5">₹{grossEarnings.toLocaleString('en-IN')}</span>
@@ -1028,16 +1468,328 @@ export default function WorkerProfileDossierModal({
                   </div>
 
                   <div className="p-3 rounded-md bg-white border border-[#e3e8ee]">
-                    <span className="text-[#697386] block text-[11.5px]">2. Less Advances Paid</span>
+                    <span className="text-[#697386] block text-[11.5px]">2. Less Paid / Advances</span>
                     <span className="text-[16px] font-semibold text-[#c53030] tabular-nums block mt-0.5">- ₹{totalPaidAll.toLocaleString('en-IN')}</span>
                     <span className="block text-[11px] text-[#8792a2]">({filteredPayments.length} transactions)</span>
                   </div>
 
                   <div className="p-3 rounded-md bg-white border border-[#e3e8ee]">
-                    <span className="text-[#697386] block text-[11.5px]">3. Net Balance</span>
-                    <span className="text-[16px] font-semibold text-[#635bff] tabular-nums block mt-0.5">₹{netPayableBalance.toLocaleString('en-IN')}</span>
-                    <span className="block text-[11px] text-[#8792a2]">{netPayableBalance > 0 ? 'Payable to Worker' : 'Excess Advance'}</span>
+                    <span className="text-[#697386] block text-[11.5px]">3. Closing Balance</span>
+                    <span className={`text-[16px] font-semibold tabular-nums block mt-0.5 ${closingBalance >= 0 ? 'text-[#635bff]' : 'text-[#c53030]'}`}>
+                      {closingBalance < 0 ? `-₹${Math.abs(closingBalance).toLocaleString('en-IN')}` : `₹${closingBalance.toLocaleString('en-IN')}`}
+                    </span>
+                    <span className="block text-[11px] text-[#8792a2]">
+                      {closingBalance > 0 ? 'Carried Fwd (Payable)' : closingBalance === 0 ? 'Settled (₹0)' : 'Carried Fwd (Excess Adv)'}
+                    </span>
                   </div>
+                </div>
+              </div>
+            </div>
+          ) : activeTab === 'ledger' ? (
+            <div className="space-y-6">
+              {/* Accountant Carry-Forward Header & Actions */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-[14px] font-semibold text-[#1a1f36] mb-0.5 flex items-center gap-1.5">
+                    <BookOpen className="w-4 h-4 text-[#635bff]" />
+                    <span>Worker Personal Account Ledger (Carry-Forward Statement)</span>
+                  </h3>
+                  <p className="text-[12px] text-[#697386]">
+                    Automatic Opening &amp; Closing balance per month, week, or custom range — unpaid balances carry forward automatically.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleExportSalarySlipPdf('print')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-[#f7f9fc] text-[#3c4257] border border-[#d8dee4] text-[12px] font-medium transition-colors"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-[#697386]" />
+                    <span>Print Ledger PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPayDate(today);
+                      setPayCategory('wage');
+                      setShowAddPaymentModal(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white text-[12px] font-medium transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>+ Register Payout / Advance</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Monthly Carry-Forward Summary Table */}
+              <div className="bg-white border border-[#e3e8ee] rounded-lg overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#e3e8ee] bg-[#f7f9fc] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-[13px] font-semibold text-[#1a1f36]">
+                      Month-Wise Carry-Forward Register ({monthlyCarryForward.length} {monthlyCarryForward.length === 1 ? 'Month' : 'Months'})
+                    </h4>
+                    <p className="text-[11px] text-[#697386]">
+                      Click any month row to inspect that exact month&apos;s opening, closing &amp; detailed transactions
+                    </p>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-[12.5px]">
+                    <thead>
+                      <tr className="border-b border-[#e3e8ee] bg-white text-[11.5px] font-medium text-[#697386]">
+                        <th className="py-2.5 px-4 font-medium">Month</th>
+                        <th className="py-2.5 px-4 text-right font-medium">Opening Balance (B/F)</th>
+                        <th className="py-2.5 px-4 text-right font-medium">Hajri</th>
+                        <th className="py-2.5 px-4 text-right font-medium">Wages Earned (+)</th>
+                        <th className="py-2.5 px-4 text-right font-medium">Paid / Advances (−)</th>
+                        <th className="py-2.5 px-4 text-right font-medium">Closing Balance (C/F)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#e3e8ee]">
+                      {monthlyCarryForward.map((m) => {
+                        const isSelectedMonth =
+                          periodFilter === 'custom' &&
+                          customStartDate === m.monthStart &&
+                          customEndDate === m.monthEnd;
+                        return (
+                          <tr
+                            key={m.ym}
+                            onClick={() => {
+                              setCustomStartDate(m.monthStart);
+                              setCustomEndDate(m.monthEnd);
+                              setPeriodFilter('custom');
+                            }}
+                            className={`cursor-pointer transition-colors ${isSelectedMonth ? 'bg-[#f5f3ff]/70' : 'hover:bg-[#fafbfc]'}`}
+                          >
+                            <td className="py-2.5 px-4 font-semibold text-[#1a1f36] whitespace-nowrap">
+                              {m.label}
+                              {isSelectedMonth && (
+                                <span className="ml-2 text-[10.5px] font-medium px-1.5 py-0.5 rounded bg-[#635bff] text-white">Selected</span>
+                              )}
+                            </td>
+                            <td className={`py-2.5 px-4 text-right tabular-nums font-medium whitespace-nowrap ${m.opening >= 0 ? 'text-[#3c4257]' : 'text-[#c53030]'}`}>
+                              {m.opening < 0 ? `-₹${Math.abs(m.opening).toLocaleString('en-IN')}` : `₹${m.opening.toLocaleString('en-IN')}`}
+                            </td>
+                            <td className="py-2.5 px-4 text-right tabular-nums text-[#697386] whitespace-nowrap">
+                              {m.hajri.toFixed(1)}d
+                            </td>
+                            <td className="py-2.5 px-4 text-right tabular-nums font-medium text-[#00875a] whitespace-nowrap">
+                              +₹{m.earned.toLocaleString('en-IN')}
+                            </td>
+                            <td className="py-2.5 px-4 text-right tabular-nums font-medium text-[#c53030] whitespace-nowrap">
+                              -₹{m.paid.toLocaleString('en-IN')}
+                            </td>
+                            <td className={`py-2.5 px-4 text-right tabular-nums font-semibold whitespace-nowrap ${m.closing > 0 ? 'text-[#00875a]' : m.closing < 0 ? 'text-[#c53030]' : 'text-[#1a1f36]'}`}>
+                              {m.closing < 0 ? `-₹${Math.abs(m.closing).toLocaleString('en-IN')}` : `₹${m.closing.toLocaleString('en-IN')}`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Chronological Running Balance Ledger Statement */}
+              <div className="bg-white border border-[#e3e8ee] rounded-lg">
+                {/* Static Top Layer: Statement Title + Pinned Final Totals Summary */}
+                <div className={`${isFullPage ? 'sticky top-14' : 'sticky top-0'} z-20 bg-[#f7f9fc] border-b border-[#e3e8ee] rounded-t-lg shadow-[0_2px_6px_rgba(15,23,42,0.04)]`}>
+                  <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-[13px] font-semibold text-[#1a1f36]">
+                        Running Account Statement — {activePeriodLabel}
+                      </h4>
+                      <p className="text-[11px] text-[#697386]">
+                        Chronological Amount (Earned Hajri &amp; Adjustments) &amp; Paid (Advances / Wages / Travelling) with Running Balance
+                      </p>
+                    </div>
+                    <span className="text-[11.5px] font-medium px-2.5 py-1 rounded bg-white border border-[#e3e8ee] text-[#3c4257] tabular-nums">
+                      {runningLedgerRows.length} entries
+                    </span>
+                  </div>
+
+                  {/* Pinned Live Summary Strip (always visible without scrolling to bottom) */}
+                  <div className="px-4 py-2.5 bg-white/95 border-t border-[#e3e8ee] flex flex-wrap items-center justify-between gap-3 text-[12px]">
+                    <span className="text-[11.5px] font-semibold uppercase tracking-wide text-[#3c4257]">
+                      CLOSING BALANCE (CARRIED FORWARD TO NEXT PERIOD)
+                    </span>
+                    <div className="flex flex-wrap items-center gap-4 tabular-nums font-semibold">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] font-medium text-[#697386]">Opening B/F:</span>
+                        <span className={openingBalance >= 0 ? 'text-[#1a1f36]' : 'text-[#c53030]'}>
+                          {openingBalance < 0 ? `-₹${Math.abs(openingBalance).toLocaleString('en-IN')}` : `₹${openingBalance.toLocaleString('en-IN')}`}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] font-medium text-[#697386]">Amount (+):</span>
+                        <span className="text-[#00875a]">+₹{grossEarnings.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] font-medium text-[#697386]">Paid (−):</span>
+                        <span className="text-[#c53030]">-₹{totalPaidAll.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="px-2.5 py-0.5 rounded bg-[#f7f9fc] border border-[#e3e8ee] flex items-center gap-1.5">
+                        <span className="text-[11px] font-medium text-[#3c4257]">Closing Balance:</span>
+                        <span className={`text-[13.5px] ${closingBalance >= 0 ? 'text-[#00875a]' : 'text-[#c53030]'}`}>
+                          {closingBalance < 0 ? `-₹${Math.abs(closingBalance).toLocaleString('en-IN')}` : `₹${closingBalance.toLocaleString('en-IN')}`}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Scrollable Entries Viewport with Sticky Column Header & Sticky Footer */}
+                <div className="overflow-x-auto overflow-y-auto max-h-[460px] rounded-b-lg">
+                  <table className="w-full text-left border-collapse text-[12.5px]">
+                    <thead className="sticky top-0 z-10 bg-white shadow-[0_1px_0_#e3e8ee]">
+                      <tr className="text-[11.5px] font-medium text-[#697386]">
+                        <th className="py-2.5 px-4 font-medium bg-white">Date</th>
+                        <th className="py-2.5 px-4 font-medium bg-white">Type</th>
+                        <th className="py-2.5 px-4 font-medium bg-white">Particulars</th>
+                        <th className="py-2.5 px-4 font-medium bg-white">Site / Mode</th>
+                        <th className="py-2.5 px-4 text-right font-medium bg-white">Amount (+ ₹)</th>
+                        <th className="py-2.5 px-4 text-right font-medium bg-white">Paid (− ₹)</th>
+                        <th className="py-2.5 px-4 text-right font-medium bg-white">Running Balance</th>
+                        <th className="py-2.5 px-4 text-right font-medium bg-white">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#e3e8ee]">
+                      <tr className="bg-[#f7f9fc]/80 font-medium">
+                        <td className="py-2.5 px-4 font-mono text-[12px] text-[#4f566b] whitespace-nowrap">
+                          {periodBounds.startDate || 'Start'}
+                        </td>
+                        <td className="py-2.5 px-4 whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded text-[10.5px] font-semibold bg-white border border-[#d8dee4] text-[#3c4257]">
+                            OPENING B/F
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-4 text-[#1a1f36]">
+                          {periodBounds.startDate
+                            ? `Opening Balance Carried Forward (Earned ₹${openingEarned.toLocaleString('en-IN')} − Paid ₹${openingPaid.toLocaleString('en-IN')})`
+                            : 'Opening Balance (All Time)'}
+                        </td>
+                        <td className="py-2.5 px-4 text-[#697386]">Prior Period</td>
+                        <td className="py-2.5 px-4 text-right tabular-nums text-[#00875a]">
+                          {openingBalance > 0 ? `+₹${openingBalance.toLocaleString('en-IN')}` : '—'}
+                        </td>
+                        <td className="py-2.5 px-4 text-right tabular-nums text-[#c53030]">
+                          {openingBalance < 0 ? `-₹${Math.abs(openingBalance).toLocaleString('en-IN')}` : '—'}
+                        </td>
+                        <td className={`py-2.5 px-4 text-right tabular-nums font-semibold whitespace-nowrap ${openingBalance >= 0 ? 'text-[#00875a]' : 'text-[#c53030]'}`}>
+                          {openingBalance < 0 ? `-₹${Math.abs(openingBalance).toLocaleString('en-IN')}` : `₹${openingBalance.toLocaleString('en-IN')}`}
+                        </td>
+                        <td className="py-2.5 px-4 text-right text-[#8792a2]">—</td>
+                      </tr>
+
+                      {runningLedgerRows.length === 0 ? (
+                        <tr>
+                          <td colSpan={8} className="py-8 text-center text-[#697386]">
+                            No attendance or payment transactions recorded inside {activePeriodLabel}.
+                          </td>
+                        </tr>
+                      ) : (
+                        runningLedgerRows.map((row) => (
+                          <tr key={row.id} className="hover:bg-[#fafbfc] transition-colors">
+                            <td className="py-2.5 px-4 font-mono text-[12px] text-[#1a1f36] whitespace-nowrap">
+                              {row.date || '-'}
+                            </td>
+                            <td className="py-2.5 px-4 whitespace-nowrap">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className={`px-2 py-0.5 rounded text-[10.5px] font-medium border ${
+                                    row.entryType === 'WAGE_CREDIT'
+                                      ? 'bg-[#eefcf6] text-[#00875a] border-[#bcead5]'
+                                      : 'bg-[#fefaf0] text-[#9c6500] border-[#f5dfa6]'
+                                  }`}
+                                >
+                                  {row.entryType === 'WAGE_CREDIT'
+                                    ? 'WAGE EARNED'
+                                    : row.entryType === 'TRAVELLING'
+                                      ? 'TRAVELLING'
+                                      : row.entryType === 'WAGE_PAID'
+                                        ? 'WAGE PAID'
+                                        : 'ADVANCE'}
+                                </span>
+                                {row.isOverwritten && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-300">
+                                    Overwritten
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-4 text-[#1a1f36]">
+                              <div>{row.particulars}</div>
+                              {row.isOverwritten && (
+                                <div className="mt-0.5 text-[11.5px] text-amber-800 flex flex-wrap items-center gap-x-2">
+                                  {typeof row.originalAmount === 'number' && row.originalAmount !== row.credit && (
+                                    <span className="text-[#697386] line-through tabular-nums">
+                                      Auto ₹{row.originalAmount.toLocaleString('en-IN')}
+                                    </span>
+                                  )}
+                                  {row.overrideRemark && (
+                                    <span className="font-medium">Remark: {row.overrideRemark}</span>
+                                  )}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-4 text-[#697386] whitespace-nowrap">{row.siteOrMethod}</td>
+                            <td className="py-2.5 px-4 text-right tabular-nums font-medium text-[#00875a] whitespace-nowrap">
+                              {row.credit > 0 ? `+₹${row.credit.toLocaleString('en-IN')}` : '—'}
+                            </td>
+                            <td className="py-2.5 px-4 text-right tabular-nums font-medium text-[#c53030] whitespace-nowrap">
+                              {row.debit > 0 ? `-₹${row.debit.toLocaleString('en-IN')}` : '—'}
+                            </td>
+                            <td className={`py-2.5 px-4 text-right tabular-nums font-semibold whitespace-nowrap ${row.runningBalance >= 0 ? 'text-[#1a1f36]' : 'text-[#c53030]'}`}>
+                              {row.runningBalance < 0 ? `-₹${Math.abs(row.runningBalance).toLocaleString('en-IN')}` : `₹${row.runningBalance.toLocaleString('en-IN')}`}
+                            </td>
+                            <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                              {row.paymentRef ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditPaymentModal(row.paymentRef!)}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#3c4257] hover:text-[#635bff] text-[11px] font-medium"
+                                  title="Edit Payment Entry"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                  <span>Edit</span>
+                                </button>
+                              ) : row.attendanceRef ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenLedgerOverrideModal(row.attendanceRef!)}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#3c4257] hover:text-[#635bff] text-[11px] font-medium"
+                                  title="Edit / Add Extra Amount in Ledger without changing Hajri"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                  <span>Edit</span>
+                                </button>
+                              ) : (
+                                <span className="text-[#8792a2] text-[11px]">Auto</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                    <tfoot className="sticky bottom-0 z-10 bg-[#f7f9fc] shadow-[0_-1px_0_#e3e8ee] font-semibold">
+                      <tr>
+                        <td colSpan={4} className="py-3 px-4 text-right text-[#3c4257]">
+                          CLOSING BALANCE (CARRIED FORWARD TO NEXT PERIOD)
+                        </td>
+                        <td className="py-3 px-4 text-right tabular-nums text-[#00875a] whitespace-nowrap">
+                          +₹{grossEarnings.toLocaleString('en-IN')}
+                        </td>
+                        <td className="py-3 px-4 text-right tabular-nums text-[#c53030] whitespace-nowrap">
+                          -₹{totalPaidAll.toLocaleString('en-IN')}
+                        </td>
+                        <td className={`py-3 px-4 text-right tabular-nums text-[13.5px] whitespace-nowrap ${closingBalance >= 0 ? 'text-[#00875a]' : 'text-[#c53030]'}`}>
+                          {closingBalance < 0 ? `-₹${Math.abs(closingBalance).toLocaleString('en-IN')}` : `₹${closingBalance.toLocaleString('en-IN')}`}
+                        </td>
+                        <td className="py-3 px-4"></td>
+                      </tr>
+                    </tfoot>
+                  </table>
                 </div>
               </div>
             </div>
@@ -1107,7 +1859,7 @@ export default function WorkerProfileDossierModal({
                               {p.category}
                             </span>
                             <span className="px-2 py-0.5 rounded bg-[#f7f9fc] text-[#4f566b] text-[11px] font-medium border border-[#e3e8ee]">
-                              {(p.paymentMethod || 'gpay').toUpperCase()}
+                              {formatPaymentMethodLabel(p.paymentMethod)}
                             </span>
                           </div>
 
@@ -1549,12 +2301,12 @@ export default function WorkerProfileDossierModal({
                             <label className="font-medium text-[#3c4257] block mb-1">Payment Method</label>
                             <select
                               value={datePayMethod}
-                              onChange={(e) => setDatePayMethod(e.target.value as any)}
+                              onChange={(e) => setDatePayMethod(e.target.value as PaymentMethod)}
                               className="w-full px-2.5 py-1.5 rounded-md border border-[#d8dee4] text-[#1a1f36] bg-white focus:outline-none focus:border-[#635bff]"
                             >
-                              <option value="gpay">GPay</option>
-                              <option value="bank_transfer">Banks</option>
-                              <option value="cash">Cash</option>
+                              {UNIFIED_PAYMENT_METHOD_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                              ))}
                             </select>
                           </div>
                         </div>
@@ -1627,18 +2379,28 @@ export default function WorkerProfileDossierModal({
                             </div>
 
                             <div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-semibold text-[#1a1f36] tabular-nums">{r.date}</span>
                                 <span className="px-2 py-0.5 rounded bg-[#f5f3ff] text-[#635bff] text-[11px] font-medium border border-[#e0dcff] tabular-nums">
                                   {typeof r.hajri === 'number' ? r.hajri : 0} Hajri
                                 </span>
                                 <span className="px-2 py-0.5 rounded bg-[#eefcf6] text-[#00875a] text-[11px] font-medium border border-[#bcead5] tabular-nums">
-                                  ₹{Math.round((typeof r.hajri === 'number' ? r.hajri : 0) * dailyRate).toLocaleString('en-IN')}
+                                  ₹{getAttendanceRecordWage(r, dailyRate).toLocaleString('en-IN')}
                                 </span>
+                                {r.isLedgerOverwritten && (
+                                  <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300 text-[10.5px] font-semibold uppercase">
+                                    Overwritten
+                                  </span>
+                                )}
                               </div>
                               <p className="text-[#697386] text-[12px] mt-0.5">
                                 Site: <span className="font-medium text-[#1a1f36]">{siteMap.get(r.siteId) || 'Construction Site'}</span>
                               </p>
+                              {r.isLedgerOverwritten && r.ledgerOverrideRemark && (
+                                <p className="text-[11.5px] text-amber-800 font-medium mt-0.5">
+                                  Ledger Remark: &ldquo;{r.ledgerOverrideRemark}&rdquo;
+                                </p>
+                              )}
                               <div className="flex items-center gap-3 text-[11.5px] text-[#4f566b] mt-0.5">
                                 <span>In: <strong>{formatTime(r.checkInTime, '10:00 AM')}</strong></span>
                                 <span>Out: <strong>{formatTime(r.checkOutTime, '—')}</strong></span>
@@ -1650,11 +2412,20 @@ export default function WorkerProfileDossierModal({
                             </div>
                           </div>
 
-                          <div className="text-right shrink-0">
+                          <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#eefcf6] text-[#00875a] border border-[#bcead5] font-medium text-[11px]">
                               <CheckCircle className="w-3 h-3" />
                               <span>Present</span>
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenLedgerOverrideModal(r)}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[#3c4257] hover:text-[#635bff] text-[11px] font-medium"
+                              title="Edit ledger earning amount without changing attendance"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              <span>Edit Amount</span>
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -1784,12 +2555,12 @@ export default function WorkerProfileDossierModal({
                   <label className="text-[#3c4257] font-medium block mb-1">Payment Method</label>
                   <select
                     value={payMethod}
-                    onChange={(e: any) => setPayMethod(e.target.value)}
+                    onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
                     className="w-full px-3 py-1.5 rounded-md bg-white border border-[#d8dee4] text-[13px] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
-                    <option value="gpay">GPay</option>
-                    <option value="bank_transfer">Banks</option>
-                    <option value="cash">Cash</option>
+                    {UNIFIED_PAYMENT_METHOD_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -1900,13 +2671,9 @@ export default function WorkerProfileDossierModal({
                     onChange={(e) => setEditPayMethod(e.target.value as PaymentMethod)}
                     className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
                   >
-                    <option value="gpay">GPay</option>
-                    <option value="bank_transfer">Banks</option>
-                    <option value="cash">Cash</option>
-                    <option value="phonepe">PhonePe</option>
-                    <option value="paytm">Paytm</option>
-                    <option value="upi">UPI</option>
-                    <option value="razorpayx">RazorpayX</option>
+                    {UNIFIED_PAYMENT_METHOD_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -1987,6 +2754,311 @@ export default function WorkerProfileDossierModal({
           </div>
         </div>
       )}
+
+      {/* MODAL: EDIT WORKER PROFILE & DAILY RATE */}
+      {showEditWorkerModal && (
+        <div className="fixed inset-0 z-50 bg-[#0a2540]/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-white rounded-lg p-6 shadow-lg border border-[#e3e8ee] space-y-4">
+            <div className="flex items-start justify-between border-b border-[#e3e8ee] pb-3">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#1a1f36] flex items-center gap-2">
+                  <Pencil className="w-4 h-4 text-[#635bff]" />
+                  <span>Edit Worker Details &amp; Rate</span>
+                </h3>
+                <p className="text-[12px] text-[#697386] mt-0.5">
+                  Update worker name, WhatsApp number, code, role &amp; daily Hajri rate
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEditWorkerModal(false)}
+                className="p-1.5 rounded-md text-[#697386] hover:text-[#1a1f36] hover:bg-[#f7f9fc]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {editWorkerError && (
+              <p className="text-[12.5px] text-rose-700 font-medium p-2.5 rounded-md bg-rose-50 border border-rose-200">
+                {editWorkerError}
+              </p>
+            )}
+
+            <form onSubmit={handleSaveEditWorkerProfile} className="space-y-3.5 text-[13px]">
+              <div>
+                <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
+                  Worker Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editWorkerName}
+                  onChange={(e) => setEditWorkerName(e.target.value)}
+                  placeholder="e.g. Ramesh Kumar"
+                  className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                />
+              </div>
+
+              <div>
+                <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
+                  WhatsApp Mobile Number
+                </label>
+                <input
+                  type="text"
+                  value={editWorkerPhone}
+                  onChange={(e) => setEditWorkerPhone(e.target.value)}
+                  placeholder="e.g. +91 9876543210 or 9876543210"
+                  className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
+                    Worker Code / ID
+                  </label>
+                  <input
+                    type="text"
+                    value={editWorkerCode}
+                    onChange={(e) => setEditWorkerCode(e.target.value)}
+                    placeholder="e.g. WRK-006"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
+                    Role / Trade
+                  </label>
+                  <input
+                    type="text"
+                    value={editWorkerRole}
+                    onChange={(e) => setEditWorkerRole(e.target.value)}
+                    placeholder="e.g. Mason, Welder"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1 flex items-center justify-between">
+                  <span>Daily Wage Rate (₹ / Day) *</span>
+                  <span className="text-[11px] text-[#697386]">Hajri Base Rate</span>
+                </label>
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  required
+                  value={editWorkerDailyRate}
+                  onChange={(e) => setEditWorkerDailyRate(e.target.value)}
+                  placeholder="e.g. 500"
+                  className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] font-semibold text-[#1a1f36] tabular-nums focus:outline-none focus:border-[#635bff]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e3e8ee]">
+                <button
+                  type="button"
+                  onClick={() => setShowEditWorkerModal(false)}
+                  className="px-3.5 py-1.5 rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[12.5px] font-medium text-[#3c4257]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editWorkerSubmitting}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white text-[12.5px] font-medium transition-colors disabled:opacity-50"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{editWorkerSubmitting ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: ACCOUNTANT LEDGER AMOUNT OVERRIDE (DEDHI / DOUBLE / EXTRA EXPENSE) */}
+      {editingLedgerAttendance && (() => {
+        const recHajri = typeof editingLedgerAttendance.hajri === 'number' ? editingLedgerAttendance.hajri : 0;
+        const baseAutoWage = Math.round(recHajri * dailyRate);
+        const siteLabel = siteMap.get(editingLedgerAttendance.siteId) || 'Site Work';
+        return (
+          <div className="fixed inset-0 z-50 bg-[#0a2540]/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+            <div className="max-w-md w-full bg-white rounded-lg p-6 shadow-lg border border-[#e3e8ee] space-y-4">
+              <div className="flex items-start justify-between border-b border-[#e3e8ee] pb-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-[16px] font-semibold text-[#1a1f36]">
+                      Edit Ledger Amount (Accountant)
+                    </h3>
+                    {editingLedgerAttendance.isLedgerOverwritten && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-amber-50 text-amber-800 border border-amber-300">
+                        Overwritten
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[12px] text-[#697386] mt-0.5">
+                    {editingLedgerAttendance.date} • {siteLabel} ({recHajri.toFixed(1)} Hajri logged)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingLedgerAttendance(null)}
+                  className="p-1.5 rounded-md text-[#697386] hover:text-[#1a1f36] hover:bg-[#f7f9fc]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-3 rounded-md bg-[#f7f9fc] border border-[#e3e8ee] text-[12px] flex items-center justify-between">
+                <div>
+                  <span className="text-[#697386] block">Auto Attendance Base Amount</span>
+                  <span className="text-[11px] text-[#8792a2]">
+                    {recHajri.toFixed(1)} Hajri × ₹{dailyRate}/day (Attendance log stays unchanged)
+                  </span>
+                </div>
+                <span className="font-semibold text-[14px] text-[#1a1f36] tabular-nums">
+                  ₹{baseAutoWage.toLocaleString('en-IN')}
+                </span>
+              </div>
+
+              {overrideError && (
+                <p className="text-[12.5px] text-rose-700 font-medium p-2.5 rounded-md bg-rose-50 border border-rose-200">
+                  {overrideError}
+                </p>
+              )}
+
+              <form onSubmit={handleSaveLedgerOverride} className="space-y-3.5 text-[13px]">
+                {/* Quick Multiplier Helpers */}
+                <div className="space-y-1.5">
+                  <span className="text-[11.5px] font-medium text-[#697386] block">
+                    Quick Shift Proof Presets (or add extra below):
+                  </span>
+                  <div className="grid grid-cols-3 gap-2 text-[11.5px]">
+                    {[
+                      { mult: 1.0, label: '1x Base', note: 'Regular 1x base rate' },
+                      { mult: 1.5, label: '1.5x Dedhi', note: '1.5x Dedhi shift proof' },
+                      { mult: 2.0, label: '2x Double', note: '2x Double shift proof' },
+                    ].map((preset) => {
+                      const presetAmt = Math.round(dailyRate * preset.mult);
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            setOverrideAmountInput(String(presetAmt));
+                            setOverrideExtraInput('');
+                            if (!overrideRemarkInput.trim()) {
+                              setOverrideRemarkInput(preset.note);
+                            }
+                          }}
+                          className="px-2 py-1.5 rounded border border-[#d8dee4] bg-white hover:bg-[#f5f3ff] hover:border-[#635bff] text-[#1a1f36] font-medium tabular-nums transition-colors"
+                        >
+                          {preset.label} (₹{presetAmt.toLocaleString('en-IN')})
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-medium text-[12px] text-[#3c4257] block mb-1">
+                      + Extra Expense / Bonus (₹)
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={overrideExtraInput}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setOverrideExtraInput(raw);
+                        const extraVal = parseFloat(raw);
+                        if (!isNaN(extraVal) && extraVal >= 0) {
+                          setOverrideAmountInput(String(Math.round(baseAutoWage + extraVal)));
+                        } else if (raw === '') {
+                          setOverrideAmountInput(String(baseAutoWage));
+                        }
+                      }}
+                      placeholder="e.g. 350"
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] tabular-nums focus:outline-none focus:border-[#635bff]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-medium text-[12px] text-[#3c4257] block mb-1">
+                      Final Ledger Amount (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="0"
+                      step="any"
+                      value={overrideAmountInput}
+                      onChange={(e) => setOverrideAmountInput(e.target.value)}
+                      placeholder="e.g. 1500"
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] font-semibold text-[#1a1f36] tabular-nums focus:outline-none focus:border-[#635bff]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-medium text-[12.5px] text-[#3c4257] block mb-1">
+                    Remark / Extra Payment Reason *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={overrideRemarkInput}
+                    onChange={(e) => setOverrideRemarkInput(e.target.value)}
+                    placeholder="e.g. Worker proof: Dedhi shift OR bought food ₹350 for workers"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#d8dee4] text-[#1a1f36] focus:outline-none focus:border-[#635bff]"
+                  />
+                  <span className="text-[11px] text-[#697386] mt-1 block">
+                    Entry will show an OVERWRITTEN badge and this remark in the worker&apos;s ledger &amp; PDF.
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#e3e8ee]">
+                  {editingLedgerAttendance.isLedgerOverwritten ? (
+                    <button
+                      type="button"
+                      disabled={overrideSubmitting}
+                      onClick={handleResetLedgerOverride}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[12px] font-medium text-amber-900 disabled:opacity-50"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Reset to Auto (₹{baseAutoWage.toLocaleString('en-IN')})</span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+
+                  <div className="flex items-center gap-2 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => setEditingLedgerAttendance(null)}
+                      className="px-3.5 py-1.5 rounded-md border border-[#d8dee4] bg-white hover:bg-[#f7f9fc] text-[12.5px] font-medium text-[#3c4257]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={overrideSubmitting}
+                      className="px-4 py-1.5 rounded-md bg-[#635bff] hover:bg-[#5469d4] text-white text-[12.5px] font-medium transition-colors disabled:opacity-50"
+                    >
+                      {overrideSubmitting ? 'Saving...' : 'Save Amount'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

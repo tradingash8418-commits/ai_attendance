@@ -23,7 +23,7 @@ import { WorkersService } from '@/services/workers.service';
 import { PaymentLedgerService } from '@/services/payment-ledger.service';
 import { SiteMaterialsService } from '@/services/site-materials.service';
 import { buildSiteTransactionRows, generateSiteTransactionsPdf } from '@/lib/site-transactions-pdf';
-import { getWorkerDisplayName, getTodayDateString, formatTime, compareWorkerCodes } from '@/lib/formatters';
+import { getWorkerDisplayName, getTodayDateString, formatTime, compareWorkerCodes, getAttendanceRecordWage } from '@/lib/formatters';
 import type { Site } from '@/types/site';
 import type { AttendanceRecord } from '@/types/attendance';
 import type { Worker } from '@/types/worker';
@@ -133,9 +133,8 @@ export default function SiteAttendancePage() {
     const workerObj = allWorkers.find(
       (w) => w.id === r.workerId || w.workerCode === r.workerId
     );
-    const h = typeof r.hajri === 'number' ? r.hajri : 0;
     const rate = typeof workerObj?.dailyRate === 'number' && workerObj.dailyRate >= 0 ? workerObj.dailyRate : 0;
-    return sum + Math.round(h * rate);
+    return sum + getAttendanceRecordWage(r, rate);
   }, 0);
 
   const uniquePresentCount = new Set(attendanceRecords.map((r) => r.workerId)).size;
@@ -518,9 +517,8 @@ export default function SiteAttendancePage() {
                   const workerObj = allWorkers.find(
                     (w) => w.id === r.workerId || w.workerCode === r.workerId
                   );
-                  const hajriVal = typeof r.hajri === 'number' ? r.hajri : 0;
                   const dailyRate = typeof workerObj?.dailyRate === 'number' && workerObj.dailyRate >= 0 ? workerObj.dailyRate : 0;
-                  const earnedWages = Math.round(hajriVal * dailyRate);
+                  const earnedWages = getAttendanceRecordWage(r, dailyRate);
 
                   return (
                     <tr key={r.id} className="hover:bg-[#fafbfc] transition-colors">

@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { isClientMilestoneReceipt } from '@/services/payment-ledger.service';
-import { getTodayDateString, getWorkerDisplayName } from '@/lib/formatters';
+import { getTodayDateString, getWorkerDisplayName, getAttendanceRecordWage } from '@/lib/formatters';
 import type { Site } from '@/types/site';
 import type { PaymentLedgerEntry } from '@/types/payment';
 import type { SiteMaterialInward } from '@/types/material';
@@ -234,8 +234,7 @@ export function generateSiteTransactionsPdf(options: GenerateSiteTransactionsPdf
   const totalAttendanceWages = siteAttendance.reduce((sum, a) => {
     const w = workerMap.get(a.workerId);
     const rate = typeof w?.dailyRate === 'number' && w.dailyRate > 0 ? w.dailyRate : 0;
-    const hajri = typeof a.hajri === 'number' ? a.hajri : 0;
-    return sum + Math.round(hajri * rate);
+    return sum + getAttendanceRecordWage(a, rate);
   }, 0);
 
   const contractBase = typeof site.contractBookingAmount === 'number' && site.contractBookingAmount > 0
